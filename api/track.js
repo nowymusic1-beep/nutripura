@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { createHash } from "node:crypto";
 import { adapt } from "../lib/vercel-adapter.js";
 
 const TIPOS = new Set([
@@ -52,6 +53,19 @@ function safeJson(v) {
   return s.length <= 1000 ? v : null;
 }
 
+function ipHash(req) {
+  const raw = (req.get("x-vercel-forwarded-for") || req.get("x-forwarded-for") || req.get("x-real-ip") || "").split(",")[0].trim();
+  if (!raw) return null;
+  const dia = new Date().toISOString().slice(0, 10); // la sal cambia cada día: no se puede seguir a una persona entre días
+  const sal = process.env.TRACK_SALT || process.env.ADMIN_SESSION_SECRET || "np";
+  return createHash("sha256").update(sal + ":" + dia + ":" + raw).digest("hex").slice(0, 32);
+}
+const cab = (req, n, max) => {
+  const v = req.get(n);
+  if (!v) return null;
+  try { return decodeURIComponent(v).slice(0, max); } catch { return String(v).slice(0, max); }
+};
+
 export async function track(req, res) {
   res.set("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
@@ -67,7 +81,8 @@ export async function track(req, res) {
   const supabase = client();
   if (!supabase) return res.status(204).end(); // sin base configurada: no falla la tienda
   const ua = txt(req.get("user-agent"), 300);
-  const { error } = await supabase.from("np_eventos").insert(filas.map(f => ({ ...f, user_agent: ua })));
+  const geo = { ip_hash: ipHash(req), pais: cab(req, "x-vercel-ip-country", 2), region: cab(req, "x-vercel-ip-country-region", 40), ciudad: cab(req, "x-vercel-ip-city", 80) };
+  const { error } = await supabase.from("np_eventos").insert(filas.map(f => ({ ...f, user_agent: ua, ...geo })));
   if (error) { console.error("Track insert failed", { code: error.code }); return res.status(204).end(); }
   return res.status(204).end();
 }

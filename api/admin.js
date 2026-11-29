@@ -53,9 +53,9 @@ export async function admin(req,res){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
   const d=Number(url.searchParams.get("days")||30);
   if(![7,30,90].includes(d))return res.status(400).json({error:"Periodo inválido"});
-  const {data,error}=await db.rpc("np_resumen",{p_dias:d});
+  const [{data,error},ub]=await Promise.all([db.rpc("np_resumen",{p_dias:d}),db.rpc("np_ubicaciones",{p_dias:d})]);
   if(error)return res.status(503).json({error:"Falta ejecutar la migración de seguimiento en Supabase."});
-  return res.json(data);
+  return res.json({...data,ubicaciones:ub.data||[]});
  }
  if(url.searchParams.get("section")==="promotions"){
   if(req.method==="GET")return res.json(await readPrices(db));
