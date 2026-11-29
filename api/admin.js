@@ -49,6 +49,14 @@ export async function admin(req,res){
  if(!((passOk&&allowed.has(session.user))||(googleOn&&emails.has(session.user)))||!Number.isFinite(session.exp)||session.exp<=Date.now())return res.status(401).json({error:"Sesión vencida"});
  const db=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,options);
  const url=new URL(req.originalUrl,"https://www.nutricionpura.cl");
+ if(url.searchParams.get("section")==="traffic"){
+  if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
+  const d=Number(url.searchParams.get("days")||30);
+  if(![7,30,90].includes(d))return res.status(400).json({error:"Periodo inválido"});
+  const {data,error}=await db.rpc("np_resumen",{p_dias:d});
+  if(error)return res.status(503).json({error:"Falta ejecutar la migración de seguimiento en Supabase."});
+  return res.json(data);
+ }
  if(url.searchParams.get("section")==="promotions"){
   if(req.method==="GET")return res.json(await readPrices(db));
   if(!origin)return res.status(403).json({error:"Origen no autorizado"});

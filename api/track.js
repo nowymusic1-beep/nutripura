@@ -1,0 +1,75 @@
+import { createClient } from "@supabase/supabase-js";
+import { adapt } from "../lib/vercel-adapter.js";
+
+const TIPOS = new Set([
+  "pagina", "click", "click_mercadolibre", "click_whatsapp", "click_salida",
+  "scroll", "ver_producto", "agregar_carrito", "iniciar_pago", "compra",
+]);
+const PLATAFORMAS = new Set([
+  "meta", "tiktok", "google", "mercadolibre", "whatsapp", "instagram", "youtube", "email", "directo", "otro",
+]);
+const MAX_EVENTOS = 20;
+const ORIGENES = /^https:\/\/((www\.)?nutricionpura\.cl|nutripura[a-z0-9-]*\.vercel\.app)$/;
+
+const txt = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+const num = v => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : null);
+
+let db;
+function client() {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  db ??= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  return db;
+}
+
+export function normalizar(e) {
+  if (!e || typeof e !== "object" || !TIPOS.has(e.tipo)) return null;
+  const plataforma = PLATAFORMAS.has(e.plataforma) ? e.plataforma : e.plataforma ? "otro" : null;
+  return {
+    session_id: txt(e.session_id, 64),
+    visitor_id: txt(e.visitor_id, 64),
+    tipo: e.tipo,
+    pagina: txt(e.pagina, 200),
+    producto: txt(e.producto, 40),
+    elemento: txt(e.elemento, 100),
+    valor: num(e.valor),
+    detalle: safeJson(e.detalle),
+    referrer: txt(e.referrer, 300),
+    origen: txt(e.origen, 80),
+    medio: txt(e.medio, 80),
+    plataforma,
+    campana: txt(e.campana, 120),
+    contenido: txt(e.contenido, 120),
+    termino: txt(e.termino, 120),
+    dispositivo: ["movil", "tablet", "escritorio"].includes(e.dispositivo) ? e.dispositivo : null,
+  };
+}
+
+function safeJson(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const s = JSON.stringify(v);
+  return s.length <= 1000 ? v : null;
+}
+
+export async function track(req, res) {
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
+  const origin = req.get("origin");
+  if (origin && !ORIGENES.test(origin) && !/^http:\/\/localhost(:\d+)?$/.test(origin)) {
+    return res.status(403).json({ error: "Origen no autorizado" });
+  }
+  let body = req.body;
+  if (typeof body === "string") { try { body = JSON.parse(body); } catch { return res.status(400).json({ error: "JSON inválido" }); } }
+  const lista = Array.isArray(body?.events) ? body.events.slice(0, MAX_EVENTOS) : [];
+  const filas = lista.map(normalizar).filter(f => f && f.session_id);
+  if (!filas.length) return res.status(400).json({ error: "Sin eventos válidos" });
+  const supabase = client();
+  if (!supabase) return res.status(204).end(); // sin base configurada: no falla la tienda
+  const ua = txt(req.get("user-agent"), 300);
+  const { error } = await supabase.from("np_eventos").insert(filas.map(f => ({ ...f, user_agent: ua })));
+  if (error) { console.error("Track insert failed", { code: error.code }); return res.status(204).end(); }
+  return res.status(204).end();
+}
+
+export default adapt(track);

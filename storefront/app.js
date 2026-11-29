@@ -71,7 +71,16 @@ function loadMetaPixel() {
   window.fbq('init', META_PIXEL_ID);
   window.fbq('track', 'PageView');
 }
+const NP_EVENTOS = { ViewContent: 'ver_producto', AddToCart: 'agregar_carrito', InitiateCheckout: 'iniciar_pago', Purchase: 'compra' };
 function trackMeta(eventName, data, eventId) {
+  // Seguimiento propio y anónimo (Supabase): no depende del consentimiento de marketing de Meta.
+  if (window.npTrack && NP_EVENTOS[eventName]) {
+    window.npTrack(NP_EVENTOS[eventName], {
+      producto: Array.isArray(data?.content_ids) ? data.content_ids.join(',') : null,
+      valor: data?.value ?? null,
+      once: eventName === 'ViewContent' || eventName === 'Purchase'
+    });
+  }
   if (marketingConsent !== 'granted' || typeof window.fbq !== 'function') return;
   if (eventId) window.fbq('track', eventName, data, { eventID: eventId });
   else window.fbq('track', eventName, data);
