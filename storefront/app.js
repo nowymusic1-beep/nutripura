@@ -258,11 +258,11 @@ function renderCart(focusControl) {
     const discountBox = isTestOrder() ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
       : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">APLICAR DESCUENTO COMPRA WEB</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
-    const topActions = '<div class="cart-top-actions">' + discountBox + '<button class="pill wide" id="pay-now-top" type="button">PAGAR AHORA · ' + money(amounts.total) + '</button></div>';
+    const topActions = '<div class="cart-top-actions"><button class="pill wide" id="pay-now-top" type="button">PAGAR AHORA · ' + money(amounts.total) + '</button></div>';
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
-      <div class="cart-line">${photoMarkup(item.main)}<div><strong>${item.title}</strong>
+      <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
-      crossSell() + giftSummary() + breakdown(amounts, animate) +
+      crossSell() + giftSummary() + breakdown(amounts, animate) + discountBox +
       '<button class="pill wide" id="continue-checkout">CONTINUAR CON EL PAGO</button>';
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
@@ -273,9 +273,8 @@ function crossSell() {
   if (inCart.length !== 1 || !CROSS_SELL[inCart[0]]) return '';
   const pitch = CROSS_SELL[inCart[0]];
   const offer = products.find(item => item.id === pitch.offer);
-  return '<div class="cross-sell">' + photoMarkup(offer.main) + '<div><strong>' + pitch.title + '</strong><p>' + pitch.text + '</p>' +
-    (webDiscount ? '<p class="cross-sell-price"><del>' + money(offer.price) + '</del> <b>' + money(webPrice(offer)) + '</b> con tu descuento web</p>' : '<p class="cross-sell-price"><b>' + money(offer.price) + '</b> · ' + money(webPrice(offer)) + ' con descuento web</p>') +
-    '<button class="pill" data-add="' + offer.id + '" data-cross-sell>Agregar ' + (offer.id === 'magnesio' ? 'magnesio' : 'berberina') + '</button></div></div>';
+  return '<div class="cross-sell"><a href="/producto/' + offer.id + '" aria-label="Ver ' + offer.title + '">' + photoMarkup(offer.main) + '</a><div><strong>' + pitch.title + '</strong><span class="cross-sell-price"><b>' + money(webDiscount ? webPrice(offer) : offer.price) + '</b></span></div>' +
+    '<button class="pill" data-add="' + offer.id + '" data-cross-sell>+ Agregar</button></div>';
 }
 function addToCart(id) {
   const product = products.find(item => item.id === id);
