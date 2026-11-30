@@ -167,8 +167,7 @@ async function verifyAddress(form, placeId = '') {
   }
 }
 
-const checkoutBody = byId('checkout-body');
-checkoutBody.addEventListener('input', event => {
+onCheckoutHosts('input', event => {
   const form = checkoutFormEl();
   if (!form || event.target !== form.elements.address) return;
   resetAddressState();
@@ -180,13 +179,13 @@ checkoutBody.addEventListener('input', event => {
   }
   addressLookup.debounce = setTimeout(() => fetchSuggestions(form, query), 250);
 });
-checkoutBody.addEventListener('change', event => {
+onCheckoutHosts('change', event => {
   const form = checkoutFormEl();
   if (!form) return;
   if (event.target === form.elements.region) { syncCommunes(form, ''); resetAddressState(); }
   if (event.target === form.elements.comuna) resetAddressState();
 });
-checkoutBody.addEventListener('keydown', event => {
+onCheckoutHosts('keydown', event => {
   const form = checkoutFormEl();
   if (!form || event.target !== form.elements.address || !addressLookup.suggestions.length) return;
   const options = [...byId('address-suggestions').querySelectorAll('[role="option"]')];
@@ -202,7 +201,7 @@ checkoutBody.addEventListener('keydown', event => {
     hideSuggestions();
   }
 });
-checkoutBody.addEventListener('click', event => {
+onCheckoutHosts('click', event => {
   const option = event.target.closest('[data-suggestion]');
   const form = checkoutFormEl();
   if (!option || !form) return;
@@ -223,7 +222,7 @@ checkoutBody.addEventListener('click', event => {
   }
 });
 // Al salir del campo se verifica sola (con una pausa para que un toque en una sugerencia llegue primero).
-checkoutBody.addEventListener('focusout', event => {
+onCheckoutHosts('focusout', event => {
   const form = checkoutFormEl();
   if (!form || event.target !== form.elements.address) return;
   clearTimeout(addressLookup.blurTimer);
@@ -233,6 +232,6 @@ checkoutBody.addEventListener('focusout', event => {
     if (!addressLookup.verifying && value.length >= 5 && /\d/.test(value) && addressLookup.state.input !== value) verifyAddress(form);
   }, 350);
 });
-checkoutBody.addEventListener('focusin', event => {
+onCheckoutHosts('focusin', event => {
   if (event.target.name === 'address') clearTimeout(addressLookup.blurTimer);
 });
