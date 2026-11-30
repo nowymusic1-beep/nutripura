@@ -145,7 +145,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
       <ul>${product.notes.map(note => '<li>' + note + '</li>').join('')}</ul>
       <div class="product-buy">
         <p class="product-price"><del>${money(product.price)}</del> <strong>${money(webPrice(product))}</strong></p>
-        <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>3 libros digitales de regalo</b></p>
+        <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>2 libros digitales de regalo</b></p>
         <button class="pill buy-now" data-add="${product.id}">Comprar ahora</button>
         <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} por pedido</p>
       </div>
@@ -195,7 +195,7 @@ function renderCart(focusControl) {
   const badge = byId('cart-count');
   badge.textContent = count;
   badge.hidden = !count;
-  byId('discount-label').textContent = '10 % OFF + 3 libros de regalo';
+  byId('discount-label').textContent = '10 % OFF + 2 libros de regalo';
   if (!count) {
     byId('cart-body').innerHTML = '<p>Tu carrito está vacío.</p><a class="pill wide" href="#catalogo">VER CATÁLOGO</a>';
   } else {
@@ -250,7 +250,7 @@ const giftBooks = [
 function giftSummary() {
   return '<div class="cart-gift"><div class="gift-miniatures">' +
     giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') +
-    '</div><div><strong>3 libros digitales de regalo</strong><p>Colección Nutrición Pura en PDF</p><b>Incluidos · $0</b></div></div>';
+    '</div><div><strong>2 libros digitales de regalo</strong><p>Colección Nutrición Pura en PDF</p><b>Incluidos · $0</b></div></div>';
 }
 const REGIONS = CHILE_REGIONS.map(region => region.name);
 const CHECKOUT_FIELDS = {
@@ -374,7 +374,7 @@ function choosePurchaseChannel(){
   if(isTestOrder()){checkout();return;}
   const ids=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]);
   if(!ids.length)return;
-  byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p><h3>¿Dónde prefieres continuar?</h3><p>Elige nuestra tienda o la publicación de Mercado Libre.</p><button type="button" class="pill wide" id="np-shop-direct">COMPRAR EN NUTRICIÓN PURA</button><p class="np-channel-note">10% de descuento web · 3 libros digitales de regalo · Flow o Mercado Pago</p><div class="np-ml-options">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener">Comprar '+p.title+' en Mercado Libre ↗</a>').join('')+'</div><p class="np-channel-note">Mercado Libre tiene sus propios precios, cantidades y condiciones de despacho. Tu carrito no se transfiere automáticamente.</p><button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
+  byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p><h3>¿Dónde prefieres continuar?</h3><p>Elige nuestra tienda o la publicación de Mercado Libre.</p><button type="button" class="pill wide" id="np-shop-direct">COMPRAR EN NUTRICIÓN PURA</button><p class="np-channel-note">10% de descuento web · 2 libros digitales de regalo · Flow o Mercado Pago</p><div class="np-ml-options">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener">Comprar '+p.title+' en Mercado Libre ↗</a>').join('')+'</div><p class="np-channel-note">Mercado Libre tiene sus propios precios, cantidades y condiciones de despacho. Tu carrito no se transfiere automáticamente.</p><button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
 function checkout() {
@@ -550,7 +550,7 @@ async function refreshFlowStatus() {
       Object.keys(cart).forEach(key => { cart[key] = 0; });
       save('np-nutre-pure-cart', cart);
       renderCart();
-      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus tres libros de regalo.</p></div><div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus tres libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div><div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else if (result.status === 'pending') {
       body.innerHTML = '<div class="checkout-note" role="status">La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else {
