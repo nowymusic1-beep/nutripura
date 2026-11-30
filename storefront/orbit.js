@@ -118,7 +118,7 @@ function renderOrbit(root) {
   };
   new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); sync(); }, { threshold:.35 }).observe(root);
   ['pointerdown', 'focusin', 'keydown'].forEach(type => root.addEventListener(type, () => { touched = true; sync(); }));
-  phone.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);
+  phone.addEventListener('change', sync); still.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);
   // Precarga las fotos para que el cambio al pasar el mouse sea inmediato.
   const preload = () => config.items.forEach(item => { const img = new Image(); img.src = item.photo; });
   new IntersectionObserver((entries, observer) => {
