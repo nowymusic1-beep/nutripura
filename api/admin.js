@@ -1,4 +1,4 @@
-import {readPrices,validPrice,DEFAULT_PRICES,validPromotions} from "../lib/storefront-prices.js";
+import {readPrices,validPrice,DEFAULT_PRICES,validPromotions,baseFromWeb,webOf} from "../lib/storefront-prices.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {adapt} from "../lib/vercel-adapter.js";
@@ -72,11 +72,20 @@ export async function admin(req,res){
   if(req.method==="GET")return res.json(await readPrices(db));
   if(!origin)return res.status(403).json({error:"Origen no autorizado"});
   const body=typeof req.body==="string"?JSON.parse(req.body):req.body;
-  if(!body||!Object.hasOwn(DEFAULT_PRICES,body.id)||!validPrice(body.price))return res.status(400).json({error:"Precio inválido (entre $1.000 y $1.000.000 CLP)"});
+  if(!body||!Object.hasOwn(DEFAULT_PRICES,body.id))return res.status(400).json({error:"Producto inválido"});
+  const web=body.webPrice!==undefined?body.webPrice:null;
+  const price=web!==null?baseFromWeb(web):body.price;
+  if(!validPrice(price)||(web!==null&&!validPrice(web)))return res.status(400).json({error:"Precio inválido (entre $1.000 y $1.000.000 CLP)"});
   const current=await readPrices(db);if(!current.editable)return res.status(503).json({error:"Falta activar tabla de precios en Supabase"});
   if(!validPrice(body.previousPrice))return res.status(400).json({error:"Precio anterior inválido"});
-  if(Object.entries(current.promotions?.[body.id]||{}).some(([q,n])=>n>body.price*Number(q)-Math.round(body.price*Number(q)*.1)))return res.status(400).json({error:"Desactiva o modifica los packs antes de bajar el precio base."});
-  const {data,error}=await db.from("storefront_prices").update({price_clp:body.price,updated_by:session.user,updated_at:new Date().toISOString()}).eq("id",body.id).eq("price_clp",body.previousPrice).select("id");
+  let promotions=current.promotions?.[body.id]||{};
+  // El pack de 1 unidad es el precio web: se mantiene igual al precio web nuevo.
+  if(web!==null&&Object.hasOwn(promotions,"1"))promotions={...promotions,"1":webOf(price)};
+  const entries=Object.entries(promotions).sort((a,b)=>Number(a[0])-Number(b[0]));
+  if(entries.some(([q,n],i)=>n>price*Number(q)-Math.round(price*Number(q)*.1)||(i>0&&(n<=entries[i-1][1]||n*Number(entries[i-1][0])>=entries[i-1][1]*Number(q)))))return res.status(400).json({error:"Ese precio choca con los packs (cada pack debe costar más que el anterior y bajar el valor por unidad). Ajusta los packs primero."});
+  const patch={price_clp:price,updated_by:session.user,updated_at:new Date().toISOString()};
+  if(current.promoEditable&&promotions!==current.promotions?.[body.id])patch.promotions=promotions;
+  const {data,error}=await db.from("storefront_prices").update(patch).eq("id",body.id).eq("price_clp",body.previousPrice).select("id");
   if(error)throw new Error("No se pudo guardar precio");
   if(!data?.length)return res.status(409).json({error:"Otro administrador cambió el precio. Actualiza y vuelve a intentar."});
   return res.json(await readPrices(db));
