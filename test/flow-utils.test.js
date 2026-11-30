@@ -123,3 +123,16 @@ test("sends shipping details to Flow and reads the first name back", () => {
   assert.equal(firstNameFromFlowOptional(optional), "María");
   assert.equal(firstNameFromFlowOptional("no es json"), null);
 });
+
+test("sin descuento web el cliente paga el precio real; con descuento, el 10 % o el pack", async () => {
+  const { calculateOrder } = await import("../lib/flow-utils.js");
+  const prices = { berberina: 16667, magnesio: 16667 };
+  const items = [{ id: "berberina", quantity: 1 }];
+  const sin = calculateOrder(items, { prices, webDiscount: false });
+  assert.equal(sin.discount, 0);
+  assert.equal(sin.amount, 16667 + 3990);
+  const con = calculateOrder(items, { prices });
+  assert.equal(con.amount, 15000 + 3990);
+  const pack = calculateOrder(items, { prices, promotions: { berberina: { 1: 14000 } } });
+  assert.equal(pack.amount, 14000 + 3990);
+});

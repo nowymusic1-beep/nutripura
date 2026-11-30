@@ -104,6 +104,8 @@ function setMarketingConsent(accepted) {
   }
 }
 const storedCart = read('np-nutre-pure-cart', {});
+let webDiscount = read('np-web-discount', false) === true;
+let animateDiscount = false;
 let cart = Object.fromEntries(products.map(({id}) => [id, Math.min(99, Math.max(0, Math.trunc(Number(storedCart?.[id])) || 0))]));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SHIPPING_FEE = 3990;
@@ -184,11 +186,54 @@ document.querySelectorAll('.product').forEach(product => {
 });
 
 function totals() {
-  const subtotal = products.reduce((amount, item) => amount + cart[item.id] * item.price, 0);
-  if (isTestOrder()) return { subtotal, savings:0, shipping:0, total:subtotal };
-  const regular=products.filter(p=>!Number.isInteger(activePromotions[p.id]?.[cart[p.id]])).reduce((s,p)=>s+p.price*cart[p.id],0);
-  const savings=Math.round(regular*.1)+products.filter(p=>Number.isInteger(activePromotions[p.id]?.[cart[p.id]])).reduce((s,p)=>s+p.price*cart[p.id]-activePromotions[p.id][cart[p.id]],0);
-  return { subtotal, savings, shipping:SHIPPING_FEE, total:subtotal - savings + SHIPPING_FEE };
+  const active = products.filter(p => cart[p.id] > 0);
+  const subtotal = active.reduce((amount, item) => amount + cart[item.id] * item.price, 0);
+  if (isTestOrder()) return { subtotal, savings:0, shipping:0, total:subtotal, lines:{} };
+  const promoOf = p => activePromotions[p.id]?.[cart[p.id]];
+  const regular = active.filter(p => !Number.isInteger(promoOf(p))).reduce((s, p) => s + p.price * cart[p.id], 0);
+  const fullSavings = Math.round(regular * .1) + active.filter(p => Number.isInteger(promoOf(p))).reduce((s, p) => s + p.price * cart[p.id] - promoOf(p), 0);
+  const savings = webDiscount ? fullSavings : 0;
+  // Valor web de cada línea (cuadra con el total aunque el 10 % se redondee en conjunto).
+  const lines = {};
+  let left = Math.round(regular * .1);
+  const plain = active.filter(p => !Number.isInteger(promoOf(p)));
+  for (const p of active) {
+    const from = p.price * cart[p.id];
+    let off;
+    if (Number.isInteger(promoOf(p))) off = from - promoOf(p);
+    else { const last = p === plain[plain.length - 1]; off = last ? left : Math.min(left, Math.round(from * .1)); left -= off; }
+    lines[p.id] = { from, to: webDiscount ? from - off : from };
+  }
+  return { subtotal, savings, shipping:SHIPPING_FEE, total:subtotal - savings + SHIPPING_FEE, lines };
+}
+const TRUCK_ICON = '<svg class="ship-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h4.5l3.5 3.5V16h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
+function breakdown(amounts, animate) {
+  const num = (value, from, prefix) => '<span class="amt"' + (animate ? ' data-anim-from="' + from + '" data-anim-to="' + value + '" data-anim-prefix="' + (prefix || '') + '"' : '') + '>' + (prefix || '') + money(animate ? from : value) + '</span>';
+  return '<div class="cart-breakdown">' +
+    '<p class="total"><span>Subtotal</span>' + num(amounts.subtotal, amounts.subtotal) + '</p>' +
+    (isTestOrder() ? '' : '<p class="total ship-row"><span>' + TRUCK_ICON + 'Envío a todo Chile</span><span>' + money(amounts.shipping) + '</span></p>') +
+    (webDiscount && !isTestOrder() ? '<p class="total discount-row"><span>Descuento compra web</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
+    '<p class="total grand"><strong>Total a pagar</strong><strong class="amt"' + (animate ? ' data-anim-from="' + (amounts.total + amounts.savings) + '" data-anim-to="' + amounts.total + '"' : '') + '>' + money(animate ? amounts.total + amounts.savings : amounts.total) + '</strong></p></div>';
+}
+function runDiscountAnimation(root) {
+  root.querySelectorAll('[data-anim-to]').forEach(el => {
+    const from = Number(el.dataset.animFrom), to = Number(el.dataset.animTo), prefix = el.dataset.animPrefix || '';
+    const start = performance.now(), duration = 1100;
+    el.classList.add('counting');
+    const step = now => {
+      const t = Math.min(1, (now - start) / duration), eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = prefix + money(Math.round(from + (to - from) * eased));
+      if (t < 1) requestAnimationFrame(step); else { el.classList.remove('counting'); el.classList.add('counted'); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+function applyWebDiscount() {
+  if (webDiscount) return;
+  webDiscount = true;
+  save('np-web-discount', true);
+  animateDiscount = true;
+  renderCart('#continue-checkout');
 }
 function renderCart(focusControl) {
   const count = Object.values(cart).reduce((sum, value) => sum + value, 0);
@@ -197,15 +242,26 @@ function renderCart(focusControl) {
   badge.hidden = !count;
   byId('discount-label').textContent = '10 % OFF + 2 libros de regalo';
   if (!count) {
+    if (webDiscount) { webDiscount = false; save('np-web-discount', false); }
     byId('cart-body').innerHTML = '<p>Tu carrito está vacío.</p><a class="pill wide" href="#catalogo">VER CATÁLOGO</a>';
   } else {
     const amounts = totals();
+    const animate = animateDiscount && webDiscount;
+    animateDiscount = false;
+    const linePrice = item => {
+      const l = amounts.lines[item.id] || { from: cart[item.id] * item.price, to: cart[item.id] * item.price };
+      if (!webDiscount || l.from === l.to) return '<span class="line-price"><span class="amt">' + money(l.from) + '</span></span>';
+      return '<span class="line-price"><s>' + money(l.from) + '</s><span class="amt"' + (animate ? ' data-anim-from="' + l.from + '" data-anim-to="' + l.to + '"' : '') + '>' + money(animate ? l.from : l.to) + '</span></span>';
+    };
+    const discountBox = isTestOrder() ? '' : webDiscount
+      ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
+      : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">APLICAR DESCUENTO COMPRA WEB</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
     byId('cart-body').innerHTML = products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line">${photoMarkup(item.main)}<div><strong>${item.title}</strong>
-      <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div><span>${money(cart[item.id] * item.price)}</span></div>`).join('') +
-      '<p class="total"><span>Subtotal</span><span>' + money(amounts.subtotal) + '</span></p>' +
-      '<p class="total"><span>Descuentos y promociones</span><span>−' + money(amounts.savings) + '</span></p>' +
-      crossSell() + giftSummary() + '<p class="total"><span>Despacho</span><span>' + money(amounts.shipping) + '</span></p><p class="total"><strong>Total a pagar</strong><strong>' + money(amounts.total) + '</strong></p><button class="pill wide" id="continue-checkout">CONTINUAR CON EL PAGO</button>';
+      <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
+      discountBox + crossSell() + giftSummary() + breakdown(amounts, animate) +
+      '<button class="pill wide" id="continue-checkout">CONTINUAR CON EL PAGO</button>';
+    if (animate) runDiscountAnimation(byId('cart-body'));
   }
   if (focusControl) (byId('cart-body').querySelector(focusControl) || byId('cart').querySelector('[data-close]')).focus();
 }
@@ -215,7 +271,7 @@ function crossSell() {
   const pitch = CROSS_SELL[inCart[0]];
   const offer = products.find(item => item.id === pitch.offer);
   return '<div class="cross-sell">' + photoMarkup(offer.main) + '<div><strong>' + pitch.title + '</strong><p>' + pitch.text + '</p>' +
-    '<p class="cross-sell-price"><del>' + money(offer.price) + '</del> <b>' + money(webPrice(offer)) + '</b> con tu 10 %</p>' +
+    (webDiscount ? '<p class="cross-sell-price"><del>' + money(offer.price) + '</del> <b>' + money(webPrice(offer)) + '</b> con tu descuento web</p>' : '<p class="cross-sell-price"><b>' + money(offer.price) + '</b> · ' + money(webPrice(offer)) + ' con descuento web</p>') +
     '<button class="pill" data-add="' + offer.id + '" data-cross-sell>Agregar ' + (offer.id === 'magnesio' ? 'magnesio' : 'berberina') + '</button></div></div>';
 }
 function addToCart(id) {
@@ -382,7 +438,7 @@ function checkout() {
   const amounts = totals();
   byId('checkout-body').innerHTML = '<div class="checkout-welcome"><p class="eyebrow">UN MOMENTO PARA TI</p><h3>Tu bienestar empieza aquí.</h3><p>Revisa lo que elegiste y los regalos que te acompañan.</p></div><div class="checkout-items">' +
     products.filter(item => cart[item.id]).map(item => '<div class="checkout-item">' + photoMarkup(item.main) + '<div><strong>' + item.title + '</strong><small>' + cart[item.id] + ' × ' + money(item.price) + '</small></div></div>').join('') + '</div>' +
-    giftSummary() + '<p class="total"><span>Descuentos y promociones</span><span>−' + money(amounts.savings) + '</span></p><p class="total"><span>Despacho</span><span>' + money(amounts.shipping) + '</span></p><p class="total checkout-grand"><strong>Total a pagar</strong><strong>' + money(amounts.total) + '</strong></p><p class="checkout-note">' + (isTestOrder() ? 'Pago de prueba: sin despacho.' : 'El total incluye el despacho de $3.990.') + '</p>' +
+    giftSummary() + breakdown(amounts, false) + '<p class="checkout-note">' + (isTestOrder() ? 'Pago de prueba: sin despacho.' : 'El total incluye el despacho de $3.990.') + '</p>' +
     '<button class="back-cart" id="back-cart">← Volver al carrito</button>' + checkoutForm();
   openDialog('checkout');
   refreshCheckoutMap(byId('flow-checkout-form'));
@@ -419,6 +475,7 @@ document.addEventListener('click', event => {
     photo.classList.toggle('bottle-image', isBottle(button.dataset.photo));
     openDialog('photo');
   }
+  if (button.id === 'apply-web-discount') applyWebDiscount();
   if (button.id === 'continue-checkout') choosePurchaseChannel();
   if (button.id === 'np-shop-direct') {renderCart();checkout();}
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
@@ -479,6 +536,7 @@ byId('checkout-body').addEventListener('submit', async event => {
       customer,
       items: orderItems,
       expectedTotal: orderTotal,
+      webDiscount,
       marketingConsent: marketingConsent === 'granted' && !isTestOrder(),
       eventId,
       fbp: marketingConsent === 'granted' ? getMetaCookie('_fbp') : null,

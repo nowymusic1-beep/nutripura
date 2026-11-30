@@ -16,6 +16,15 @@ const txt = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, m
 const num = v => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : null);
 
 let db;
+function cleanPage(v) {
+  const raw = txt(v, 300);
+  if (!raw) return raw;
+  try {
+    const u = new URL(raw, "https://x.cl");
+    const prod = u.searchParams.get("producto");
+    return u.pathname + (/^[a-z0-9-]{1,40}$/.test(prod || "") ? "?producto=" + prod : "");
+  } catch { return txt(raw, 100); }
+}
 function client() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   db ??= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -31,7 +40,7 @@ export function normalizar(e) {
     session_id: txt(e.session_id, 64),
     visitor_id: txt(e.visitor_id, 64),
     tipo: e.tipo,
-    pagina: txt(e.pagina, 200),
+    pagina: cleanPage(e.pagina),
     producto: txt(e.producto, 40),
     elemento: txt(e.elemento, 100),
     valor: num(e.valor),
