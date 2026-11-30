@@ -5,7 +5,7 @@ import express from "express";
 import admin from "./api/admin.js";
 import prices from "./api/prices.js";
 import track from "./api/track.js";
-import addressMap from "./api/address/map.js";
+import { addressMap } from "./lib/address-map.js";
 import mpCreate from "./api/mercadopago/create.js";
 import mpStatus from "./api/mercadopago/status.js";
 import mpWebhook from "./api/mercadopago/webhook.js";
@@ -13,8 +13,7 @@ import flowConfirmation from "./api/flow/confirmation.js";
 import createFlowPayment from "./api/flow/create.js";
 import getFlowPaymentStatus from "./api/flow/status.js";
 import flowReturn from "./api/flow/return.js";
-import addressAutocomplete from "./api/address/autocomplete.js";
-import addressVerify from "./api/address/verify.js";
+import { addressAutocomplete, addressVerify } from "./lib/address-handlers.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const storefrontDir = path.join(__dirname, "storefront");
