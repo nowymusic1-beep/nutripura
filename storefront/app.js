@@ -139,7 +139,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
     : '<p class="product-rating is-new">Nuevo en la tienda</p>';
   return `<article class="product" id="${product.id}">
     <div class="gallery" tabindex="0" aria-label="Galería de ${product.tag}">
-      ${slides.map((name, i) => `<button data-photo="${name}" class="${i === 0 ? 'product-packshot' : ''}" aria-label="Ampliar imagen ${i + 1}">${photoMarkup(name)}</button>`).join('')}
+      ${slides.map((name, i) => `<button data-photo="${name}" class="${i === 0 ? 'product-packshot' : ''}" aria-label="${i === 0 ? 'Ver página del producto' : 'Ampliar imagen ' + (i + 1)}">${photoMarkup(name)}</button>`).join('')}
       <span class="product-badge">−10 % web</span>
     </div>
     <div class="product-body">
@@ -526,6 +526,7 @@ document.addEventListener('click', event => {
   if(button.dataset.pack){const id=button.dataset.pack,q=Number(button.dataset.quantity);if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;save('np-nutre-pure-cart',cart);renderCart();openDialog('cart');}return;}
   if (button.dataset.add) addToCart(button.dataset.add);
   if (button.dataset.qty) changeQuantity(button.dataset.qty, Number(button.dataset.delta));
+  if (button.dataset.photo && button.classList.contains('product-packshot')) { location.href = '/producto/' + button.closest('.product').id; return; }
   if (button.dataset.photo) {
     const photo = byId('full-photo');
     photo.src = asset(button.dataset.photo);
