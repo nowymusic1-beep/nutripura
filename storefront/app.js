@@ -206,13 +206,14 @@ function totals() {
   }
   return { subtotal, savings, shipping:SHIPPING_FEE, total:subtotal - savings + SHIPPING_FEE, lines };
 }
+const offBadge = (from, to) => from > to ? '<em class="off-badge">−' + Math.round((from - to) / from * 100) + ' %</em>' : '';
 const TRUCK_ICON = '<svg class="ship-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h4.5l3.5 3.5V16h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
 function breakdown(amounts, animate) {
   const num = (value, from, prefix) => '<span class="amt"' + (animate ? ' data-anim-from="' + from + '" data-anim-to="' + value + '" data-anim-prefix="' + (prefix || '') + '"' : '') + '>' + (prefix || '') + money(animate ? from : value) + '</span>';
   return '<div class="cart-breakdown">' +
     '<p class="total"><span>Subtotal</span>' + num(amounts.subtotal, amounts.subtotal) + '</p>' +
     (isTestOrder() ? '' : '<p class="total ship-row"><span>' + TRUCK_ICON + 'Envío a todo Chile</span><span>' + money(amounts.shipping) + '</span></p>') +
-    (webDiscount && !isTestOrder() ? '<p class="total discount-row"><span>Descuento compra web</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
+    (webDiscount && !isTestOrder() ? '<p class="total discount-row"><span>Descuento compra web ' + offBadge(amounts.subtotal, amounts.subtotal - amounts.savings) + '</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
     '<p class="total grand"><strong>Total a pagar</strong><strong class="amt"' + (animate ? ' data-anim-from="' + (amounts.total + amounts.savings) + '" data-anim-to="' + amounts.total + '"' : '') + '>' + money(animate ? amounts.total + amounts.savings : amounts.total) + '</strong></p></div>';
 }
 function runDiscountAnimation(root) {
@@ -251,15 +252,16 @@ function renderCart(focusControl) {
     const linePrice = item => {
       const l = amounts.lines[item.id] || { from: cart[item.id] * item.price, to: cart[item.id] * item.price };
       if (!webDiscount || l.from === l.to) return '<span class="line-price"><span class="amt">' + money(l.from) + '</span></span>';
-      return '<span class="line-price"><s>' + money(l.from) + '</s><span class="amt"' + (animate ? ' data-anim-from="' + l.from + '" data-anim-to="' + l.to + '"' : '') + '>' + money(animate ? l.from : l.to) + '</span></span>';
+      return '<span class="line-price"><span class="line-old">' + offBadge(l.from, l.to) + '<s>' + money(l.from) + '</s></span><span class="amt"' + (animate ? ' data-anim-from="' + l.from + '" data-anim-to="' + l.to + '"' : '') + '>' + money(animate ? l.from : l.to) + '</span></span>';
     };
     const discountBox = isTestOrder() ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
       : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">APLICAR DESCUENTO COMPRA WEB</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
-    byId('cart-body').innerHTML = products.filter(item => cart[item.id]).map(item => `
+    const topActions = '<div class="cart-top-actions">' + discountBox + '<button class="pill wide" id="pay-now-top" type="button">PAGAR AHORA · ' + money(amounts.total) + '</button></div>';
+    byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line">${photoMarkup(item.main)}<div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
-      discountBox + crossSell() + giftSummary() + breakdown(amounts, animate) +
+      crossSell() + giftSummary() + breakdown(amounts, animate) +
       '<button class="pill wide" id="continue-checkout">CONTINUAR CON EL PAGO</button>';
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
@@ -437,7 +439,7 @@ function checkout() {
   if (!Object.values(cart).some(quantity => quantity > 0)) return;
   const amounts = totals();
   byId('checkout-body').innerHTML = '<div class="checkout-welcome"><p class="eyebrow">UN MOMENTO PARA TI</p><h3>Tu bienestar empieza aquí.</h3><p>Revisa lo que elegiste y los regalos que te acompañan.</p></div><div class="checkout-items">' +
-    products.filter(item => cart[item.id]).map(item => '<div class="checkout-item">' + photoMarkup(item.main) + '<div><strong>' + item.title + '</strong><small>' + cart[item.id] + ' × ' + money(item.price) + '</small></div></div>').join('') + '</div>' +
+    products.filter(item => cart[item.id]).map(item => '<div class="checkout-item">' + photoMarkup(item.main) + '<div><strong>' + item.title + '</strong><small>' + cart[item.id] + ' × ' + money(item.price) + '</small></div>' + (() => { const l = amounts.lines[item.id]; return l ? '<span class="line-price"><span class="line-old">' + offBadge(l.from, l.to) + (l.to < l.from ? '<s>' + money(l.from) + '</s>' : '') + '</span><span class="amt">' + money(l.to) + '</span></span>' : ''; })() + '</div>').join('') + '</div>' +
     giftSummary() + breakdown(amounts, false) + '<p class="checkout-note">' + (isTestOrder() ? 'Pago de prueba: sin despacho.' : 'El total incluye el despacho de $3.990.') + '</p>' +
     '<button class="back-cart" id="back-cart">← Volver al carrito</button>' + checkoutForm();
   openDialog('checkout');
@@ -476,7 +478,7 @@ document.addEventListener('click', event => {
     openDialog('photo');
   }
   if (button.id === 'apply-web-discount') applyWebDiscount();
-  if (button.id === 'continue-checkout') choosePurchaseChannel();
+  if (button.id === 'continue-checkout' || button.id === 'pay-now-top') choosePurchaseChannel();
   if (button.id === 'np-shop-direct') {renderCart();checkout();}
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
   if (button.id === 'back-cart') openDialog('cart');

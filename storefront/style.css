@@ -301,3 +301,16 @@ a.product-rating:hover{text-decoration:underline}
 .amt.counted{animation:np-pop .5s ease}
 @keyframes np-pop{40%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.web-discount-btn,.amt.counted{animation:none}}
+
+/* Insignia de descuento en rojo */
+.off-badge{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;background:#d3232a;color:#fff;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.2px;vertical-align:middle}
+.line-old{display:inline-flex;align-items:center;gap:4px}
+.cart-breakdown .discount-row .off-badge{margin:0 0 0 6px}
+.checkout-item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+.checkout-item .line-price{display:grid;justify-items:end;gap:2px;font-weight:700}
+.checkout-item .line-price s{font-size:12px;font-weight:400;color:#8a938d}
+
+.cart-top-actions{position:sticky;top:0;z-index:2;background:#fff;padding:6px 0 10px;margin-bottom:6px;border-bottom:1px solid #e1e6df}
+.cart-top-actions .web-discount-btn{margin-top:4px}
+.cart-top-actions #pay-now-top{margin-top:8px}
+.cart-top-actions .web-discount-applied{margin:4px 0 0}
