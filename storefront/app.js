@@ -1,6 +1,7 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
+function onCheckoutHosts(type, handler) { ['checkout-body', 'ship-body'].forEach(id => byId(id).addEventListener(type, handler)); }
 const money = value => Number.isFinite(value) ? '$' + new Intl.NumberFormat('es-CL').format(value) : '…';
 const isBottle = name => name === 'berberina' || name === 'magnesio';
 const asset = name => 'img/' + name + (isBottle(name) ? '.png' : '.webp');
@@ -356,20 +357,57 @@ function fieldMarkup(name) {
 }
 let mpEnabled = false;
 fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const option=byId('mp-option');if(option)option.hidden=!mpEnabled;}).catch(()=>{});
-function checkoutForm() {
-  return '<ol class="np-checkout-steps" aria-label="Pasos de compra"><li>1 · Carrito</li><li id="np-step-data" aria-current="step">2 · Despacho</li><li id="np-step-pay">3 · Pago</li></ol><form class="checkout-form" id="flow-checkout-form" novalidate>' +
-    '<div id="np-data-stage"><fieldset><legend>Datos de contacto</legend>' + fieldMarkup('email') + (rememberedCustomer()?'<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>':'') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
-    '<fieldset><legend>Datos de despacho</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
-    '<label class="np-remember"><input type="checkbox" name="remember"> Recordar mis datos en este dispositivo durante 30 días (opcional)</label><button class="pill wide" type="button" id="np-continue">CONTINUAR AL PAGO →</button></div>' +
-    '<div id="np-pay-stage" hidden><div class="np-pay-review" id="np-pay-review"></div><button class="back-cart" type="button" id="np-edit">← Editar datos de despacho</button><fieldset><legend>Medio de pago</legend><label><input type="radio" name="provider" value="flow" checked> Flow</label><label id="mp-option" '+(mpEnabled?'':'hidden')+'><input type="radio" name="provider" value="mercadopago"> Mercado Pago</label></fieldset><p class="checkout-note">Los libros digitales estarán disponibles al confirmar el pago.</p><button class="pill wide" type="submit">PAGAR CON FLOW</button></div><p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
+const ICON = {
+  user: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
+  pin: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  lock: '<svg class="legend-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+};
+const PAY_PROVIDERS = {
+  flow: { name: 'Flow', badge: 'F', color: '#2b6fd6', methods: ['Webpay (tarjetas)', 'Transferencia (Khipu)', 'Servipag', 'Mach'], note: 'Pagas en el sitio seguro de Flow; verás los medios activos.' },
+  mercadopago: { name: 'Mercado Pago', badge: 'MP', color: '#00a0e3', methods: ['Tarjeta de crédito o débito', 'Dinero en cuenta Mercado Pago', 'Cuotas sin tarjeta'], note: 'Puedes pagar con tu cuenta o como invitado.' }
+};
+function stepsMarkup(current) {
+  const steps = ['Carrito', 'Medio de pago', 'Envío'];
+  return '<ol class="np-checkout-steps" aria-label="Pasos de compra">' + steps.map((label, i) => '<li' + (i + 1 === current ? ' aria-current="step"' : '') + '>' + (i + 1) + ' · ' + label + '</li>').join('') + '</ol>';
 }
-function setCheckoutStage(payment) {
-  byId('np-data-stage').hidden=payment;
-  byId('np-pay-stage').hidden=!payment;
-  byId('np-step-data').removeAttribute('aria-current');
-  byId('np-step-pay').removeAttribute('aria-current');
-  byId(payment?'np-step-pay':'np-step-data').setAttribute('aria-current','step');
+function paymentChoice() {
+  const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'flow' || mpEnabled).map(([id, p]) =>
+    '<button type="button" class="pay-card" data-provider="' + id + '"><i class="pay-badge" style="background:' + p.color + '" aria-hidden="true">' + p.badge + '</i>' +
+    '<span class="pay-info"><strong>' + p.name + '</strong><span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span><small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
+  return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3><div class="pay-options">' + cards + '</div><p class="pay-hint">Después de elegir, completas tus datos de envío.</p></section>';
 }
+function checkoutForm(provider = 'flow') {
+  const p = PAY_PROVIDERS[provider] || PAY_PROVIDERS.flow;
+  const saved = rememberedCustomer();
+  return stepsMarkup(3) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
+    '<form class="checkout-form" id="flow-checkout-form" novalidate><input type="hidden" name="provider" value="' + provider + '">' +
+    '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Datos de contacto</legend>' + fieldMarkup('email') + (saved ? '<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>' : '') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
+    '<fieldset class="np-card"><legend>' + TRUCK_ICON + 'Datos de despacho</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
+    '<label class="np-remember"><input type="checkbox" name="remember"> Recordar mis datos en este dispositivo durante 30 días (opcional)</label>' +
+    '<p class="checkout-note">Los libros digitales estarán disponibles al confirmar el pago.</p><button class="pill wide" type="submit">PAGAR CON ' + p.name.toUpperCase() + ' →</button><button class="back-cart" type="button" id="ship-back">← Cambiar medio de pago</button></div>' +
+    '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
+}
+function useSavedCustomer(form, announce) {
+  const saved = rememberedCustomer();
+  const error = byId('checkout-error');
+  if (!saved || saved.email.toLowerCase() !== form.elements.email.value.trim().toLowerCase()) {
+    if (announce) { error.textContent = 'Ingresa el correo asociado a los datos guardados en este dispositivo.'; error.hidden = false; form.elements.email.focus(); }
+    return false;
+  }
+  for (const name of ['firstName','lastName','phone','region','address','unit','notes']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
+  syncCommunes(form, saved.comuna || '');
+  form.elements.remember.checked = true;
+  resetAddressState(); refreshCheckoutMap(form); error.hidden = true;
+  return true;
+}
+function openShipping(provider) {
+  byId('ship-body').innerHTML = checkoutForm(provider);
+  openDialog('ship');
+  const form = byId('flow-checkout-form');
+  refreshCheckoutMap(form);
+  if (!useSavedCustomer(form, false)) form.elements.email.focus();
+}
+function setCheckoutStage() {}
 function refreshCheckoutMap(form) {
   const address=form.elements.address.value.trim(), commune=form.elements.comuna.value, region=form.elements.region.value;
   const link=byId('np-map-link'); if(!link)return;
@@ -380,11 +418,12 @@ function refreshCheckoutMap(form) {
   if(preview&&img){preview.hidden=!valid;if(valid){const src='/api/address/map?lat='+encodeURIComponent(point.lat)+'&lon='+encodeURIComponent(point.lon);if(img.getAttribute('src')!==src)img.src=src;}else img.removeAttribute('src');}
   if(!link.hidden)link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([address,commune,region,'Chile'].join(', '));
 }
-byId('checkout-body').addEventListener('change',event=>{const form=event.target.form;if(form?.id==='flow-checkout-form')refreshCheckoutMap(form);});
-byId('checkout-body').addEventListener('click',async event=>{
+onCheckoutHosts('change',event=>{const form=event.target.form;if(form?.id==='flow-checkout-form')refreshCheckoutMap(form);});
+onCheckoutHosts('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
   const form=button.form;if(form?.id!=='flow-checkout-form')return;
-  if(button.id==='np-use-saved'){
+  if(button.id==='np-use-saved'){useSavedCustomer(form,true);return;}
+  if(false){
     const saved=rememberedCustomer();
     if(!saved||saved.email.toLowerCase()!==form.elements.email.value.trim().toLowerCase()){byId('checkout-error').textContent='Ingresa el correo asociado a los datos guardados en este dispositivo.';byId('checkout-error').hidden=false;form.elements.email.focus();return;}
     for(const name of ['firstName','lastName','phone','region','address','unit','notes'])if(typeof saved[name]==='string')form.elements[name].value=saved[name];
@@ -422,7 +461,7 @@ function validateCheckout(form) {
   });
   return first;
 }
-byId('checkout-body').addEventListener('change', event => {
+onCheckoutHosts('change', event => {
   if(event.target.name==='provider'){event.target.form.querySelector('button[type=submit]').textContent=event.target.value==='mercadopago'?'PAGAR CON MERCADO PAGO':'PAGAR CON FLOW';return;}
   const form = event.target.form;
   if (!form || form.id !== 'flow-checkout-form' || !fieldError[event.target.name]) return;
@@ -432,7 +471,16 @@ function choosePurchaseChannel(){
   if(isTestOrder()){checkout();return;}
   const ids=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]);
   if(!ids.length)return;
-  byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p><h3>¿Dónde prefieres continuar?</h3><p>Elige nuestra tienda o la publicación de Mercado Libre.</p><button type="button" class="pill wide" id="np-shop-direct">COMPRAR EN NUTRICIÓN PURA</button><p class="np-channel-note">10% de descuento web · 2 libros digitales de regalo · Flow o Mercado Pago</p><div class="np-ml-options">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener">Comprar '+p.title+' en Mercado Libre ↗</a>').join('')+'</div><p class="np-channel-note">Mercado Libre tiene sus propios precios, cantidades y condiciones de despacho. Tu carrito no se transfiere automáticamente.</p><button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
+  const was=webDiscount; webDiscount=true; const deal=totals(); webDiscount=was;
+  const short=p=>p.id==='magnesio'?'Magnesio':'Berberina';
+  byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p>'+
+    '<button type="button" class="np-web-choice" id="np-shop-direct"><span class="np-wordmark">NUTRICIÓN<b> PURA</b></span>'+
+    '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Descuento compra web<br>+ 2 libros digitales de regalo</span></span>'+
+    '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
+    '<span class="np-web-go">COMPRAR EN LA WEB →</span></button>'+
+    '<p class="np-channel-note">Pago con Flow o Mercado Pago · Despacho a todo Chile</p>'+
+    '<p class="np-ml-title">También en Mercado Libre</p><div class="np-ml-options small">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener"><i class="ml-badge" aria-hidden="true">ML</i><span>'+short(p)+'</span><small>sin descuento web ↗</small></a>').join('')+'</div>'+
+    '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
 function checkout() {
@@ -441,10 +489,19 @@ function checkout() {
   byId('checkout-body').innerHTML = '<div class="checkout-welcome"><p class="eyebrow">UN MOMENTO PARA TI</p><h3>Tu bienestar empieza aquí.</h3><p>Revisa lo que elegiste y los regalos que te acompañan.</p></div><div class="checkout-items">' +
     products.filter(item => cart[item.id]).map(item => '<div class="checkout-item">' + photoMarkup(item.main) + '<div><strong>' + item.title + '</strong><small>' + cart[item.id] + ' × ' + money(item.price) + '</small></div>' + (() => { const l = amounts.lines[item.id]; return l ? '<span class="line-price"><span class="line-old">' + offBadge(l.from, l.to) + (l.to < l.from ? '<s>' + money(l.from) + '</s>' : '') + '</span><span class="amt">' + money(l.to) + '</span></span>' : ''; })() + '</div>').join('') + '</div>' +
     giftSummary() + breakdown(amounts, false) + '<p class="checkout-note">' + (isTestOrder() ? 'Pago de prueba: sin despacho.' : 'El total incluye el despacho de $3.990.') + '</p>' +
-    '<button class="back-cart" id="back-cart">← Volver al carrito</button>' + checkoutForm();
+    paymentChoice() + '<button class="back-cart" id="back-cart">← Volver al carrito</button>';
   openDialog('checkout');
-  refreshCheckoutMap(byId('flow-checkout-form'));
 }
+byId('checkout-body').addEventListener('click', event => {
+  const card = event.target.closest('[data-provider]');
+  if (card) openShipping(card.dataset.provider);
+});
+byId('ship-body').addEventListener('click', event => {
+  if (event.target.closest('#ship-back')) checkout();
+});
+byId('ship-body').addEventListener('change', event => {
+  if (event.target.name === 'email') useSavedCustomer(event.target.form, false);
+});
 byId('consent-accept').addEventListener('click', () => setMarketingConsent(true));
 byId('consent-reject').addEventListener('click', () => setMarketingConsent(false));
 byId('manage-consent').addEventListener('click', () => { byId('marketing-consent').hidden = false; });
@@ -479,17 +536,16 @@ document.addEventListener('click', event => {
   }
   if (button.id === 'apply-web-discount') applyWebDiscount();
   if (button.id === 'continue-checkout' || button.id === 'pay-now-top') choosePurchaseChannel();
-  if (button.id === 'np-shop-direct') {renderCart();checkout();}
+  if (button.id === 'np-shop-direct') {if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
   if (button.id === 'back-cart') openDialog('cart');
 });
 byId('dismiss').addEventListener('click', () => { byId('dock').hidden = true; });
-byId('checkout-body').addEventListener('submit', async event => {
+onCheckoutHosts('submit', async event => {
   if (event.target.id !== 'flow-checkout-form') return;
   event.preventDefault();
   if (!Object.values(cart).some(quantity => quantity > 0)) return;
   const form = event.target;
-  if (!byId('np-data-stage').hidden) { byId('np-continue').click(); return; }
   const submitButton = form.querySelector('button[type="submit"]');
   const error = byId('checkout-error');
   const invalid = validateCheckout(form);
