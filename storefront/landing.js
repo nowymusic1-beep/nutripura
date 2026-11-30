@@ -108,6 +108,16 @@ function renderOrbit(root) {
     nodes[next].focus();
   });
   show(0);
+  // En móvil el círculo avanza solo, de a una propiedad; se detiene si la persona lo toca.
+  const phone = matchMedia('(max-width:700px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+  let timer = null, visible = false, touched = false;
+  const sync = () => {
+    clearInterval(timer); timer = null;
+    if (phone.matches && !still.matches && visible && !touched && !document.hidden) timer = setInterval(() => show((current + 1) % total), 3500);
+  };
+  new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); sync(); }, { threshold:.35 }).observe(root);
+  ['pointerdown', 'focusin', 'keydown'].forEach(type => root.addEventListener(type, () => { touched = true; sync(); }));
+  phone.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);
   // Precarga las fotos para que el cambio al pasar el mouse sea inmediato.
   const preload = () => config.items.forEach(item => { const img = new Image(); img.src = item.photo; });
   new IntersectionObserver((entries, observer) => {

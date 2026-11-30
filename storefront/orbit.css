@@ -1,0 +1,44 @@
+/* GENERADO desde style.css (círculo de propiedades). */
+.orbit-section{font-family:"DM Sans",Arial,sans-serif;--black:#171519}
+.orbit-section h2{font-size:clamp(25px,6.8vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0}.orbit-section h2 em{display:block;font-style:normal}
+.orbit-cta .pill{display:inline-flex;align-items:center;border:0;border-radius:99px;font-weight:800;cursor:pointer;font:inherit;font-weight:800}
+.orbit-card h3,.orbit-card p{margin-block:0}.orbit-card img{width:100%;display:block;object-fit:cover}
+.orbit-section{--orbit-bg:#3a1118;--orbit-glow:#7a2030;--orbit-accent:#e0505c;--orbit-ink:#fff4f1;padding:56px 18px 60px;background:radial-gradient(120% 90% at 30% 20%,var(--orbit-glow),var(--orbit-bg) 62%);color:var(--orbit-ink)}
+.magnesio-orbit{--orbit-bg:#0d2346;--orbit-glow:#1f4f8f;--orbit-accent:#4b92e2;--orbit-ink:#eef5ff}
+.orbit-section>header{text-align:center;max-width:700px;margin:0 auto 30px}
+.orbit-section h2 em{color:inherit;opacity:.75;font-size:.62em;margin-top:12px}
+.orbit{max-width:1080px;margin:0 auto;display:grid;gap:28px;align-items:center}
+.orbit-stage{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto}
+.orbit-ring{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--orbit-ink) 28%,transparent);inset:8%}
+.orbit-ring.inner{inset:24%;border-style:dashed;border-color:color-mix(in srgb,var(--orbit-ink) 18%,transparent)}
+.orbit-bottle{position:absolute;left:50%;top:50%;height:52%;width:auto;transform:translate(-50%,-50%);object-fit:contain;filter:drop-shadow(0 18px 28px #0007)}
+.orbit-node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--orbit-ink) 45%,transparent);background:color-mix(in srgb,var(--orbit-bg) 70%,#fff 6%);color:var(--orbit-ink);display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .2s}
+.orbit-node svg{width:24px;height:24px}
+.orbit-node span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;opacity:.8}
+.orbit-node:hover,.orbit-node:focus-visible,.orbit-node.is-active{background:var(--orbit-accent);border-color:var(--orbit-accent);transform:translate(-50%,-50%) scale(1.12)}
+.orbit-node.is-active span{opacity:1}
+.orbit-node.is-active::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--orbit-accent);animation:orbit-pulse 1.8s ease-out infinite}
+@keyframes orbit-pulse{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+.orbit-card{background:#fff;color:var(--black);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px #0005;max-width:520px;margin:0 auto;width:100%}
+.orbit-card figure{margin:0;position:relative}
+.orbit-card figure img{aspect-ratio:3/2;animation:orbit-swap .35s ease both}
+.orbit-card figcaption{position:absolute;inset:auto 0 0;padding:22px 12px 8px;background:linear-gradient(transparent,#000a);color:#fff;font-size:10px}
+.orbit-card figcaption a{color:#fff;text-decoration:underline}
+.orbit-copy{padding:20px 22px 24px;position:relative;animation:orbit-swap .35s ease both}
+.orbit-count{font-size:13px;color:#6a6d68}.orbit-count b{color:var(--black)}
+.orbit-icon{position:absolute;right:20px;top:-26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--orbit-accent);color:#fff;border:4px solid #fff}
+.orbit-icon svg{width:24px;height:24px}
+.orbit-benefit{margin-top:10px;font-size:13px;font-weight:800;color:color-mix(in srgb,var(--orbit-accent) 70%,#000)}
+.orbit-copy h3{font-size:26px;margin-top:4px;letter-spacing:-.02em}
+.orbit-copy h3+p{margin-top:10px;font-size:15px;line-height:1.6;color:#454a46}
+@keyframes orbit-swap{from{opacity:0;transform:translateY(6px)}}
+.orbit-cta{text-align:center;margin-top:30px}
+.orbit-cta .pill{background:#fff!important;color:var(--black);min-height:50px;padding-inline:30px}
+.orbit-cta .pill:hover{background:#f1ece8!important}
+@media(max-width:560px){
+  .orbit-node{width:46px;height:46px}.orbit-node svg{width:20px;height:20px}
+  .orbit-node span{display:none}
+  .orbit-ring{inset:9%}
+}
+@media(min-width:900px){.orbit{grid-template-columns:1.1fr 1fr;gap:48px}.orbit-card{margin:0}}
+@media(prefers-reduced-motion:reduce){.orbit-node.is-active::after{animation:none}.orbit-card figure img,.orbit-copy{animation:none}}
