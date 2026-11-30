@@ -258,7 +258,7 @@ function renderCart(focusControl) {
     const discountBox = isTestOrder() ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
       : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">APLICAR DESCUENTO COMPRA WEB</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
-    const topActions = '<div class="cart-top-actions"><button class="pill wide" id="pay-now-top" type="button">PAGAR AHORA · ' + money(amounts.total) + '</button></div>';
+    const topActions = '';
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
@@ -535,7 +535,7 @@ document.addEventListener('click', event => {
     openDialog('photo');
   }
   if (button.id === 'apply-web-discount') applyWebDiscount();
-  if (button.id === 'continue-checkout' || button.id === 'pay-now-top') choosePurchaseChannel();
+  if (button.id === 'continue-checkout') choosePurchaseChannel();
   if (button.id === 'np-shop-direct') {if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
   if (button.id === 'back-cart') openDialog('cart');
