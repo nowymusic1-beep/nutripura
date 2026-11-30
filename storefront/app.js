@@ -244,13 +244,12 @@ function openDialog(id) {
   if (!panel.open) panel.showModal();
 }
 const giftBooks = [
-  {title:'El regreso a lo natural',file:'el-regreso-a-lo-natural'},
-  {title:'5 hábitos después de los 40',file:'5-habitos-despues-de-los-40'},
-  {title:'Nutrición Pura · Una marca para acompañarte',file:'nutricion-pura-una-marca-para-acompanarte'}
+  {title:'El regreso a lo natural',file:'el-regreso-a-lo-natural',img:1},
+  {title:'Nutrición Pura · Una marca para acompañarte',file:'nutricion-pura-una-marca-para-acompanarte',img:3}
 ];
 function giftSummary() {
   return '<div class="cart-gift"><div class="gift-miniatures">' +
-    giftBooks.map((book,i) => '<img src="img/libro-' + (i+1) + '.webp" alt="' + book.title + '">').join('') +
+    giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') +
     '</div><div><strong>3 libros digitales de regalo</strong><p>Colección Nutrición Pura en PDF</p><b>Incluidos · $0</b></div></div>';
 }
 const REGIONS = CHILE_REGIONS.map(region => region.name);
@@ -551,7 +550,7 @@ async function refreshFlowStatus() {
       Object.keys(cart).forEach(key => { cart[key] = 0; });
       save('np-nutre-pure-cart', cart);
       renderCart();
-      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus tres libros de regalo.</p></div><div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map((book,i) => '<img src="img/libro-' + (i+1) + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus tres libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus tres libros de regalo.</p></div><div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus tres libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else if (result.status === 'pending') {
       body.innerHTML = '<div class="checkout-note" role="status">La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else {
