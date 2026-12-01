@@ -484,3 +484,11 @@ a.product-rating:hover{text-decoration:underline}
 .dock #dismiss{background:var(--black);color:#fff;border-radius:50%;width:24px;height:24px;font-size:16px;right:-4px;top:-10px}
 .dock #dismiss::after{content:"🍃";position:absolute;top:-8px;right:-5px;font-size:11px;transform:rotate(25deg)}
 .dock::after{content:none}
+
+.promo-details{list-style:none;padding-left:0;display:grid;gap:8px}
+.promo-ship{margin-left:0}
+.promo-books{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pdf-ico{flex:0 0 auto;margin-left:4px;filter:drop-shadow(0 1px 2px #0006)}
+.promo-books .pdf-ico+.pdf-ico{margin-left:-2px}
+.promo-content [data-close].leaf-close{background:none!important;border:0!important;border-radius:0;width:34px;height:34px;flex:0 0 34px;font-size:30px;font-weight:300;text-shadow:0 1px 4px #0008}
+.promo-content [data-close].leaf-close:hover{background:none!important}
