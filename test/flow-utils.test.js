@@ -19,8 +19,8 @@ test("calculates the same discounted total for a two-product order", () => {
       ],
       subtotal: 39840,
       discount: 3984,
-      shipping: 2000,
-      amount: 37856,
+      shipping: 0,
+      amount: 35856,
     },
   );
 });

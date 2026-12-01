@@ -110,7 +110,7 @@ let animateDiscount = false;
 let cart = Object.fromEntries(products.map(({id}) => [id, Math.min(99, Math.max(0, Math.trunc(Number(storedCart?.[id])) || 0))]));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SHIPPING_FEE = 2000;
-const FREE_SHIPPING_UNITS = 3;
+const FREE_SHIPPING_UNITS = 2;
 const cartUnits = () => Object.values(cart).reduce((sum, value) => sum + value, 0);
 const shippingFor = units => units >= FREE_SHIPPING_UNITS ? 0 : SHIPPING_FEE;
 function selectProduct(id, scroll = false) {
@@ -153,7 +153,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
         <p class="product-price"><del>${money(product.price)}</del> <strong>${money(webPrice(product))}</strong></p>
         <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>2 libros digitales de regalo</b></p>
         <button class="pill buy-now" data-add="${product.id}">Comprar ahora</button>
-        <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} · <b>gratis llevando 3 unidades</b></p>
+        <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} · <b>gratis llevando 2 unidades</b></p>
       </div>
       <div class="pay-methods" aria-label="Medios de pago">
         <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con <b>Flow</b></p>
