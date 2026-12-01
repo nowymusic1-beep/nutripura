@@ -623,6 +623,11 @@ document.addEventListener('click', event => {
   if (button.id === 'back-cart') openDialog('cart');
 });
 byId('dismiss').addEventListener('click', () => { byId('dock').hidden = true; });
+byId('discount-label').addEventListener('click', () => {
+  const dock = byId('dock');
+  dock.classList.add('leaving');
+  setTimeout(() => { dock.hidden = true; dock.classList.remove('leaving'); }, 350);
+});
 onCheckoutHosts('submit', async event => {
   if (event.target.id !== 'flow-checkout-form') return;
   event.preventDefault();

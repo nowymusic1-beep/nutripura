@@ -492,3 +492,11 @@ a.product-rating:hover{text-decoration:underline}
 .promo-books .pdf-ico+.pdf-ico{margin-left:-2px}
 .promo-content [data-close].leaf-close{background:none!important;border:0!important;border-radius:0;width:34px;height:34px;flex:0 0 34px;font-size:30px;font-weight:300;text-shadow:0 1px 4px #0008}
 .promo-content [data-close].leaf-close:hover{background:none!important}
+
+@keyframes dockMid{from{transform:translate(-50%,0);opacity:0}15%{opacity:1}to{transform:translate(-50%,calc(-50dvh + 46px));opacity:1}}
+@keyframes dockOut{from{transform:translate(-50%,calc(-50dvh + 46px));opacity:1}to{transform:translate(-50%,calc(-50dvh + 46px)) scale(.6);opacity:0}}
+.dock{animation:dockMid 1.1s cubic-bezier(.2,.8,.2,1) .8s both;transform:translate(-50%,calc(-50dvh + 46px))}
+.dock.leaving{animation:dockOut .35s ease both;pointer-events:none}
+.promo-content [data-close]:focus,.promo-content [data-close]:focus-visible{outline:none}
+@media(prefers-reduced-motion:reduce){.dock{animation:none}}
+.dock #discount-label{font-size:16px;padding:18px 24px}
