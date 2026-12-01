@@ -464,3 +464,16 @@ a.product-rating:hover{text-decoration:underline}
 @keyframes promoShine{0%{left:-60%}60%,100%{left:130%}}
 @keyframes leafFall{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.85}100%{transform:translateY(520px) rotate(300deg) translateX(30px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.promo-bg,.promo-badge,.promo-cta,.promo-cta::after,.leaf{animation:none}.promo-modal[open] .promo-details li{opacity:1;transform:none;animation:none}.promo-video{display:none}}
+
+.promo-content [data-close].leaf-close{display:grid;place-items:center;background:#8fd16a;color:#0f3a22;border:2px solid #d9f2c4;border-radius:50% 4% 50% 4%;width:42px;height:42px;flex:0 0 42px;transition:transform .2s}
+.promo-content [data-close].leaf-close:hover{transform:rotate(12deg) scale(1.08)}
+.promo-ship{background:#ffffff1f;border:1px solid #ffd23f;border-radius:10px;padding:6px 10px;margin-left:-12px;list-style-position:inside;color:#fff;font-size:15px}
+.promo-ship b{color:#ffd23f;font-size:17px;text-transform:uppercase;letter-spacing:.03em}
+.promo-ship small{font-size:12px;opacity:.9}
+.promo-legal{margin:14px 0 0;text-align:center;font-size:10.5px;line-height:1.5;color:#dcebd6;opacity:.85}
+.promo-modal::before,.promo-modal::after{content:"🍃";position:absolute;z-index:1;font-size:18px;opacity:.75;pointer-events:none}
+.promo-modal::before{right:6px;top:46%;transform:rotate(40deg)}
+.promo-modal::after{left:6px;bottom:22%;transform:rotate(-30deg)}
+.dock::after{content:"🌿";position:absolute;right:16px;top:-14px;font-size:20px;transform:rotate(25deg);pointer-events:none}
+.dock::before{content:"🍃";position:absolute;left:26px;bottom:-9px;font-size:15px;transform:rotate(-35deg);pointer-events:none}
+.dock #dismiss{background:#8fd16a;color:#0f3a22;font-size:15px;right:-4px;top:-10px;width:26px;height:26px;border-radius:50% 4% 50% 4%}
