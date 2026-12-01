@@ -57,6 +57,12 @@ export async function admin(req,res){
   if(error)return res.status(503).json({error:"Falta ejecutar la migración de seguimiento en Supabase."});
   return res.json({...data,ubicaciones:ub.data||[]});
  }
+ if(url.searchParams.get("section")==="leads"){
+  if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
+  const {data,error}=await db.from("np_leads").select("created_at,email,telefono").order("created_at",{ascending:false}).limit(1000);
+  if(error)return res.status(503).json({error:"Falta crear la tabla de contactos en Supabase."});
+  return res.json({leads:data||[]});
+ }
  if(url.searchParams.get("section")==="promotions"){
   if(req.method==="GET")return res.json(await readPrices(db));
   if(!origin)return res.status(403).json({error:"Origen no autorizado"});
