@@ -90,7 +90,7 @@ export async function track(req, res) {
     }
     if (q.get("cron")) {
       const clave = process.env.CRON_SECRET;
-      if (clave && req.get("authorization") !== "Bearer " + clave) return res.status(401).json({ error: "No autorizado" });
+      if (!clave || req.get("authorization") !== "Bearer " + clave) return res.status(401).json({ error: "No autorizado" });
       const sb = client();
       if (!sb) return res.status(503).json({ error: "Sin base de datos" });
       return res.json(await recordarCarritos(sb));
