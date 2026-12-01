@@ -527,7 +527,8 @@ function choosePurchaseChannel(){
     '<button type="button" class="np-web-choice" id="np-shop-direct"><span class="np-wordmark">NUTRICIÓN<b> PURA</b></span>'+
     '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Descuento compra web<br>+ 2 libros digitales de regalo</span></span>'+
     '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
-    '<span class="np-web-go">COMPRAR ACÁ →</span></button>'+
+    '<span class="np-web-go pay-glow">'+LOCK_GLOW+'<span>COMPRAR ACÁ →</span></span></button>'+
+    '<div class="np-secure"><p class="np-secure-title">'+LOCK_GLOW+'<b>Compra segura</b></p><ul><li>Pago cifrado con SSL</li><li>Pagas en Flow o Mercado Pago: no guardamos tu tarjeta</li><li>Despacho a todo Chile</li></ul></div>'+
     '<ul class="np-pay-logos" aria-label="Medios de pago">'+[['Webpay','#e4002b','Transbank'],['Onepay','#7b2cbf',''],['Mach','#6f2dbd',''],['Servipag','#00a651',''],['Khipu','#ff6b35',''],['Mercado Pago','#00a0e3',''],['Tarjetas','#163e30','Crédito y débito'],['Bancos','#2b4a8b','Transferencia']].map(m=>'<li style="--c:'+m[1]+'"><b>'+m[0]+'</b>'+(m[2]?'<small>'+m[2]+'</small>':'')+'</li>').join('')+'</ul>'+
     '<p class="np-channel-note">Pago con Flow o Mercado Pago · Despacho a todo Chile</p>'+
     '<p class="np-ml-title">También en Mercado Libre</p><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy"><img class="ml-logo" src="/img/mercadolibre.png" alt="" width="28" height="20"><span>Comprar usando link de referido ↗</span></button>'+
