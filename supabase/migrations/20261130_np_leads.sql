@@ -8,6 +8,6 @@ create table if not exists public.np_leads (
   session_id text,
   visitor_id text
 );
-create unique index if not exists np_leads_email_idx on public.np_leads (lower(email));
+create unique index if not exists np_leads_email_idx on public.np_leads (email);
 alter table public.np_leads enable row level security;
 -- Sin políticas: solo accede el servidor con la service role.
