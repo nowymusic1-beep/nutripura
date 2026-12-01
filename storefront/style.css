@@ -378,3 +378,11 @@ a.product-rating:hover{text-decoration:underline}
 .np-lead label{display:grid;gap:4px;font-weight:700;font-size:.85rem}
 .np-lead input{padding:12px;border:1.5px solid #cfd9d1;border-radius:10px;font:inherit;font-weight:400}
 .np-lead-sub,.np-lead small{color:#5b6b62;font-size:.82rem}.np-lead-error{color:#b3261e;font-size:.85rem}
+
+.ship-progress{margin:12px 0;padding:12px 14px;border:1px solid #cfe0d3;border-radius:12px;background:#f3f8f4}
+.ship-progress p{margin:0 0 8px;font-size:.95rem;color:#173e30}
+.ship-track{height:10px;border-radius:99px;background:#dbe7de;overflow:hidden}
+.ship-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f8f5b,#1f6b45);transition:width .5s ease}
+.ship-progress.done{background:#e6f4ea;border-color:#9fd1b0}
+.free-ship{color:#1f6b45}
+@media (prefers-reduced-motion:reduce){.ship-track span{transition:none}}

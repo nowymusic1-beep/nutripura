@@ -109,7 +109,10 @@ let webDiscount = read('np-web-discount', false) === true;
 let animateDiscount = false;
 let cart = Object.fromEntries(products.map(({id}) => [id, Math.min(99, Math.max(0, Math.trunc(Number(storedCart?.[id])) || 0))]));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const SHIPPING_FEE = 3990;
+const SHIPPING_FEE = 2000;
+const FREE_SHIPPING_UNITS = 3;
+const cartUnits = () => Object.values(cart).reduce((sum, value) => sum + value, 0);
+const shippingFor = units => units >= FREE_SHIPPING_UNITS ? 0 : SHIPPING_FEE;
 function selectProduct(id, scroll = false) {
   if (!products.some(product => product.id === id)) return;
   document.body.dataset.product = id;
@@ -150,7 +153,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
         <p class="product-price"><del>${money(product.price)}</del> <strong>${money(webPrice(product))}</strong></p>
         <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>2 libros digitales de regalo</b></p>
         <button class="pill buy-now" data-add="${product.id}">Comprar ahora</button>
-        <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} por pedido</p>
+        <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} · <b>gratis llevando 3 unidades</b></p>
       </div>
       <div class="pay-methods" aria-label="Medios de pago">
         <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con <b>Flow</b></p>
@@ -205,7 +208,8 @@ function totals() {
     else { const last = p === plain[plain.length - 1]; off = last ? left : Math.min(left, Math.round(from * .1)); left -= off; }
     lines[p.id] = { from, to: webDiscount ? from - off : from };
   }
-  return { subtotal, savings, shipping:SHIPPING_FEE, total:subtotal - savings + SHIPPING_FEE, lines };
+  const shipping = shippingFor(cartUnits());
+  return { subtotal, savings, shipping, total:subtotal - savings + shipping, lines };
 }
 const offBadge = (from, to) => from > to ? '<em class="off-badge">−' + Math.round((from - to) / from * 100) + ' %</em>' : '';
 const TRUCK_ICON = '<svg class="ship-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h4.5l3.5 3.5V16h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
@@ -213,7 +217,7 @@ function breakdown(amounts, animate) {
   const num = (value, from, prefix) => '<span class="amt"' + (animate ? ' data-anim-from="' + from + '" data-anim-to="' + value + '" data-anim-prefix="' + (prefix || '') + '"' : '') + '>' + (prefix || '') + money(animate ? from : value) + '</span>';
   return '<div class="cart-breakdown">' +
     '<p class="total"><span>Subtotal</span>' + num(amounts.subtotal, amounts.subtotal) + '</p>' +
-    (isTestOrder() ? '' : '<p class="total ship-row"><span>' + TRUCK_ICON + 'Envío a todo Chile</span><span>' + money(amounts.shipping) + '</span></p>') +
+    (isTestOrder() ? '' : '<p class="total ship-row"><span>' + TRUCK_ICON + 'Envío a todo Chile</span><span>' + (amounts.shipping ? money(amounts.shipping) : '<b class="free-ship">¡Gratis!</b>') + '</span></p>') +
     (webDiscount && !isTestOrder() ? '<p class="total discount-row"><span>Descuento compra web ' + offBadge(amounts.subtotal, amounts.subtotal - amounts.savings) + '</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
     '<p class="total grand"><strong>Total a pagar</strong><strong class="amt"' + (animate ? ' data-anim-from="' + (amounts.total + amounts.savings) + '" data-anim-to="' + amounts.total + '"' : '') + '>' + money(animate ? amounts.total + amounts.savings : amounts.total) + '</strong></p></div>';
 }
@@ -265,6 +269,15 @@ function applyWebDiscount() {
   animateDiscount = true;
   renderCart('#continue-checkout');
 }
+function shippingBar() {
+  if (isTestOrder()) return '';
+  const units = cartUnits(), left = FREE_SHIPPING_UNITS - units;
+  const pct = Math.min(100, Math.round(units / FREE_SHIPPING_UNITS * 100));
+  const msg = left > 0
+    ? 'Te falta' + (left === 1 ? ' <b>1 unidad</b>' : 'n <b>' + left + ' unidades</b>') + ' para el <b>envío gratis</b>'
+    : '🎉 ¡Tienes <b>envío gratis</b>!';
+  return '<div class="ship-progress' + (left <= 0 ? ' done' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE_SHIPPING_UNITS + '" aria-valuenow="' + Math.min(units, FREE_SHIPPING_UNITS) + '"><p>' + msg + '</p><div class="ship-track"><span style="width:' + pct + '%"></span></div></div>';
+}
 function renderCart(focusControl) {
   const count = Object.values(cart).reduce((sum, value) => sum + value, 0);
   const badge = byId('cart-count');
@@ -290,7 +303,7 @@ function renderCart(focusControl) {
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
-      crossSell() + giftSummary() + breakdown(amounts, animate) + discountBox +
+      shippingBar() + crossSell() + giftSummary() + breakdown(amounts, animate) + discountBox +
       '<button class="pill wide" id="continue-checkout">CONTINUAR CON EL PAGO</button>';
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
@@ -520,7 +533,7 @@ function checkout() {
   const amounts = totals();
   byId('checkout-body').innerHTML = '<div class="checkout-welcome"><p class="eyebrow">UN MOMENTO PARA TI</p><h3>Tu bienestar empieza aquí.</h3><p>Revisa lo que elegiste y los regalos que te acompañan.</p></div><div class="checkout-items">' +
     products.filter(item => cart[item.id]).map(item => '<div class="checkout-item">' + photoMarkup(item.main) + '<div><strong>' + item.title + '</strong><small>' + cart[item.id] + ' × ' + money(item.price) + '</small></div>' + (() => { const l = amounts.lines[item.id]; return l ? '<span class="line-price"><span class="line-old">' + offBadge(l.from, l.to) + (l.to < l.from ? '<s>' + money(l.from) + '</s>' : '') + '</span><span class="amt">' + money(l.to) + '</span></span>' : ''; })() + '</div>').join('') + '</div>' +
-    giftSummary() + breakdown(amounts, false) + '<p class="checkout-note">' + (isTestOrder() ? 'Pago de prueba: sin despacho.' : 'El total incluye el despacho de $3.990.') + '</p>' +
+    giftSummary() + breakdown(amounts, false) + '<p class="checkout-note">' + (isTestOrder() ? 'Pago de prueba: sin despacho.' : (amounts.shipping ? 'El total incluye el despacho de ' + money(amounts.shipping) + '.' : 'Tu despacho es gratis.')) + '</p>' +
     paymentChoice() + '<button class="back-cart" id="back-cart">← Volver al carrito</button>';
   openDialog('checkout');
 }

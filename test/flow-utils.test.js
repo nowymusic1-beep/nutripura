@@ -19,8 +19,8 @@ test("calculates the same discounted total for a two-product order", () => {
       ],
       subtotal: 39840,
       discount: 3984,
-      shipping: 3990,
-      amount: 39846,
+      shipping: 2000,
+      amount: 37856,
     },
   );
 });
@@ -130,9 +130,9 @@ test("sin descuento web el cliente paga el precio real; con descuento, el 10 % o
   const items = [{ id: "berberina", quantity: 1 }];
   const sin = calculateOrder(items, { prices, webDiscount: false });
   assert.equal(sin.discount, 0);
-  assert.equal(sin.amount, 16667 + 3990);
+  assert.equal(sin.amount, 16667 + 2000);
   const con = calculateOrder(items, { prices });
-  assert.equal(con.amount, 15000 + 3990);
+  assert.equal(con.amount, 15000 + 2000);
   const pack = calculateOrder(items, { prices, promotions: { berberina: { 1: 14000 } } });
-  assert.equal(pack.amount, 14000 + 3990);
+  assert.equal(pack.amount, 14000 + 2000);
 });
