@@ -231,7 +231,8 @@ function runDiscountAnimation(root) {
   });
 }
 const LEAD_KEY = 'np-lead';
-function lead() { const v = read(LEAD_KEY, null); return v && v.email && v.phone ? v : null; }
+let memoryLead = null;
+function lead() { const v = memoryLead || read(LEAD_KEY, null); return v && v.email && v.phone ? v : null; }
 function leadForm(after) {
   byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Desbloquea tu 10 % OFF</h3>' +
     '<p class="np-lead-sub">Déjanos tu correo y celular para aplicar el descuento.</p>' +
@@ -249,7 +250,8 @@ function leadForm(after) {
     const error = !fieldError.email(email) ? (!fieldError.phone(phone) ? '' : fieldError.phone(phone)) : fieldError.email(email);
     const box = form.querySelector('.np-lead-error');
     if (error) { box.textContent = error; box.hidden = false; return; }
-    save(LEAD_KEY, { email, phone });
+    memoryLead = { email, phone };
+    save(LEAD_KEY, memoryLead);
     after();
   });
   byId('np-lead-back').addEventListener('click', () => renderCart());
