@@ -153,6 +153,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
       <div class="product-buy">
         <p class="product-price"><del>${money(product.price)}</del> <strong>${money(webPrice(product))}</strong></p>
         <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>2 libros digitales de regalo</b></p>
+        <p class="views-note" data-views="${product.id}" hidden></p>
         ${STOCK_NOTE[product.id] ? '<p class="stock-note"><b>' + STOCK_NOTE[product.id] + '</b></p>' : ''}
         <button class="pill buy-now" data-add="${product.id}">Comprar ahora</button>
         <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} · <b>gratis llevando 2 unidades</b></p>
@@ -786,3 +787,11 @@ function applyStorePrices(prices,promotions={}){activePromotions=promotions;for(
 fetch('/api/prices',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Precios no disponibles');return r.json()}).then(d=>{applyStorePrices(d.prices,d.promotions);const viewed=new URLSearchParams(location.search).get('producto');if(['berberina','magnesio'].includes(viewed))trackProductView(viewed);const q=Number(new URLSearchParams(location.search).get("pack"));const id=new URLSearchParams(location.search).get("producto");if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;save("np-nutre-pure-cart",cart);renderCart();openDialog("cart");}}).catch(()=>{});
 
 function renderPackOffers(){document.querySelectorAll('[data-packs]').forEach(box=>{const id=box.dataset.packs,p=products.find(p=>p.id===id),packs=Object.entries(activePromotions[id]||{}).sort((a,b)=>Number(a[0])-Number(b[0]));box.hidden=!packs.length;if(!packs.length){box.replaceChildren();return}const reference=activePromotions[id]?.[1]??(p.price-Math.round(p.price*.1));box.innerHTML='<h4>Compra más, paga menos por unidad</h4>'+packs.map(([q,n])=>{const saving=Math.max(0,Math.round((1-n/(reference*q))*100));return '<button type="button" data-pack="'+id+'" data-quantity="'+q+'" class="np-pack"><span><b>'+q+' '+(q==='1'?'unidad':'unidades')+'</b><small>'+money(Math.round(n/q))+' c/u</small></span><span><b>'+money(n)+'</b>'+(saving?'<small>Ahorra '+saving+'%</small>':'')+'</span></button>'}).join('');});}
+
+// Contador real: personas distintas que vieron el producto en las últimas 24 h (solo si son 5 o más).
+fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {
+  document.querySelectorAll('[data-views]').forEach(el => {
+    const n = Number(v[el.dataset.views]);
+    if (n >= 5) { el.textContent = '👀 ' + n + ' personas vieron este producto hoy'; el.hidden = false; }
+  });
+}).catch(() => {});

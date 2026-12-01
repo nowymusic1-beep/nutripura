@@ -438,3 +438,4 @@ a.product-rating:hover{text-decoration:underline}
 .pay-inline-logos{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
 .pay-inline-logos img{width:52px;height:25px}
 .stock-note{margin:0 0 8px;color:#b3261e;font-size:13px}
+.views-note{margin:0 0 6px;color:#355e4b;font-size:13px}

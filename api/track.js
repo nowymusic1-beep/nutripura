@@ -80,6 +80,17 @@ export async function track(req, res) {
   res.set("Cache-Control", "no-store");
   if (req.method === "GET") {
     const q = new URL(req.originalUrl || req.url, "https://x.cl").searchParams;
+    if (q.get("vistas")) {
+      const sb = client();
+      if (!sb) return res.json({});
+      res.set("Cache-Control", "public, s-maxage=120");
+      const desde = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { data, error } = await sb.from("np_eventos").select("producto,visitor_id").eq("tipo", "ver_producto").gte("created_at", desde).limit(5000);
+      if (error) return res.json({});
+      const sets = {};
+      for (const r of data || []) if (r.producto && r.visitor_id) (sets[r.producto] ??= new Set()).add(r.visitor_id);
+      return res.json(Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, v.size])));
+    }
     if (q.get("baja")) {
       const email = q.get("baja").toLowerCase();
       const sb = client();
