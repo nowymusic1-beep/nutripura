@@ -35,3 +35,11 @@ test("normalizar acota textos, descarta tipos desconocidos y plataformas inváli
   assert.equal(f.dispositivo, null);
   assert.equal(f.detalle, null);
 });
+
+import { firmarBaja, bajaValida, correoHtml } from "../lib/carrito.js";
+test("enlace de baja firmado", () => {
+  process.env.ADMIN_SESSION_SECRET = "x".repeat(40);
+  assert.equal(bajaValida("a@b.cl", firmarBaja("a@b.cl")), true);
+  assert.equal(bajaValida("otro@b.cl", firmarBaja("a@b.cl")), false);
+  assert.match(correoHtml("a@b.cl").html, /api\/track\?baja=a%40b\.cl/);
+});
