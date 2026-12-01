@@ -292,7 +292,7 @@ function renderCart(focusControl) {
   const badge = byId('cart-count');
   badge.textContent = count;
   badge.hidden = !count;
-  byId('discount-label').textContent = '10 % OFF + 2 libros de regalo';
+  byId('discount-label').textContent = '10 % OFF + Envío gratis desde 2 unidades';
   if (!count) {
     if (webDiscount) { webDiscount = false; save('np-web-discount', false); }
     byId('cart-body').innerHTML = '<p>Tu carrito está vacío.</p><a class="pill wide" href="#catalogo">VER CATÁLOGO</a>';
