@@ -363,3 +363,8 @@ a.product-rating:hover{text-decoration:underline}
 .cross-sell strong{font-size:.85rem}
 .cross-sell .cross-sell-price b{font-size:1rem}
 .cross-sell .pill{width:auto;white-space:nowrap}
+.np-pay-logos{list-style:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 4px;padding:0}
+.np-pay-logos li{display:grid;justify-items:center;min-width:70px;padding:5px 8px;border:1px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:8px;background:#fff;line-height:1.1}
+.np-pay-logos b{color:var(--c);font-size:.78rem;font-weight:900;letter-spacing:-.01em}
+.np-pay-logos small{font-size:.58rem;color:#5b6b62}
+.ml-logo{width:34px;height:auto;flex:none;object-fit:contain}

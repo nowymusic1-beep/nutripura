@@ -477,8 +477,9 @@ function choosePurchaseChannel(){
     '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Descuento compra web<br>+ 2 libros digitales de regalo</span></span>'+
     '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
     '<span class="np-web-go">COMPRAR EN LA WEB →</span></button>'+
+    '<ul class="np-pay-logos" aria-label="Medios de pago">'+[['Webpay','#e4002b','Transbank'],['Onepay','#7b2cbf',''],['Mach','#6f2dbd',''],['Servipag','#00a651',''],['Khipu','#ff6b35',''],['Mercado Pago','#00a0e3',''],['Tarjetas','#163e30','Crédito y débito'],['Bancos','#2b4a8b','Transferencia']].map(m=>'<li style="--c:'+m[1]+'"><b>'+m[0]+'</b>'+(m[2]?'<small>'+m[2]+'</small>':'')+'</li>').join('')+'</ul>'+
     '<p class="np-channel-note">Pago con Flow o Mercado Pago · Despacho a todo Chile</p>'+
-    '<p class="np-ml-title">También en Mercado Libre</p><div class="np-ml-options small">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener"><i class="ml-badge" aria-hidden="true">ML</i><span>'+short(p)+'</span><small>sin descuento web ↗</small></a>').join('')+'</div>'+
+    '<p class="np-ml-title">También en Mercado Libre</p><div class="np-ml-options small">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener"><img class="ml-logo" src="/img/mercadolibre.png" alt="" width="28" height="20"><span>'+short(p)+'</span><small>sin descuento web ↗</small></a>').join('')+'</div>'+
     '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
