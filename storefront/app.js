@@ -109,6 +109,7 @@ let webDiscount = read('np-web-discount', false) === true;
 let animateDiscount = false;
 let cart = Object.fromEntries(products.map(({id}) => [id, Math.min(99, Math.max(0, Math.trunc(Number(storedCart?.[id])) || 0))]));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const STOCK_NOTE = { berberina: 'Quedan menos de 100 unidades', magnesio: 'Quedan 122 unidades' };
 const SHIPPING_FEE = 2000;
 const FREE_SHIPPING_UNITS = 2;
 const cartUnits = () => Object.values(cart).reduce((sum, value) => sum + value, 0);
@@ -152,6 +153,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
       <div class="product-buy">
         <p class="product-price"><del>${money(product.price)}</del> <strong>${money(webPrice(product))}</strong></p>
         <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>2 libros digitales de regalo</b></p>
+        ${STOCK_NOTE[product.id] ? '<p class="stock-note"><b>' + STOCK_NOTE[product.id] + '</b></p>' : ''}
         <button class="pill buy-now" data-add="${product.id}">Comprar ahora</button>
         <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} · <b>gratis llevando 2 unidades</b></p>
       </div>
