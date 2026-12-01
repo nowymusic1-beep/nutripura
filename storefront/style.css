@@ -441,7 +441,7 @@ a.product-rating:hover{text-decoration:underline}
 .views-note{margin:0 0 6px;color:#355e4b;font-size:13px}
 
 /* ===== Diálogo de beneficios: fondo de naturaleza + animación ===== */
-.promo-modal{position:relative;overflow:hidden;max-height:90dvh;color:#fff;background:#0f2e22;border:0;padding:0}
+.promo-modal{position:fixed;inset:0;margin:auto;height:fit-content;overflow:hidden;max-height:90dvh;color:#fff;background:#0f2e22;border:0;padding:0}
 .promo-bg{position:absolute;inset:0;z-index:0;background:#0f2e22 url(/img/berberina-escena.webp) center/cover;animation:promoZoom 14s ease-in-out infinite alternate}
 .promo-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b2a1ccc 0%,#0b2a1c99 45%,#0b2a1cee 100%)}
 .promo-video{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;object-position:center center;filter:blur(7px) saturate(1.05)}
