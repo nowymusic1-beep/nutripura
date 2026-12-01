@@ -588,7 +588,7 @@ document.addEventListener('click', event => {
   if (button.id === 'np-ml-cancel') {byId('np-ml-warn').hidden=true;byId('np-ml-buy').hidden=false;return;}
   if (button.id === 'np-ml-go') {
     const urls=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]).map(p=>[p,MERCADO_LIBRE_LINKS[p.id]]);
-    const blocked=urls.filter(([,u])=>!window.open(u,'_blank','noopener'));
+    const blocked=urls.filter(([,u])=>!(w=>{if(w)w.opener=null;return w})(window.open(u,'_blank')));
     if(blocked.length){const f=byId('np-ml-fallback');f.hidden=false;f.innerHTML='Tu navegador bloqueó una ventana. Ábrela aquí: '+blocked.map(([p,u])=>'<a href="'+u+'" target="_blank" rel="sponsored noopener">'+p.title+'</a>').join(' · ');}
     return;
   }
