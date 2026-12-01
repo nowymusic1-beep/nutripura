@@ -396,3 +396,12 @@ a.product-rating:hover{text-decoration:underline}
 .np-ml-single{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font:inherit;font-weight:700;border:1px solid #e0d27a;border-radius:12px;background:#fffbe0;color:#333;cursor:pointer}
 .np-ml-warn{margin-top:8px;padding:12px 14px;border:1px solid #f3c5c1;border-radius:12px;background:#fdf0ef;font-size:.9rem;line-height:1.45}
 .np-ml-warn p{margin:0 0 10px}.np-ml-warn-btns{display:flex;gap:10px;align-items:center}.np-ml-fallback{margin:10px 0 0!important}
+
+.pay-glow{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#ffe94d,#ffc400)!important;color:#2b2200!important;font-weight:800;border:0;box-shadow:0 0 0 0 #ffd60099;animation:payPulse 1.8s ease-in-out infinite}
+.pay-glow::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffffcc,transparent);transform:skewX(-20deg);animation:payShine 2.6s ease-in-out infinite}
+.pay-glow .glow-icon{flex:none}
+@keyframes payShine{0%{left:-70%}60%,100%{left:130%}}
+@keyframes payPulse{0%,100%{box-shadow:0 0 0 0 #ffd60080,0 4px 14px #ffc40040}50%{box-shadow:0 0 0 8px #ffd60000,0 4px 22px #ffc40099}}
+.web-discount-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.cart-conditions{margin:8px 0 12px;font-size:.78rem;line-height:1.45;color:#5b6b62}
+@media (prefers-reduced-motion:reduce){.pay-glow,.pay-glow::after{animation:none}}

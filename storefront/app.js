@@ -269,6 +269,12 @@ function applyWebDiscount() {
   animateDiscount = true;
   renderCart('#continue-checkout');
 }
+const SALE_ICON = '<svg class="sale-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/><path d="M9 15l6-6"/></svg>';
+const LOCK_GLOW = '<svg class="glow-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function conditionsNote() {
+  if (isTestOrder()) return '';
+  return '<p class="cart-conditions">* El 10 % de descuento se aplica solo al subtotal de los productos, no al envío. Envío a todo Chile: ' + money(SHIPPING_FEE) + ', gratis desde ' + FREE_SHIPPING_UNITS + ' unidades; si no llegas al envío gratis, el envío se paga completo.</p>';
+}
 function shippingBar() {
   if (isTestOrder()) return '';
   const units = cartUnits(), left = FREE_SHIPPING_UNITS - units;
@@ -298,13 +304,13 @@ function renderCart(focusControl) {
     };
     const discountBox = isTestOrder() ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
-      : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">Aplicar 10% dcto.</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
+      : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">' + SALE_ICON + '<span>Aplicar 10% dcto.*</span></button>';
     const topActions = '';
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
-      shippingBar() + crossSell() + giftSummary() + breakdown(amounts, animate) + discountBox +
-      '<button class="pill wide" id="continue-checkout">CONTINUAR CON EL PAGO</button>';
+      crossSell() + giftSummary() + breakdown(amounts, animate) + shippingBar() + discountBox + conditionsNote() +
+      '<button class="pill wide pay-glow" id="continue-checkout">' + LOCK_GLOW + '<span>CONTINUAR CON EL PAGO</span></button>';
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
   if (focusControl) (byId('cart-body').querySelector(focusControl) || byId('cart').querySelector('[data-close]')).focus();
@@ -424,7 +430,7 @@ function checkoutForm(provider = 'flow') {
     '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Datos de contacto</legend>' + fieldMarkup('email') + (saved ? '<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>' : '') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
     '<fieldset class="np-card"><legend>' + TRUCK_ICON + 'Datos de despacho</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
     '<label class="np-remember"><input type="checkbox" name="remember"> Recordar mis datos en este dispositivo durante 30 días (opcional)</label>' +
-    '<p class="checkout-note">Los libros digitales estarán disponibles al confirmar el pago.</p><button class="pill wide" type="submit">PAGAR CON ' + p.name.toUpperCase() + ' →</button><button class="back-cart" type="button" id="ship-back">← Cambiar medio de pago</button></div>' +
+    '<p class="checkout-note">Los libros digitales estarán disponibles al confirmar el pago.</p><button class="pill wide pay-glow" type="submit">' + LOCK_GLOW + '<span>PAGAR CON ' + p.name.toUpperCase() + ' →</span></button><button class="back-cart" type="button" id="ship-back">← Cambiar medio de pago</button></div>' +
     '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
 }
 function useSavedCustomer(form, announce) {
