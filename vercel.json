@@ -62,5 +62,11 @@
       "destination": "/berberina-video/ml-1.html",
       "permanent": false
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/track?cron=1",
+      "schedule": "0 15 * * *"
+    }
   ]
 }

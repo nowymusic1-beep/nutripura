@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 import { adapt } from "../lib/vercel-adapter.js";
+import { recordarCarritos, bajaValida } from "../lib/carrito.js";
 
 const TIPOS = new Set([
   "pagina", "click", "click_mercadolibre", "click_whatsapp", "click_salida",
@@ -77,6 +78,24 @@ const cab = (req, n, max) => {
 
 export async function track(req, res) {
   res.set("Cache-Control", "no-store");
+  if (req.method === "GET") {
+    const q = new URL(req.originalUrl || req.url, "https://x.cl").searchParams;
+    if (q.get("baja")) {
+      const email = q.get("baja").toLowerCase();
+      const sb = client();
+      if (!bajaValida(email, q.get("t")) || !sb) return res.status(400).send("Enlace inválido.");
+      await sb.from("np_leads").update({ baja: true }).eq("email", email);
+      res.set("Content-Type", "text/html; charset=utf-8");
+      return res.status(200).send("<p style=\"font-family:Arial;padding:24px\">Listo, no te enviaremos más correos.</p>");
+    }
+    if (q.get("cron")) {
+      const clave = process.env.CRON_SECRET;
+      if (clave && req.get("authorization") !== "Bearer " + clave) return res.status(401).json({ error: "No autorizado" });
+      const sb = client();
+      if (!sb) return res.status(503).json({ error: "Sin base de datos" });
+      return res.json(await recordarCarritos(sb));
+    }
+  }
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
   const origin = req.get("origin");
   if (origin && !ORIGENES.test(origin) && !/^http:\/\/localhost(:\d+)?$/.test(origin)) {
