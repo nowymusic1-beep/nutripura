@@ -500,3 +500,21 @@ a.product-rating:hover{text-decoration:underline}
 .promo-content [data-close]:focus,.promo-content [data-close]:focus-visible{outline:none}
 @media(prefers-reduced-motion:reduce){.dock{animation:none}}
 .dock #discount-label{font-size:16px;padding:18px 24px}
+
+.book-ico{display:flex;flex:0 0 auto}
+.book-ico img{width:30px;height:40px;object-fit:cover;border-radius:3px;box-shadow:0 2px 6px #0006;border:1px solid #ffffff88}
+.book-ico img+img{margin-left:-8px;transform:rotate(6deg)}
+.book-ico img:first-child{transform:rotate(-6deg)}
+.cart-line{grid-template-columns:96px 1fr auto;align-items:center;gap:12px}
+.cart-line .cart-photo{display:grid;place-items:center;align-self:center}
+.cart-line .cart-photo img,.cart-line .bottle-image{width:96px;height:96px;aspect-ratio:1;object-fit:contain;padding:0}
+.cart-line .line-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px;align-self:center}
+.cart-line .cart-remove{position:static;width:34px;height:34px;border-radius:8px;color:#8a3a3a;margin-top:2px}
+.cart-line .cart-remove:hover{background:#fdf0ef}
+.panel-head button:focus,.panel-head button:focus-visible{outline:none}
+
+@keyframes dockMid{from{transform:translate(-50%,120%);opacity:0}to{transform:translate(-50%,48%);opacity:1}}
+@keyframes dockOut{from{transform:translate(-50%,48%);opacity:1}to{transform:translate(-50%,160%);opacity:0}}
+.dock{bottom:0;transform:translate(-50%,48%);animation:dockMid 1s cubic-bezier(.2,.8,.2,1) .8s both}
+.dock #discount-label{padding:16px 24px 34px}
+.wa-float{bottom:96px}
