@@ -417,3 +417,23 @@ a.product-rating:hover{text-decoration:underline}
 .np-secure-title{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.95rem}
 .np-secure ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:.82rem;line-height:1.4}
 .np-secure li::before{content:"✓ ";color:#1f9d55;font-weight:800}
+
+.np-pay-logos li{min-width:0;width:78px;min-height:43px;place-items:center;border-color:#dce4df}
+.np-pay-logos li[hidden]{display:none}
+.np-pay-logos img,.pay-inline-logos img{width:62px;height:30px;object-fit:contain}
+.np-foot-pay .np-pay-logos{justify-content:flex-start}
+.np-trust-icons{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0;text-align:center}
+.np-trust-icons li{display:grid;justify-items:center;gap:4px;font-size:.72rem;line-height:1.2;padding:0;margin:0}
+.np-trust-icons li::before{display:none}
+.np-trust-icons svg{width:21px;height:21px}
+.np-secure>p{margin:9px 0 0;font-size:.75rem;text-align:center}
+#np-footer-security{max-width:390px;margin:14px 0}
+.np-marketplace{margin:18px 0 8px;padding:14px;border:1px solid #e6d98a;background:#fffcec;border-radius:12px}
+.np-marketplace h3{font-size:.85rem;margin:0 0 8px}
+.np-marketplace>img{display:block;width:124px;height:auto;margin:0 0 10px}
+.np-protected{display:inline-block;font-size:.75rem;text-decoration:underline;margin-top:8px}
+.pay-brand{display:inline-grid;place-items:center;flex:0 0 auto;width:64px;height:34px;padding:4px;border-radius:6px;background:white}
+.pay-brand-flow{background:#17334a}
+.pay-brand img{width:100%;height:100%;object-fit:contain}
+.pay-inline-logos{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.pay-inline-logos img{width:52px;height:25px}

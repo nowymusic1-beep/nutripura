@@ -402,15 +402,30 @@ function fieldMarkup(name) {
     '<p class="field-msg" id="co-' + name + '-msg">' + (field.hint || '') + '</p></div>';
 }
 let mpEnabled = false;
-fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const option=byId('mp-option');if(option)option.hidden=!mpEnabled;}).catch(()=>{});
+fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const option=byId('mp-option');if(option)option.hidden=!mpEnabled;document.querySelectorAll('[data-mp-logo]').forEach(logo=>{logo.hidden=!mpEnabled;});}).catch(()=>{});
 const ICON = {
   user: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
   pin: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   lock: '<svg class="legend-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
 };
+const FLOW_LOGOS = [["webpay.svg","Webpay Transbank"],["onepay.svg","Onepay Transbank"],["machbank.svg","MACHBANK de Bci"],["servipag.svg","Servipag"],["khipu.svg","Khipu"],["tarjetas.svg","Tarjetas de crédito y débito"],["transferencias.svg","Transferencia bancaria"]];
+const paymentLogo = (file, name) => '<img src="/img/pagos/' + file + '" alt="' + name + '">';
+const flowLogos = () => FLOW_LOGOS.map(([file, name]) => '<li>' + paymentLogo(file, name) + '</li>').join('');
+const paymentLogos = (includeMercadoPago = false) => '<ul class="np-pay-logos" aria-label="Medios de pago">' + flowLogos() + (includeMercadoPago ? '<li>' + paymentLogo('mercado-pago.svg', 'Mercado Pago') + '</li>' : '') + '</ul>';
+const securityIcon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+const TRUST_BADGES = [
+  ['Seguridad', securityIcon('<path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/>')],
+  ['HTTPS', ICON.lock],
+  ['SSL/TLS', securityIcon('<path d="M14 3H5v18h14V8Zm0 0v5h5M8 15l3 3 5-5"/>')],
+  ['Compra segura', securityIcon('<path d="M5 8h14l2 13H3L5 8Zm4 0V6a3 3 0 0 1 6 0v2m-6 7 2 2 4-4"/>')]
+];
+const trustBadges = () => '<ul class="np-trust-icons">' + TRUST_BADGES.map(([name, icon]) => '<li>' + icon + '<span>' + name + '</span></li>').join('') + '</ul>';
+const footerSecurity = byId('np-footer-security');
+if (footerSecurity) footerSecurity.innerHTML = trustBadges();
+
 const PAY_PROVIDERS = {
-  flow: { name: 'Flow', badge: 'F', color: '#2b6fd6', methods: ['Webpay (tarjetas)', 'Transferencia (Khipu)', 'Servipag', 'Mach'], note: 'Pagas en el sitio seguro de Flow; verás los medios activos.' },
-  mercadopago: { name: 'Mercado Pago', badge: 'MP', color: '#00a0e3', methods: ['Tarjeta de crédito o débito', 'Dinero en cuenta Mercado Pago', 'Cuotas sin tarjeta'], note: 'Puedes pagar con tu cuenta o como invitado.' }
+  flow: { name: 'Flow', logo: 'flow.svg', note: 'Pagas en el sitio seguro de Flow; verás los medios activos.' },
+  mercadopago: { name: 'Mercado Pago', logo: 'mercado-pago.svg', methods: ['Tarjeta de crédito o débito', 'Dinero en cuenta Mercado Pago', 'Cuotas sin tarjeta'], note: 'Puedes pagar con tu cuenta o como invitado.' }
 };
 function stepsMarkup(current) {
   const steps = ['Carrito', 'Medio de pago', 'Envío'];
@@ -418,14 +433,14 @@ function stepsMarkup(current) {
 }
 function paymentChoice() {
   const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'flow' || mpEnabled).map(([id, p]) =>
-    '<button type="button" class="pay-card" data-provider="' + id + '"><i class="pay-badge" style="background:' + p.color + '" aria-hidden="true">' + p.badge + '</i>' +
-    '<span class="pay-info"><strong>' + p.name + '</strong><span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span><small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
+    '<button type="button" class="pay-card" data-provider="' + id + '"><span class="pay-brand pay-brand-' + id + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span>' +
+    '<span class="pay-info"><strong>' + p.name + '</strong>' + (id === 'flow' ? '<span class="pay-inline-logos">' + FLOW_LOGOS.map(([file, name]) => paymentLogo(file, name)).join('') + '</span>' : '<span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span>') + '<small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
   return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3><div class="pay-options">' + cards + '</div><p class="pay-hint">Después de elegir, completas tus datos de envío.</p></section>';
 }
 function checkoutForm(provider = 'flow') {
   const p = PAY_PROVIDERS[provider] || PAY_PROVIDERS.flow;
   const saved = rememberedCustomer();
-  return stepsMarkup(3) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
+  return stepsMarkup(3) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b><span class="pay-brand pay-brand-' + provider + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
     '<form class="checkout-form" id="flow-checkout-form" novalidate><input type="hidden" name="provider" value="' + provider + '">' +
     '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Datos de contacto</legend>' + fieldMarkup('email') + (saved ? '<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>' : '') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
     '<fieldset class="np-card"><legend>' + TRUCK_ICON + 'Datos de despacho</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
@@ -528,13 +543,13 @@ function choosePurchaseChannel(){
     '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Descuento compra web<br>+ 2 libros digitales de regalo</span></span>'+
     '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
     '<span class="np-web-go pay-glow">'+LOCK_GLOW+'<span>COMPRAR ACÁ →</span></span></button>'+
-    '<div class="np-secure"><p class="np-secure-title">'+LOCK_GLOW+'<b>Compra segura</b></p><ul><li>Pago cifrado con SSL</li><li>Pagas en Flow o Mercado Pago: no guardamos tu tarjeta</li><li>Despacho a todo Chile</li></ul></div>'+
-    '<ul class="np-pay-logos" aria-label="Medios de pago">'+[['Webpay','#e4002b','Transbank'],['Onepay','#7b2cbf',''],['Mach','#6f2dbd',''],['Servipag','#00a651',''],['Khipu','#ff6b35',''],['Mercado Pago','#00a0e3',''],['Tarjetas','#163e30','Crédito y débito'],['Bancos','#2b4a8b','Transferencia']].map(m=>'<li style="--c:'+m[1]+'"><b>'+m[0]+'</b>'+(m[2]?'<small>'+m[2]+'</small>':'')+'</li>').join('')+'</ul>'+
-    '<p class="np-channel-note">Pago con Flow o Mercado Pago · Despacho a todo Chile</p>'+
-    '<p class="np-ml-title">También en Mercado Libre</p><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy"><img class="ml-logo" src="/img/mercadolibre.png" alt="" width="28" height="20"><span>Comprar usando link de referido ↗</span></button>'+
+    '<div class="np-secure">' + trustBadges() + '<p>El pago se completa en Flow' + (mpEnabled ? ' o Mercado Pago' : '') + '.</p></div>' +
+    paymentLogos(mpEnabled) +
+    '<p class="np-channel-note">Despacho a todo Chile</p>' +
+    '<section class="np-marketplace" aria-labelledby="np-ml-title"><h3 id="np-ml-title">Compra en Mercado Libre</h3><img src="/img/pagos/mercado-libre.webp" alt="Mercado Libre"><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy">Comprar usando link de referido ↗</button>' +
     '<p class="np-ml-links-note">Según tu compra se abrirá ' + (ids.length > 1 ? '<b>1 link por producto (2 links en total)</b>: uno para Berberina y otro para Magnesio' : '<b>1 link</b>, el de ' + ids[0].title) + ', en una ventana nueva de Mercado Libre.</p>'+
     '<div class="np-ml-warn" id="np-ml-warn" hidden><p><b>Ojo:</b> en Mercado Libre <b>no aplica el 10% dcto.</b> ni los 2 libros de regalo, y tendrás que armar tu carrito de nuevo allá (no se puede traspasar desde acá).</p><div class="np-ml-warn-btns"><button type="button" class="pill" id="np-ml-go">Continuar</button><button type="button" class="back-cart" id="np-ml-cancel">Cancelar</button></div><p class="np-ml-fallback" id="np-ml-fallback" hidden></p></div>'+
-    '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
+    '<a class="np-protected" href="https://www.mercadolibre.cl/compra-protegida" target="_blank" rel="noopener noreferrer">Condiciones de Compra Protegida ↗</a></section><button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
 function checkout() {
