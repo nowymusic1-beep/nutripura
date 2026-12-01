@@ -230,8 +230,33 @@ function runDiscountAnimation(root) {
     requestAnimationFrame(step);
   });
 }
+const LEAD_KEY = 'np-lead';
+function lead() { const v = read(LEAD_KEY, null); return v && v.email && v.phone ? v : null; }
+function leadForm(after) {
+  byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Desbloquea tu 10 % OFF</h3>' +
+    '<p class="np-lead-sub">Déjanos tu correo y celular para aplicar el descuento.</p>' +
+    '<label>Correo electrónico<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@email.com" required></label>' +
+    '<label>Celular<input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="9 1234 5678" required></label>' +
+    '<p class="np-lead-error" role="alert" hidden></p>' +
+    '<button class="pill wide" type="submit">APLICAR MI DESCUENTO</button>' +
+    '<small>Solo usaremos tus datos para tu pedido y avisos de tu compra.</small>' +
+    '<button type="button" class="back-cart" id="np-lead-back">← Volver al carrito</button></form>';
+  const form = byId('np-lead-form');
+  form.elements.email.focus();
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const email = form.elements.email.value.trim(), phone = form.elements.phone.value.trim();
+    const error = !fieldError.email(email) ? (!fieldError.phone(phone) ? '' : fieldError.phone(phone)) : fieldError.email(email);
+    const box = form.querySelector('.np-lead-error');
+    if (error) { box.textContent = error; box.hidden = false; return; }
+    save(LEAD_KEY, { email, phone });
+    after();
+  });
+  byId('np-lead-back').addEventListener('click', () => renderCart());
+}
 function applyWebDiscount() {
   if (webDiscount) return;
+  if (!lead()) { leadForm(applyWebDiscount); return; }
   webDiscount = true;
   save('np-web-discount', true);
   animateDiscount = true;
@@ -404,7 +429,11 @@ function openShipping(provider) {
   openDialog('ship');
   const form = byId('flow-checkout-form');
   refreshCheckoutMap(form);
-  if (!useSavedCustomer(form, false)) form.elements.email.focus();
+  if (!useSavedCustomer(form, false)) {
+    const l = lead();
+    if (l) { form.elements.email.value = l.email; form.elements.phone.value = l.phone; useSavedCustomer(form, false); form.elements.firstName.focus(); }
+    else form.elements.email.focus();
+  }
 }
 function setCheckoutStage() {}
 function refreshCheckoutMap(form) {
@@ -537,7 +566,7 @@ document.addEventListener('click', event => {
   }
   if (button.id === 'apply-web-discount') applyWebDiscount();
   if (button.id === 'continue-checkout') choosePurchaseChannel();
-  if (button.id === 'np-shop-direct') {if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
+  if (button.id === 'np-shop-direct') {if(!webDiscount&&!lead()){leadForm(()=>{webDiscount=true;save('np-web-discount',true);animateDiscount=false;renderCart();checkout();});return;}if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
   if (button.id === 'back-cart') openDialog('cart');
 });
