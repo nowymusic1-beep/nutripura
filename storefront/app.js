@@ -276,7 +276,7 @@ function shippingBar() {
   const msg = left > 0
     ? 'Te falta' + (left === 1 ? ' <b>1 unidad</b>' : 'n <b>' + left + ' unidades</b>') + ' para el <b>envío gratis</b>'
     : '🎉 ¡Tienes <b>envío gratis</b>!';
-  return '<div class="ship-progress' + (left <= 0 ? ' done' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE_SHIPPING_UNITS + '" aria-valuenow="' + Math.min(units, FREE_SHIPPING_UNITS) + '"><p>' + msg + '</p><div class="ship-track"><span style="width:' + pct + '%"></span></div></div>';
+  return '<div class="ship-progress' + (left <= 0 ? ' done' : units === 2 ? ' mid' : ' low') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE_SHIPPING_UNITS + '" aria-valuenow="' + Math.min(units, FREE_SHIPPING_UNITS) + '"><p>' + msg + '</p><div class="ship-track"><span style="width:' + pct + '%"></span></div></div>';
 }
 function renderCart(focusControl) {
   const count = Object.values(cart).reduce((sum, value) => sum + value, 0);
@@ -298,7 +298,7 @@ function renderCart(focusControl) {
     };
     const discountBox = isTestOrder() ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
-      : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">APLICAR DESCUENTO COMPRA WEB</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
+      : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">Aplicar 10% dcto.</button><p class="web-discount-hint">Activa tu 10 % de descuento (o el precio de tu pack) por comprar en la web.</p>';
     const topActions = '';
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>

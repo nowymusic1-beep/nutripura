@@ -386,3 +386,9 @@ a.product-rating:hover{text-decoration:underline}
 .ship-progress.done{background:#e6f4ea;border-color:#9fd1b0}
 .free-ship{color:#1f6b45}
 @media (prefers-reduced-motion:reduce){.ship-track span{transition:none}}
+
+.ship-progress.low .ship-track span{background:#d93025}
+.ship-progress.mid .ship-track span{background:#f4b400}
+.ship-progress.done .ship-track span{background:#1f9d55}
+.ship-progress.low{background:#fdf0ef;border-color:#f3c5c1}
+.ship-progress.mid{background:#fff8e1;border-color:#f3dd99}
