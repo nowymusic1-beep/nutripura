@@ -521,10 +521,11 @@ function choosePurchaseChannel(){
     '<button type="button" class="np-web-choice" id="np-shop-direct"><span class="np-wordmark">NUTRICIÓN<b> PURA</b></span>'+
     '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Descuento compra web<br>+ 2 libros digitales de regalo</span></span>'+
     '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
-    '<span class="np-web-go">COMPRAR EN LA WEB →</span></button>'+
+    '<span class="np-web-go">COMPRAR ACÁ →</span></button>'+
     '<ul class="np-pay-logos" aria-label="Medios de pago">'+[['Webpay','#e4002b','Transbank'],['Onepay','#7b2cbf',''],['Mach','#6f2dbd',''],['Servipag','#00a651',''],['Khipu','#ff6b35',''],['Mercado Pago','#00a0e3',''],['Tarjetas','#163e30','Crédito y débito'],['Bancos','#2b4a8b','Transferencia']].map(m=>'<li style="--c:'+m[1]+'"><b>'+m[0]+'</b>'+(m[2]?'<small>'+m[2]+'</small>':'')+'</li>').join('')+'</ul>'+
     '<p class="np-channel-note">Pago con Flow o Mercado Pago · Despacho a todo Chile</p>'+
-    '<p class="np-ml-title">También en Mercado Libre</p><div class="np-ml-options small">'+ids.map(p=>'<a class="np-ml-choice" href="'+MERCADO_LIBRE_LINKS[p.id]+'" rel="sponsored noopener"><img class="ml-logo" src="/img/mercadolibre.png" alt="" width="28" height="20"><span>'+short(p)+'</span><small>sin descuento web ↗</small></a>').join('')+'</div>'+
+    '<p class="np-ml-title">También en Mercado Libre</p><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy"><img class="ml-logo" src="/img/mercadolibre.png" alt="" width="28" height="20"><span>Comprar en Mercado Libre' + (ids.length > 1 ? ' (se abren 2 ventanas)' : '') + ' ↗</span></button>'+
+    '<div class="np-ml-warn" id="np-ml-warn" hidden><p><b>Ojo:</b> en Mercado Libre <b>no aplica el 10% dcto.</b> ni los 2 libros de regalo, y tendrás que armar tu carrito de nuevo allá (no se puede traspasar desde acá).</p><div class="np-ml-warn-btns"><button type="button" class="pill" id="np-ml-go">Continuar</button><button type="button" class="back-cart" id="np-ml-cancel">Cancelar</button></div><p class="np-ml-fallback" id="np-ml-fallback" hidden></p></div>'+
     '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
@@ -583,6 +584,14 @@ document.addEventListener('click', event => {
   if (button.id === 'apply-web-discount') applyWebDiscount();
   if (button.id === 'continue-checkout') choosePurchaseChannel();
   if (button.id === 'np-shop-direct') {if(!webDiscount&&!lead()){leadForm(()=>{webDiscount=true;save('np-web-discount',true);animateDiscount=false;renderCart();checkout();});return;}if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
+  if (button.id === 'np-ml-buy') {byId('np-ml-warn').hidden=false;button.hidden=true;byId('np-ml-go').focus();return;}
+  if (button.id === 'np-ml-cancel') {byId('np-ml-warn').hidden=true;byId('np-ml-buy').hidden=false;return;}
+  if (button.id === 'np-ml-go') {
+    const urls=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]).map(p=>[p,MERCADO_LIBRE_LINKS[p.id]]);
+    const blocked=urls.filter(([,u])=>!window.open(u,'_blank','noopener'));
+    if(blocked.length){const f=byId('np-ml-fallback');f.hidden=false;f.innerHTML='Tu navegador bloqueó una ventana. Ábrela aquí: '+blocked.map(([p,u])=>'<a href="'+u+'" target="_blank" rel="sponsored noopener">'+p.title+'</a>').join(' · ');}
+    return;
+  }
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
   if (button.id === 'back-cart') openDialog('cart');
 });
