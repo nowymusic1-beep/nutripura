@@ -240,7 +240,7 @@ function leadForm(after) {
     '<label>Celular<input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="9 1234 5678" required></label>' +
     '<p class="np-lead-error" role="alert" hidden></p>' +
     '<button class="pill wide" type="submit">APLICAR MI DESCUENTO</button>' +
-    '<small>Solo usaremos tus datos para tu pedido y avisos de tu compra.</small>' +
+    '<small>Usaremos tus datos para tu pedido y para contactarte sobre tu compra y ofertas de Nutrición Pura.</small>' +
     '<button type="button" class="back-cart" id="np-lead-back">← Volver al carrito</button></form>';
   const form = byId('np-lead-form');
   form.elements.email.focus();
@@ -252,6 +252,7 @@ function leadForm(after) {
     if (error) { box.textContent = error; box.hidden = false; return; }
     memoryLead = { email, phone };
     save(LEAD_KEY, memoryLead);
+    try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ lead: Object.assign({ email, phone, pagina: location.pathname }, window.npIds ? window.npIds() : {}) }) }).catch(() => {}); } catch {}
     after();
   });
   byId('np-lead-back').addEventListener('click', () => renderCart());

@@ -83,6 +83,7 @@
     if (queue.length >= 10) flush(false); else if (!timer) timer = setTimeout(function () { flush(false); }, 2500);
   }
   window.npTrack = track;
+  window.npIds = function () { return { session_id: session, visitor_id: visitor }; };
 
   track("pagina");
 

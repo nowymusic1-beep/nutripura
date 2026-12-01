@@ -84,6 +84,16 @@ export async function track(req, res) {
   }
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { return res.status(400).json({ error: "JSON inválido" }); } }
+  if (body?.lead) {
+    const email = txt(body.lead.email, 120)?.toLowerCase();
+    const digits = String(body.lead.phone || "").replace(/\D/g, "").replace(/^56/, "");
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^9\d{8}$/.test(digits)) return res.status(400).json({ error: "Datos inválidos" });
+    const sb = client();
+    if (!sb) return res.status(204).end();
+    const { error } = await sb.from("np_leads").upsert({ email, telefono: "+56" + digits, pagina: cleanPage(body.lead.pagina), session_id: txt(body.lead.session_id, 64), visitor_id: txt(body.lead.visitor_id, 64) }, { onConflict: "email", ignoreDuplicates: false });
+    if (error) console.error("Lead upsert failed", { code: error.code });
+    return res.status(204).end();
+  }
   const lista = Array.isArray(body?.events) ? body.events.slice(0, MAX_EVENTOS) : [];
   const filas = lista.map(normalizar).filter(f => f && f.session_id);
   if (!filas.length) return res.status(400).json({ error: "Sin eventos válidos" });
