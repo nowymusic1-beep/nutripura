@@ -307,7 +307,7 @@ function renderCart(focusControl) {
       : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">' + SALE_ICON + '<span>Aplicar 10% dcto.*</span></button>';
     const topActions = '';
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
-      <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
+      <div class="cart-line"><button type="button" class="cart-remove" data-remove="${item.id}" aria-label="Eliminar ${item.title} del carrito">×</button><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div>${linePrice(item)}</div>`).join('') +
       crossSell() + giftSummary() + breakdown(amounts, animate) + shippingBar() + discountBox + conditionsNote() +
       '<button class="pill wide pay-glow" id="continue-checkout">' + LOCK_GLOW + '<span>CONTINUAR CON EL PAGO</span></button>';
@@ -578,6 +578,7 @@ document.addEventListener('click', event => {
   if (button.dataset.open) openDialog(button.dataset.open);
   if(button.dataset.pack){const id=button.dataset.pack,q=Number(button.dataset.quantity);if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;save('np-nutre-pure-cart',cart);renderCart();openDialog('cart');}return;}
   if (button.dataset.add) addToCart(button.dataset.add);
+  if (button.dataset.remove) { changeQuantity(button.dataset.remove, -99); return; }
   if (button.dataset.qty) changeQuantity(button.dataset.qty, Number(button.dataset.delta));
   if (button.dataset.photo && button.classList.contains('product-packshot')) { location.href = '/producto/' + button.closest('.product').id; return; }
   if (button.dataset.photo) {
