@@ -1,0 +1,57 @@
+/* Capa visual profesional del panel (se carga después de admin.css) */
+:root{--ink:#16281f;--muted:#64786a;--line:#e3ebe4;--card:#fff;--bg:#f4f6f4;--brand:#1f4a35;--ok:#2e8b57;--warn:#c98a12;--down:#c0392b;--off:#8a938d}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+aside{background:linear-gradient(180deg,#143125,#1f4a35);position:sticky;top:0;height:100vh;overflow:auto}
+aside nav button{background:transparent;color:#d6e6da;padding:10px 14px;border-radius:10px;transition:background .15s}
+aside nav button:hover{background:#ffffff14}
+aside nav button.active{background:#ffffff22;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #87ae7c}
+.workspace{padding:28px 32px 48px}
+header h1{letter-spacing:-.4px}
+.surface,.metric{border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 2px #16281f0a,0 8px 24px -16px #16281f1f}
+.metric{display:flex;flex-direction:column;gap:2px}
+.metric small{font-size:12px;letter-spacing:.3px;text-transform:uppercase}
+.metric strong{font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.delta{font-style:normal;font-size:12px;font-weight:600;margin-top:6px}
+.delta.up{color:#2e8b57}.delta.down{color:#c0392b}.delta.flat{color:var(--muted)}
+#summary .metric:nth-child(-n+2) .delta.up{color:#8fe0b0}#summary .metric:nth-child(-n+2) .delta.down{color:#ffb3a8}
+.range-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 18px;margin:4px 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.range-bar[hidden]{display:none}
+.range-presets{display:inline-flex;background:#eef3ef;border-radius:10px;padding:3px;gap:2px}
+.range-presets button{background:transparent;color:var(--muted);padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px}
+.range-presets button.on{background:var(--brand);color:#fff}
+#custom-range{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+#custom-range label{font-size:12px;color:var(--muted);gap:4px}
+#custom-range input{padding:8px 10px}
+.range-label{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
+.trend-wrap{position:relative}
+.trend-svg{touch-action:pan-y}
+.trend-tip{position:absolute;top:0;transform:translateX(-50%);background:#16281f;color:#fff;padding:7px 11px;border-radius:9px;font-size:12px;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column;gap:1px;box-shadow:0 8px 20px #0003}
+.trend-tip[hidden]{display:none}
+.trend-tip strong{font-size:14px}.trend-tip small{opacity:.7}
+.dash-fill{background:linear-gradient(90deg,#4e8960,#6faa7f)}
+.dash-track{height:10px;border-radius:99px}.dash-fill{border-radius:99px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+tbody tr:hover{background:#f7faf7}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:6px 0 14px}
+.switch input{width:auto}
+/* Estado de APIs */
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:6px}
+.health-banner{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;border-radius:14px;border:1px solid;font-size:16px}
+.health-banner.ok{background:#e9f6ee;border-color:#bfe3cc;color:#1f6b40}
+.health-banner.warn{background:#fdf4e1;border-color:#f0d9a3;color:#8a5d06}
+.health-banner.down{background:#fbeae7;border-color:#efbdb6;color:#8f2a1d}
+.health-banner small{opacity:.8}
+.health-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
+.health-card p{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.health-card small{color:var(--muted);font-variant-numeric:tabular-nums}
+.health-head{display:flex;align-items:center;gap:9px}
+.health-head .badge{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef3ef;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--off);flex:none}
+.health-card.ok .dot,.env-row.ok .dot{background:var(--ok);box-shadow:0 0 0 4px #2e8b5726}
+.health-card.warn .dot{background:var(--warn);box-shadow:0 0 0 4px #c98a1230}
+.health-card.down .dot,.env-row.miss .dot{background:var(--down);box-shadow:0 0 0 4px #c0392b26}
+.health-card.ok .badge{background:#e1f3e8;color:#1f6b40}.health-card.warn .badge{background:#fbefd2;color:#8a5d06}.health-card.down .badge{background:#f9dcd7;color:#8f2a1d}
+.env-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.env-row code{flex:1;overflow-wrap:anywhere}.env-row span{color:var(--muted)}.env-row.miss span{color:var(--down);font-weight:600}
+@media(max-width:800px){aside{position:static;height:auto}.workspace{padding:14px}.range-label{margin-left:0;width:100%}.range-presets{width:100%;overflow:auto}}
+@media print{aside,.range-bar,#refresh{display:none}#panel{display:block}}
