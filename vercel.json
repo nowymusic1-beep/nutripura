@@ -39,10 +39,6 @@
       "destination": "/advertorial-berberina-higado.html"
     },
     {
-      "source": "/advertorial/berberina-almuerzo",
-      "destination": "/advertorial-berberina-almuerzo.html"
-    },
-    {
       "source": "/advertorial/magnesio-master",
       "destination": "/magnesio-master-web.html"
     },
@@ -68,6 +64,11 @@
     {
       "source": "/advertorial/berberina-video-meli",
       "destination": "/berberina-video/ml-1.html",
+      "permanent": false
+    },
+    {
+      "source": "/advertorial/berberina-almuerzo",
+      "destination": "/advertorial/berberina-higado",
       "permanent": false
     }
   ],
