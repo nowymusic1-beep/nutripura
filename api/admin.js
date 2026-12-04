@@ -104,6 +104,7 @@ async function health(db){
  return {checkedAt,services,orders,env};
 }
 
+const SESSION_MS=14*864e5; // la sesión dura 14 días
 export async function admin(req,res){
  res.set("Cache-Control","private, no-store, max-age=0");
  res.set("X-Content-Type-Options","nosniff");
@@ -131,7 +132,7 @@ export async function admin(req,res){
    const email=String(info.email||"").toLowerCase();
    const valid=info.aud===googleId&&["accounts.google.com","https://accounts.google.com"].includes(info.iss)&&String(info.email_verified)==="true"&&Number(info.exp)*1000>Date.now()&&emails.has(email);
    if(!valid){await new Promise(r=>setTimeout(r,500));return res.status(401).json({error:"Esta cuenta de Google no tiene acceso."});}
-   const payload=Buffer.from(JSON.stringify({user:email,exp:Date.now()+3600000,nonce:randomBytes(16).toString("hex")})).toString("base64url");
+   const payload=Buffer.from(JSON.stringify({user:email,exp:Date.now()+SESSION_MS,nonce:randomBytes(16).toString("hex")})).toString("base64url");
    return res.status(200).json({token:payload+"."+mac(payload,signKey)});
   }
   if(!passOk)return res.status(401).json({error:"Acceso no autorizado"});
@@ -139,7 +140,7 @@ export async function admin(req,res){
   if(typeof user!=="string"||typeof pass!=="string"||user.length>64||pass.length>512)return res.status(400).json({error:"Datos inválidos"});
   const matches=equal(pass,password);
   if(!allowed.has(user)||!matches){await new Promise(r=>setTimeout(r,500));return res.status(401).json({error:"Acceso no autorizado"});}
-  const payload=Buffer.from(JSON.stringify({user,exp:Date.now()+3600000,nonce:randomBytes(16).toString("hex")})).toString("base64url");
+  const payload=Buffer.from(JSON.stringify({user,exp:Date.now()+SESSION_MS,nonce:randomBytes(16).toString("hex")})).toString("base64url");
   return res.status(200).json({token:payload+"."+mac(payload,signKey)});
  }
  if(!["GET","PATCH"].includes(req.method))return res.status(405).json({error:"Método no permitido"});

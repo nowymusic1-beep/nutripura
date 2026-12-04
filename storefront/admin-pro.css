@@ -53,5 +53,19 @@ tbody tr:hover{background:#f7faf7}
 .health-card.ok .badge{background:#e1f3e8;color:#1f6b40}.health-card.warn .badge{background:#fbefd2;color:#8a5d06}.health-card.down .badge{background:#f9dcd7;color:#8f2a1d}
 .env-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .env-row code{flex:1;overflow-wrap:anywhere}.env-row span{color:var(--muted)}.env-row.miss span{color:var(--down);font-weight:600}
-@media(max-width:800px){aside{position:static;height:auto}.workspace{padding:14px}.range-label{margin-left:0;width:100%}.range-presets{width:100%;overflow:auto}}
+@media(max-width:800px){.workspace{padding:14px}.range-label{margin-left:0;width:100%}.range-presets{width:100%;overflow:auto}}
 @media print{aside,.range-bar,#refresh{display:none}#panel{display:block}}
+
+/* Menú tipo cajón: botón de 3 líneas a la izquierda */
+#panel{grid-template-columns:1fr!important}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(290px,86vw);height:100vh;z-index:40;transform:translateX(-102%);transition:transform .22s ease;padding:28px 18px;flex-direction:column;box-shadow:none}
+#drawer.open{transform:none;box-shadow:12px 0 40px #0006}
+#drawer nav{display:grid;gap:6px}
+#scrim{position:fixed;inset:0;background:#0b1a1380;z-index:30;backdrop-filter:blur(2px)}
+body.menu-open{overflow:hidden}
+#menu-btn{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:46px;padding:0 12px;border-radius:12px;background:var(--brand);border:0;flex:none}
+#menu-btn span{display:block;height:2.5px;border-radius:2px;background:#fff}
+header{flex-wrap:nowrap}
+header .head-title{flex:1;min-width:0}
+header .actions{flex:none}
+@media(max-width:800px){header h1{font-size:22px}}
