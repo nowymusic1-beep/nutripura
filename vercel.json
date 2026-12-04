@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/content",
+      "destination": "/api/prices?content=1"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },
