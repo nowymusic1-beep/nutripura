@@ -57,10 +57,14 @@ async function pingMeta(){
  const token=process.env.META_CAPI_ACCESS_TOKEN;
  if(!token)return {status:"off",detail:"Falta META_CAPI_ACCESS_TOKEN: los eventos de compra desde el servidor no se envían."};
  return timed(async()=>{
-  const t=Date.now(),r=await fetch("https://graph.facebook.com/v27.0/1089358126319120?fields=id&access_token="+encodeURIComponent(token),{signal:AbortSignal.timeout(6000)}),ms=Date.now()-t;
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)return {status:"warn",detail:"Meta respondió código "+(j.error?.code??r.status)+". El token puede estar vencido o sin permiso sobre el pixel."};
-  return {status:slow(ms)?"warn":"ok",detail:"Pixel 1089358126319120 accesible con el token configurado."};
+  // Se valida el token con debug_token (no se consulta el nodo del pixel, que con tokens de la API de conversiones responde código 100).
+  const t=Date.now(),r=await fetch("https://graph.facebook.com/debug_token?input_token="+encodeURIComponent(token)+"&access_token="+encodeURIComponent(token),{signal:AbortSignal.timeout(6000)}),ms=Date.now()-t;
+  const j=await r.json().catch(()=>({})),d=j.data;
+  if(!r.ok||!d)return {status:"warn",detail:"No se pudo validar el token (código "+(j.error?.code??r.status)+"). Los eventos reales pueden seguir funcionando; revisa Administrador de eventos → Probar eventos."};
+  if(!d.is_valid)return {status:"down",detail:"El token de Meta no es válido o venció. Genera uno nuevo en el pixel 1089358126319120."};
+  const exp=d.expires_at?Math.round((d.expires_at*1000-Date.now())/864e5):null;
+  if(exp!==null&&exp<=7)return {status:"warn",detail:"El token de Meta vence en "+Math.max(exp,0)+" días."};
+  return {status:slow(ms)?"warn":"ok",detail:"Token de la API de conversiones válido"+(exp===null?" (sin vencimiento)":" (vence en "+exp+" días)")+"."};
  });
 }
 function bucket(rows,since){
