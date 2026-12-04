@@ -5,7 +5,7 @@ import express from "express";
 import admin from "./api/admin.js";
 import prices from "./api/prices.js";
 import track from "./api/track.js";
-import content from "./api/content.js";
+import {content} from "./lib/content-handler.js";
 import { addressMap } from "./lib/address-map.js";
 import mpCreate from "./api/mercadopago/create.js";
 import mpStatus from "./api/mercadopago/status.js";
