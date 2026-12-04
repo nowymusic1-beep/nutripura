@@ -1,0 +1,214 @@
+/* =====================================================================
+   Tema Nutre Pure (dic 2026): verde profundo + rojo, títulos gruesos,
+   botones píldora verdes. Se activa con html[data-tema] (ver theme.js).
+   b = verde intenso (por defecto) · a = clara · mezcla = hero B + resto A
+   Sin atributo (?tema=original) se ve el diseño anterior.
+   ===================================================================== */
+html{
+  --np-deep:#0b3122;--np-deep-2:#123f2b;--np-green:#14602f;--np-green-hi:#35a058;--np-mint:#a8e0b4;--np-rim:#8fd19e;
+  --np-red:#c8161d;--np-red-hi:#e2262d;--np-red-lo:#9a0e14;--np-gold:#f2c94c;--np-star:#f5b301;
+  --np-cream:#f4f2ec;--np-ink:#1b2a22;--np-muted:#4a5a50;
+  --np-display:"Barlow Condensed","Arial Narrow",sans-serif;--np-display-style:italic;--np-display-case:uppercase;--np-display-track:.01em;
+  --np-body:"Nunito Sans",system-ui,-apple-system,sans-serif;
+  --np-btn-font:800 18px/1.1 var(--np-display);--np-btn-track:.04em;
+  --green:#14602f;--deep:#0b3122;--black:#1b2a22;--paper:#fbfaf6
+}
+html[data-tema=a]{
+  --np-display:Montserrat,system-ui,sans-serif;--np-display-style:normal;--np-display-track:-.01em;
+  --np-btn-font:800 14px/1.15 Montserrat,sans-serif;--np-btn-track:.02em
+}
+html[data-tema=mezcla]{--np-btn-font:800 14px/1.15 Montserrat,sans-serif;--np-btn-track:.02em}
+
+/* ---------- Base compartida (tienda, producto y advertoriales) ---------- */
+html[data-tema] body{font-family:var(--np-body);color:var(--np-ink)}
+html[data-tema] h1,html[data-tema] h2{font-family:var(--np-display);font-style:var(--np-display-style);font-weight:900;text-transform:var(--np-display-case);letter-spacing:var(--np-display-track);color:var(--np-deep)}
+html[data-tema] h1{line-height:.95}
+html[data-tema] h2{line-height:1.02}
+html[data-tema] h2 em{font:italic 600 .5em/1.3 var(--np-body);text-transform:none;letter-spacing:0;color:var(--np-muted)}
+html[data-tema] h3{font-family:var(--np-body);font-weight:800}
+
+/* Logo: gota + nombre */
+html[data-tema] .brand{display:inline-flex;align-items:center;gap:.28em;font-family:var(--np-display);font-style:normal;font-weight:900;letter-spacing:.01em;color:var(--np-deep)}
+html[data-tema] .brand::before{content:"";flex:0 0 auto;width:.62em;height:.78em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 2c4.6 5.5 8.6 10.3 8.6 14.6a8.6 8.6 0 0 1-17.2 0C3.4 12.3 7.4 7.5 12 2z' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 2c4.6 5.5 8.6 10.3 8.6 14.6a8.6 8.6 0 0 1-17.2 0C3.4 12.3 7.4 7.5 12 2z' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-tema] .brand span,html[data-tema] .brand strong{color:inherit;font-weight:900}
+
+/* Botón píldora verde con brillo */
+html[data-tema] .pill,html[data-tema] .cta,html[data-tema] .checkout-form button[type=submit]{background:linear-gradient(180deg,var(--np-green-hi),var(--np-green));border:2px solid var(--np-rim);border-radius:999px;color:#fff;font:var(--np-btn-font);letter-spacing:var(--np-btn-track);text-transform:uppercase;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 6px 16px rgba(11,49,34,.3)}
+html[data-tema] .pill:hover,html[data-tema] .cta:hover{background:linear-gradient(180deg,#3cad61,#11552a);color:#fff}
+html[data-tema] .pill.ghost{background:#fff!important;color:var(--np-deep);border-color:var(--np-deep);box-shadow:none}
+
+/* Etiquetas rojas tipo banner */
+html[data-tema] .highlight,html[data-tema] .alert-eyebrow,html[data-tema] .tag,html[data-tema] .np-pack-tag,html[data-tema] .off-badge,html[data-tema] .promo-badge{background:linear-gradient(180deg,var(--np-red-hi),var(--np-red-lo))!important;color:#fff!important;border-radius:999px;font-family:var(--np-display);font-style:italic;font-weight:900;letter-spacing:.04em;transform:none}
+
+/* ---------- Tienda (index) ---------- */
+html[data-tema] body,html[data-tema] body[data-product]{--active:var(--np-green);--active-deep:var(--np-deep)}
+html[data-tema] body>.offer{background:linear-gradient(90deg,var(--np-red-lo),var(--np-red-hi),var(--np-red-lo))!important;font-family:var(--np-display);font-size:13px;letter-spacing:.08em}
+html[data-tema] body>.offer .pill{background:#fff;color:var(--np-red-lo);border-color:#fff;box-shadow:none;font-size:12px}
+html[data-tema] .marquee,html[data-tema] body[data-product] .marquee{background:var(--np-deep)!important}
+html[data-tema] header .brand{font-size:clamp(22px,5.6vw,30px)}
+
+html[data-tema] section.hero,html[data-tema] body[data-product] section.hero{background:radial-gradient(circle at 50% 72%,#2a7a47 0%,#145234 36%,var(--np-deep) 72%);color:#fff}
+html[data-tema] .hero h1{color:#fff;font-size:clamp(64px,17vw,112px)}
+html[data-tema] .hero .eyebrow,html[data-tema] body[data-product] .eyebrow{color:var(--np-mint)}
+html[data-tema] .hero .highlight{padding:6px 18px;font-size:clamp(18px,5vw,28px)}
+html[data-tema] .hero p{color:#fff}
+html[data-tema] .hero em{color:#d9eadc;font:italic 600 16px/1.3 var(--np-body)}
+html[data-tema] .hero-gift-link,html[data-tema] .hero-terms{color:#d9eadc}
+html[data-tema] .hero-bottles img{filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+html[data-tema] .hero-bottles span{color:#fff;font-family:var(--np-display);font-size:16px}
+html[data-tema] .hero-bottles button[aria-pressed=true]{border-color:var(--np-gold)}
+
+html[data-tema] .perks i,html[data-tema] body[data-product] .perks i{background:#e3efdf;color:var(--np-deep);border:2px solid var(--np-green);width:58px;height:58px}
+html[data-tema] .perks i svg{width:26px;height:26px}
+html[data-tema] .perks b{font-family:var(--np-display);font-size:17px;text-transform:var(--np-display-case)}
+
+html[data-tema] .reasons h3::before{background:var(--np-red)}
+html[data-tema] .rating-figure{background:linear-gradient(180deg,#1d6a3e,var(--np-deep))!important;border:2px solid var(--np-gold)}
+html[data-tema] .rating-figure strong,html[data-tema] .rating-figure small{color:#fff}
+html[data-tema] .rating-figure span{color:var(--np-star)}
+
+/* Beneficios en píldoras con icono circular */
+.np-benefits{display:none}
+html[data-tema] .np-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:16px 0}
+html[data-tema] .np-benefits li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(11,49,34,.1);font:800 13px/1.15 var(--np-body);color:var(--np-ink)}
+html[data-tema] .np-benefits i{flex:0 0 40px;height:40px;border-radius:50%;background:#e3efdf;display:grid;place-items:center;color:var(--np-deep)}
+html[data-tema] .np-benefits svg{width:22px;height:22px}
+@media(min-width:760px){html[data-tema] .np-benefits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+html[data-tema] .pain-buy{background:linear-gradient(180deg,var(--np-green-hi),var(--np-green))!important;border:2px solid var(--np-rim)!important;border-radius:999px!important;color:#fff!important}
+
+/* Órbita de componentes en verde de marca */
+html[data-tema] .orbit-section{--orbit-bg:var(--np-deep);--orbit-glow:#2a7a47;--orbit-accent:var(--np-red-hi);--orbit-ink:#fff}
+html[data-tema] .orbit-section h2{color:#fff}
+html[data-tema] .magnesio-orbit{--orbit-glow:#1f6b52;--orbit-accent:#35a058}
+
+/* Tarjetas de producto y packs */
+html[data-tema] .product{border-radius:22px;border-color:#e3e0d6;box-shadow:0 4px 18px rgba(11,49,34,.08)}
+html[data-tema] .product-body h3{font-family:var(--np-display);font-style:var(--np-display-style);text-transform:var(--np-display-case);font-size:30px;font-weight:900;color:var(--np-deep)}
+html[data-tema] .product-badge,html[data-tema] #berberina .product-badge,html[data-tema] #magnesio .product-badge{background:var(--np-red)}
+html[data-tema] #berberina .buy-now,html[data-tema] #magnesio .buy-now{background:linear-gradient(180deg,var(--np-green-hi),var(--np-green))!important}
+html[data-tema] #berberina .buy-now:hover,html[data-tema] #magnesio .buy-now:hover{background:linear-gradient(180deg,#3cad61,#11552a)!important}
+html[data-tema] .product li::before,html[data-tema] body[data-product] .product li::before{background:var(--np-green)}
+html[data-tema] .np-packs h4{font:900 22px/1.05 var(--np-display);font-style:var(--np-display-style);text-transform:var(--np-display-case);color:var(--np-deep)}
+html[data-tema] .np-pack-urgency{background:linear-gradient(180deg,var(--np-red-hi),var(--np-red-lo));color:#fff}
+html[data-tema] .np-packs .np-pack{--c:var(--np-green);border-radius:18px}
+html[data-tema] .np-packs .np-pack.is-selected{border-color:var(--np-gold);box-shadow:0 0 0 4px rgba(242,201,76,.3)}
+html[data-tema] .np-pack-flag{background:var(--np-deep);color:var(--np-gold)}
+html[data-tema] .np-pack-flag.soft{background:#e3efdf;color:var(--np-green)}
+
+html[data-tema] .gift-intro h2 em{color:var(--np-red)}
+html[data-tema] .stars,html[data-tema] .rv-stars,html[data-tema] a.product-rating span{color:var(--np-star)}
+html[data-tema] footer,html[data-tema] .np-footer{background:var(--np-deep)}
+html[data-tema] footer .brand{color:#fff}
+html[data-tema] .dock{background:linear-gradient(180deg,var(--np-green-hi),var(--np-green));border-color:var(--np-rim)}
+html[data-tema] .dock #discount-label{font:var(--np-btn-font);letter-spacing:var(--np-btn-track);text-transform:uppercase}
+
+/* ---------- Advertoriales ---------- */
+html[data-tema] .top{background:#fff;border-bottom:1px solid #e3e0d6}
+html[data-tema] .top .brand{font-size:20px;letter-spacing:.02em}
+html[data-tema] article h1{font-size:clamp(38px,9vw,60px)}
+html[data-tema] .alert-eyebrow{padding:6px 16px;font-size:15px}
+html[data-tema] article .eyebrow:not(.alert-eyebrow){color:var(--np-green)}
+html[data-tema] .rating-inline{color:var(--np-deep)}
+html[data-tema] .checks li:before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--np-red);color:#fff;font-size:12px}
+html[data-tema] .checks:not(.compact) li{border-bottom:0;margin:6px 0;padding:10px 12px;border-radius:14px;background:#fdf0ef;font-weight:700}
+html[data-tema] .cta{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 22px}
+html[data-tema] .cta-hot{font-size:18px}
+html[data-tema] .hero-product{background:radial-gradient(circle at 30% 60%,#2a7a47,var(--np-deep) 70%);border:2px solid var(--np-gold);border-radius:24px}
+html[data-tema] .hero-product h2{color:#fff}
+html[data-tema] .hero-product .eyebrow{color:var(--np-gold)!important}
+html[data-tema] .benefits li{background:#fff;border-top:0;border-radius:18px;box-shadow:0 2px 10px rgba(11,49,34,.1)}
+html[data-tema] .benefits b{color:var(--np-deep)}
+html[data-tema] .rating-box{background:linear-gradient(180deg,#1d6a3e,var(--np-deep));border:2px solid var(--np-gold);border-radius:22px;color:#fff}
+html[data-tema] .rating-box strong{color:#fff;font-family:var(--np-display)}
+html[data-tema] .rating-box p{color:#e3efdf}
+html[data-tema] .offer-hot,html[data-tema] main .offer{border:2px solid var(--np-red);border-radius:22px}
+html[data-tema] .price strong{color:var(--np-deep);font-family:var(--np-display);font-weight:900}
+html[data-tema] .final-cta{background:var(--np-cream);border-radius:22px}
+html[data-tema] .sticky .cta{min-height:46px}
+/* En advertoriales para Mercado Libre se mantiene el amarillo de ML. */
+html[data-tema] .channel-ml .cta,html[data-tema] .channel-ml .sticky .cta{background:#ffe600;color:#243248;border-color:#ffe600}
+
+/* ---------- Mezcla: hero verde de B, resto como A ---------- */
+html[data-tema=mezcla] h2,html[data-tema=mezcla] .np-packs h4,html[data-tema=mezcla] .product-body h3{font-family:Montserrat,system-ui,sans-serif;font-style:normal;letter-spacing:-.01em}
+html[data-tema=mezcla] .perks b{font-family:Montserrat,sans-serif;font-size:14px}
+
+/* ---------- A: clara, fiel al banner ---------- */
+html[data-tema=a] section.hero,html[data-tema=a] body[data-product] section.hero{background:linear-gradient(180deg,#fbfaf6,#ece9e0);color:var(--np-ink)}
+html[data-tema=a] .hero h1{color:var(--np-deep);font-size:clamp(46px,12vw,84px)}
+html[data-tema=a] .hero p{color:var(--np-ink)}
+html[data-tema=a] .hero em,html[data-tema=a] .hero-gift-link,html[data-tema=a] .hero-terms{color:var(--np-muted)}
+html[data-tema=a] .hero .eyebrow{color:var(--np-green)}
+html[data-tema=a] .hero-bottles span{color:var(--np-deep)}
+html[data-tema=a] .hero-bottles img{filter:none}
+html[data-tema=a] body>.offer{background:var(--np-deep)!important}
+html[data-tema=a] body>.offer .pill{color:var(--np-deep)}
+html[data-tema=a] .perks b{font-size:14px}
+html[data-tema] .pain-head{display:block;height:auto;position:static;padding:0;border:0;background:none;text-align:center;margin-bottom:22px}
+html[data-tema] .pain-head h2{margin-top:6px}
+html[data-tema] .reviews-summary{max-width:100%;flex-wrap:wrap;background:linear-gradient(180deg,#1d6a3e,var(--np-deep));border:2px solid var(--np-gold);color:#fff}html[data-tema] .reviews-summary p{color:#e3efdf}
+
+/* =====================================================================
+   Inicio con las secciones del prototipo B (nb-*)
+   ===================================================================== */
+.nb-hero{padding:26px 18px 30px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 62%,#2a7a47 0%,#145234 38%,var(--np-deep) 72%)}
+.nb-eyebrow{margin:0;font:800 14px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.16em;color:var(--np-mint)}
+html .nb-hero h1{margin:4px 0 0;color:#fff;font-size:clamp(68px,19vw,120px);line-height:.9}
+.nb-redpill{display:inline-block;margin:10px 0 0;padding:6px 20px;border-radius:999px;background:linear-gradient(180deg,var(--np-red-hi),var(--np-red-lo));box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 12px rgba(154,14,20,.3);color:#fff;font:italic 900 clamp(22px,6vw,30px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.nb-sub{margin:12px 0 0;font-size:17px;color:#d9eadc}
+.nb-hero img{display:block;width:min(300px,78vw);height:auto;aspect-ratio:1;object-fit:contain;margin:8px auto 4px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.nb-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,420px);min-height:58px;margin:0 auto;border-radius:999px;border:2px solid var(--np-rim);background:linear-gradient(180deg,var(--np-green-hi),var(--np-green));box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.4);color:#fff;font:900 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-decoration:none}
+.nb-btn:hover{background:linear-gradient(180deg,#3cad61,#11552a)}
+.nb-rating{margin:14px 0 0;font-size:14px;color:#d9eadc}.nb-rating span{color:var(--np-star);letter-spacing:1px}
+
+.nb-benefits{padding:30px 16px;background:var(--np-cream)}
+html .nb-benefits h2,html .nb-packs h2,html .nb-books h2{margin:0 0 18px;text-align:center;font-size:clamp(30px,8vw,44px)}
+.nb-benefits ul{list-style:none;margin:0 auto;padding:0;max-width:760px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;text-align:center}
+.nb-benefits i{width:60px;height:60px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--np-green);background:#e3efdf;display:grid;place-items:center;color:var(--np-deep)}
+.nb-benefits b{display:block;font:800 16px/1.05 "Barlow Condensed",sans-serif;color:var(--np-ink)}
+
+.nb-packs{padding:30px 14px 34px;background:linear-gradient(180deg,var(--np-deep),var(--np-deep-2));color:#fff;text-align:center}
+html .nb-packs h2{color:#fff;margin:8px 0 4px}
+.nb-tag{display:inline-block;margin:0;padding:4px 16px;border-radius:999px;background:var(--np-red-hi);font:italic 900 17px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.nb-note{margin:0 0 18px;font-size:13px;color:#cfe3d3}
+.nb-packs #products{text-align:left;max-width:1060px;margin:0 auto;display:grid;gap:22px}
+.nb-packs .product{margin:0 auto;width:100%;max-width:550px;color:var(--np-ink)}
+@media(min-width:900px){.nb-packs #products{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+/* Packs como tarjetas 2x2 */
+.nb-packs .np-pack-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nb-packs .np-packs .np-pack{grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px;padding:18px 8px 14px;overflow:visible}
+.nb-packs .np-pack-radio,.nb-packs .np-pack-go{display:none}
+.nb-packs .np-pack-main b{justify-content:center;font:900 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.nb-packs .np-pack-price{text-align:center}
+.nb-packs .np-pack-price b{font:900 24px/1 "Barlow Condensed",sans-serif;color:var(--np-deep)}
+.nb-packs .np-packs .np-pack:hover .np-pack-price{transform:none;opacity:1}
+.nb-packs .np-pack-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%)!important;margin:0;white-space:nowrap}
+.nb-packs .np-pack-more{grid-column:1/-1}
+
+.nb-books{display:flex;gap:14px;align-items:center;justify-content:center;padding:26px 16px;background:var(--np-cream)}
+html .nb-books h2{margin:0;text-align:left;font-size:clamp(22px,6vw,32px)}
+.nb-books .nb-redpill{border-radius:12px;font-size:clamp(20px,5.6vw,28px)}
+.nb-books-img{display:flex;gap:6px;flex:0 0 auto}
+.nb-books-img img{width:66px;height:99px;object-fit:cover;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.nb-trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:20px 14px;background:#fff;text-align:center;max-width:760px;margin:0 auto}
+.nb-trust div{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--np-deep)}
+.nb-trust div+div{border-left:1px solid #d8d4c8}
+.nb-trust b{font:800 15px/1.05 "Barlow Condensed",sans-serif;color:var(--np-ink)}
+.nb-legal{margin:0 auto;padding:6px 16px 26px;max-width:760px;font-size:11px;line-height:1.5;color:#5b665f}
+html[data-tema=a] .nb-hero{background:linear-gradient(180deg,#fbfaf6,#ece9e0);color:var(--np-ink)}
+html[data-tema=a] body .nb-hero h1{color:var(--np-deep)}
+html[data-tema=a] .nb-sub,html[data-tema=a] .nb-rating{color:var(--np-muted)}
+html[data-tema=a] .nb-eyebrow{color:var(--np-green)}
+html[data-tema=a] .nb-hero img{filter:none}
+
+/* Botones y Black Week en amarillo con texto negro (pedido del 4 dic 2026) */
+html{--np-yellow-hi:#ffe14d;--np-yellow:#ffd23f;--np-yellow-lo:#f2b705}
+html[data-tema] .pill,html[data-tema] .cta,html[data-tema] .checkout-form button[type=submit],html .nb-btn,html[data-tema] .pain-buy,html[data-tema] #berberina .buy-now,html[data-tema] #magnesio .buy-now,html[data-tema] .dock{background:linear-gradient(180deg,var(--np-yellow-hi),var(--np-yellow-lo))!important;border-color:#fff2a8!important;color:#111!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.25)}
+html[data-tema] .pill:hover,html[data-tema] .cta:hover,html .nb-btn:hover,html[data-tema] #berberina .buy-now:hover,html[data-tema] #magnesio .buy-now:hover{background:linear-gradient(180deg,#ffe866,#e6aa00)!important;color:#111!important}
+html[data-tema] .dock button,html[data-tema] .dock #discount-label{color:#111}
+html[data-tema] .pill.ghost{background:#fff!important;color:var(--np-deep)!important;border-color:var(--np-deep)!important}
+html .nb-tag,html[data-tema] body>.offer{background:var(--np-yellow)!important;color:#111!important}
+html[data-tema] body>.offer strong{color:#111}
+html[data-tema] body>.offer .pill{background:#111!important;color:var(--np-yellow)!important;border-color:#111!important}
+html .nb-hero img{width:min(420px,100%);aspect-ratio:1;object-fit:cover;border-radius:24px;border:3px solid var(--np-gold);filter:none;margin:16px auto 18px;box-shadow:0 18px 36px rgba(0,0,0,.4)}
