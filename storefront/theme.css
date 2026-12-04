@@ -212,3 +212,8 @@ html .nb-tag,html[data-tema] body>.offer{background:var(--np-yellow)!important;c
 html[data-tema] body>.offer strong{color:#111}
 html[data-tema] body>.offer .pill{background:#111!important;color:var(--np-yellow)!important;border-color:#111!important}
 html .nb-hero img{width:min(420px,100%);aspect-ratio:1;object-fit:cover;border-radius:24px;border:3px solid var(--np-gold);filter:none;margin:16px auto 18px;box-shadow:0 18px 36px rgba(0,0,0,.4)}
+
+/* Popup del 10 %: logo arriba, título blanco y botón centrado */
+html .promo-content .promo-logo{color:#fff;font-size:24px}
+html .promo-content h2{color:#fff!important}
+html .promo-content .promo-cta{display:flex;width:fit-content;max-width:100%;margin:6px auto 0;padding-inline:28px}
