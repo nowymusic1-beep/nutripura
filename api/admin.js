@@ -1,7 +1,105 @@
 import {readPrices,validPrice,DEFAULT_PRICES,validPromotions,baseFromWeb,webOf} from "../lib/storefront-prices.js";
+import {signFlowParams} from "../lib/flow-utils.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {adapt} from "../lib/vercel-adapter.js";
+
+const TZ="America/Santiago";
+const YMD=/^\d{4}-\d{2}-\d{2}$/;
+// Instante UTC (ms) en que empieza el día "YYYY-MM-DD" en hora de Chile (considera horario de verano).
+function localStart(ymd){
+ const [y,m,d]=ymd.split("-").map(Number);
+ let t=Date.UTC(y,m-1,d,4);
+ for(let i=0;i<3;i++){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(t).map(x=>[x.type,x.value]));
+  t+=Date.UTC(y,m-1,d,0,0)-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);
+ }
+ return t;
+}
+const nextDay=ymd=>{const d=new Date(ymd+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
+// Rango de consulta: ?from=YYYY-MM-DD&to=YYYY-MM-DD (hora de Chile) o, por compatibilidad, ?days=7|30|90.
+function parseRange(url){
+ const from=url.searchParams.get("from"),to=url.searchParams.get("to");
+ if(from||to){
+  if(!YMD.test(from||"")||!YMD.test(to||"")||from>to)return null;
+  const since=localStart(from),until=localStart(nextDay(to));
+  if(!Number.isFinite(since)||!Number.isFinite(until)||(until-since)/864e5>367||since>Date.now()+864e5)return null;
+  return {since:new Date(since).toISOString(),until:new Date(until).toISOString(),days:Math.round((until-since)/864e5)};
+ }
+ const days=Number(url.searchParams.get("days")||30);
+ if(![7,30,90].includes(days))return null;
+ return {since:new Date(Date.now()-days*864e5).toISOString(),until:new Date(Date.now()+60000).toISOString(),days};
+}
+
+const timed=async fn=>{const t=Date.now();try{const r=await fn();return {...r,latencyMs:Date.now()-t}}catch{return {status:"down",detail:"No se pudo conectar",latencyMs:Date.now()-t}}};
+const slow=(ms,limit=2500)=>ms>limit;
+async function pingFlow(){
+ const key=process.env.FLOW_API_KEY,sec=process.env.FLOW_SECRET_KEY;
+ if(!key||!sec)return {status:"off",detail:"Faltan FLOW_API_KEY o FLOW_SECRET_KEY en Production."};
+ return timed(async()=>{
+  const params={apiKey:key,commerceId:"healthcheck"},body=new URLSearchParams(params);
+  body.set("s",signFlowParams(params,sec));
+  const t=Date.now(),r=await fetch("https://www.flow.cl/api/payment/getStatusByCommerceId?"+body,{signal:AbortSignal.timeout(6000)});
+  const j=await r.json().catch(()=>({})),ms=Date.now()-t,msg=String(j.message||"").slice(0,120);
+  const bad=/api\s?key|firma|signature|sign/i.test(msg);
+  return {status:bad?"down":slow(ms)?"warn":"ok",detail:bad?"Flow rechazó las credenciales: "+msg:"La API de Flow responde"+(msg?" ("+msg+")":"")+"."};
+ });
+}
+async function pingMercadoPago(){
+ if(process.env.MP_ENABLED!=="true"||!process.env.MP_ACCESS_TOKEN)return {status:"off",detail:"Mercado Pago está desactivado (MP_ENABLED)."};
+ return timed(async()=>{
+  const t=Date.now(),r=await fetch("https://api.mercadopago.com/users/me",{headers:{Authorization:"Bearer "+process.env.MP_ACCESS_TOKEN},signal:AbortSignal.timeout(6000)}),ms=Date.now()-t;
+  if(!r.ok)return {status:"down",detail:"Mercado Pago respondió HTTP "+r.status+"; revisa MP_ACCESS_TOKEN."};
+  return {status:slow(ms)?"warn":"ok",detail:"La API de Mercado Pago responde y el token es válido."};
+ });
+}
+async function pingMeta(){
+ const token=process.env.META_CAPI_ACCESS_TOKEN;
+ if(!token)return {status:"off",detail:"Falta META_CAPI_ACCESS_TOKEN: los eventos de compra desde el servidor no se envían."};
+ return timed(async()=>{
+  const t=Date.now(),r=await fetch("https://graph.facebook.com/v27.0/1089358126319120?fields=id&access_token="+encodeURIComponent(token),{signal:AbortSignal.timeout(6000)}),ms=Date.now()-t;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)return {status:"warn",detail:"Meta respondió código "+(j.error?.code??r.status)+". El token puede estar vencido o sin permiso sobre el pixel."};
+  return {status:slow(ms)?"warn":"ok",detail:"Pixel 1089358126319120 accesible con el token configurado."};
+ });
+}
+function bucket(rows,since){
+ const w={total:0,paid:0,pending:0,failed:0};
+ for(const r of rows){if(r.created_at<since)continue;w.total++;if(r.status==="paid")w.paid++;else if(r.status==="pending"||r.status==="creating")w.pending++;else if(r.status==="failed"||r.status==="initiation_failed")w.failed++}
+ return w;
+}
+async function health(db){
+ const checkedAt=new Date().toISOString();
+ const sinceDay=new Date(Date.now()-864e5).toISOString(),sinceWeek=new Date(Date.now()-7*864e5).toISOString();
+ const tables=[["flow_orders","Flow"],["mercadopago_orders","Mercado Pago"]];
+ const [supa,flow,mp,meta,...orderRes]=await Promise.all([
+  timed(async()=>{const t=Date.now(),{error}=await db.from("flow_orders").select("id").limit(1),ms=Date.now()-t;return error?{status:"down",detail:"Supabase respondió con error ("+(error.code||"sin código")+")."}:{status:slow(ms,1500)?"warn":"ok",detail:"Base de datos accesible."}}),
+  pingFlow(),pingMercadoPago(),pingMeta(),
+  ...tables.map(async([table,provider])=>{
+   const {data,error}=await db.from(table).select("status,created_at,updated_at,items").gte("created_at",sinceWeek).order("created_at",{ascending:false}).limit(5000);
+   if(error)return [provider,{error:true}];
+   const rows=data.filter(r=>!(Array.isArray(r.items)&&r.items.some(i=>i.id==="prueba")));
+   const lastPaid=rows.filter(r=>r.status==="paid").map(r=>r.updated_at||r.created_at).sort().at(-1)||null;
+   return [provider,{h24:bucket(rows,sinceDay),d7:bucket(rows,sinceWeek),lastPaidAt:lastPaid}];
+  })
+ ]);
+ const orders=Object.fromEntries(orderRes);
+ // Alerta operativa: pagos que no inician o fallan seguido en las últimas 24 h.
+ const f=orders.Flow;let flowOps=null;
+ if(f&&!f.error&&f.h24.total>=3&&f.h24.failed/f.h24.total>=.4)flowOps={status:"warn",detail:f.h24.failed+" de "+f.h24.total+" pedidos de las últimas 24 h fallaron al iniciar o pagar."};
+ const flowSvc={key:"flow",name:"Flow (pagos)",...(flowOps&&flow.status==="ok"?{...flow,...flowOps}:flow)};
+ const services=[
+  {key:"supabase",name:"Supabase (base de datos)",...supa},
+  flowSvc,
+  {key:"mp",name:"Mercado Pago",...mp},
+  {key:"meta",name:"Meta (pixel y API de conversiones)",...meta},
+  {key:"resend",name:"Resend (correos)",status:process.env.RESEND_API_KEY?"ok":"off",detail:process.env.RESEND_API_KEY?"Clave configurada (sin prueba de envío para no generar correos).":"Falta RESEND_API_KEY: no se enviarán correos de carritos abandonados."}
+ ];
+ const envNames=["FLOW_API_KEY","FLOW_SECRET_KEY","SITE_URL","FLOW_RETURN_URL","FLOW_CONFIRMATION_URL","SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","META_CAPI_ACCESS_TOKEN","RESEND_API_KEY","MP_ENABLED","MP_ACCESS_TOKEN","MP_WEBHOOK_SECRET","ADMIN_SESSION_SECRET","ADMIN_SHARED_PASSWORD"];
+ const env=Object.fromEntries(envNames.map(n=>[n,!!process.env[n]]));
+ return {checkedAt,services,orders,env};
+}
+
 export async function admin(req,res){
  res.set("Cache-Control","private, no-store, max-age=0");
  res.set("X-Content-Type-Options","nosniff");
@@ -49,10 +147,16 @@ export async function admin(req,res){
  if(!((passOk&&allowed.has(session.user))||(googleOn&&emails.has(session.user)))||!Number.isFinite(session.exp)||session.exp<=Date.now())return res.status(401).json({error:"Sesión vencida"});
  const db=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,options);
  const url=new URL(req.originalUrl,"https://www.nutricionpura.cl");
+ if(url.searchParams.get("section")==="health"){
+  if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
+  return res.json(await health(db));
+ }
  if(url.searchParams.get("section")==="traffic"){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
-  const d=Number(url.searchParams.get("days")||30);
-  if(![7,30,90].includes(d))return res.status(400).json({error:"Periodo inválido"});
+  const rg=parseRange(url);
+  if(!rg)return res.status(400).json({error:"Periodo inválido"});
+  // La función de tráfico recibe días hacia atrás desde hoy: se cubre desde la fecha inicial hasta hoy.
+  const d=Math.min(366,Math.max(1,Math.ceil((Date.now()-Date.parse(rg.since))/864e5)));
   const [{data,error},ub]=await Promise.all([db.rpc("np_resumen",{p_dias:d}),db.rpc("np_ubicaciones",{p_dias:d})]);
   if(error)return res.status(503).json({error:"Falta ejecutar la migración de seguimiento en Supabase."});
   return res.json({...data,ubicaciones:ub.data||[]});
@@ -97,14 +201,14 @@ export async function admin(req,res){
   return res.json(await readPrices(db));
  }
  if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
- const days=Number(url.searchParams.get("days")||30);
- if(![7,30,90].includes(days))return res.status(400).json({error:"Periodo inválido"});
- const since=new Date(Date.now()-days*86400000).toISOString();
+ const rg=parseRange(url);
+ if(!rg)return res.status(400).json({error:"Periodo inválido"});
+ const {since,until,days}=rg;
  const fields="id,email,customer,items,subtotal,discount,amount,status,created_at,updated_at";
  const sources=await Promise.all(["flow_orders","mercadopago_orders"].map(async table=>{
   let rows=[],partial=false;
   for(let start=0;start<5000;start+=500){
-   const query=cols=>db.from(table).select(cols).gte("created_at",since).order("created_at",{ascending:false}).order("id").range(start,start+499);
+   const query=cols=>db.from(table).select(cols).gte("created_at",since).lt("created_at",until).order("created_at",{ascending:false}).order("id").range(start,start+499);
    let r=await query(fields);if(table==="flow_orders"&&["42703","PGRST204"].includes(r.error?.code))r=await query(fields.replace("customer,",""));
    if(r.error)return {provider:table==="flow_orders"?"Flow":"Mercado Pago",error:true,rows:[]};
    rows.push(...r.data);if(r.data.length<500)break;if(start===4500)partial=true;
@@ -112,7 +216,7 @@ export async function admin(req,res){
   return {provider:table==="flow_orders"?"Flow":"Mercado Pago",partial,rows:rows.map(r=>({...r,provider:table==="flow_orders"?"Flow":"Mercado Pago"}))};
  }));
  const orders=sources.flatMap(s=>s.rows).sort((a,b)=>b.created_at.localeCompare(a.created_at));
- return res.status(200).json({orders,coverage:sources.map(({rows,...s})=>s),since,days});
+ return res.status(200).json({orders,coverage:sources.map(({rows,...s})=>s),since,until,days});
  }catch(e){console.error("Admin request failed",e.name);return res.status(502).json({error:"No se pudo consultar el panel."});}
 }
 export default adapt(admin);
