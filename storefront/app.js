@@ -822,6 +822,7 @@ fetch('/api/prices',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Precios n
 
 // Etiqueta OFERTA en los packs: visible hasta el fin del 7 de diciembre de 2026, hora de Chile (UTC-3 en verano).
 const PACK_PROMO_ENDS=Date.parse('2026-12-08T00:00:00-03:00');
+document.querySelectorAll('[data-promo-until]').forEach(el=>{if(Date.now()>=Date.parse(el.dataset.promoUntil))el.hidden=true});
 function renderPackOffers(){document.querySelectorAll('[data-packs]').forEach(box=>{const id=box.dataset.packs,p=products.find(p=>p.id===id),packs=Object.entries(activePromotions[id]||{}).sort((a,b)=>Number(a[0])-Number(b[0]));box.hidden=!packs.length;if(!packs.length){box.replaceChildren();return}const reference=activePromotions[id]?.[1]??(p.price-Math.round(p.price*.1));const promo=Date.now()<PACK_PROMO_ENDS;box.innerHTML='<h4>Compra más, paga menos por unidad</h4>'+(promo?'<p class="np-pack-urgency">⏰ ¡Aprovecha ya! Solo hasta el 7 de diciembre</p>':'')+packs.map(([q,n])=>{const saving=Math.max(0,Math.round((1-n/(reference*q))*100));return '<button type="button" data-pack="'+id+'" data-quantity="'+q+'" class="np-pack"><span><b>'+q+' '+(q==='1'?'unidad':'unidades')+(promo?' <em class="np-pack-tag">OFERTA</em>':'')+'</b><small>'+money(Math.round(n/q))+' c/u</small></span><span><b>'+money(n)+'</b>'+(saving?'<small>Ahorra '+saving+'%</small>':'')+'</span></button>'}).join('');});}
 
 // Contador real: personas distintas que vieron el producto en las últimas 24 h (solo si son 5 o más).
