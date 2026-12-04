@@ -30,8 +30,8 @@ const products = [
     slides:['magnesio'], size:'50 ml',
     pitch:'Tres formas de magnesio (glicinato, citrato y malato) con vitamina B6, zinc, potasio y minerales traza.',
     notes:['El magnesio contribuye a disminuir el cansancio','Y al funcionamiento normal de músculos y sistema nervioso'] },
-  // Producto oculto para probar pagos reales. Se abre con https://www.nutricionpura.cl/?prueba
-  { id:'prueba', hidden:true, title:'Pago de prueba', price:400, tag:'PRUEBA', main:'magnesio', slides:['magnesio'], size:'', pitch:'', notes:[] }
+  // Producto oculto para probar pagos reales. Se abre con https://www.nutricionpura.cl/?prueba o tocando 5 veces el logo
+  { id:'prueba', hidden:true, title:'Pago de prueba', price:1000, tag:'PRUEBA', main:'magnesio', slides:['magnesio'], size:'', pitch:'', notes:[] }
 ];
 const isTestOrder = () => cart.prueba > 0;
 let activePromotions = {};
@@ -703,6 +703,23 @@ onCheckoutHosts('submit', async event => {
     submitButton.textContent = 'PAGAR CON '+providerName;
   });
 });
+// Acceso oculto: 5 toques seguidos al logo (en menos de 3 s) dejan el producto de prueba listo para pagar.
+(function secretTestProduct(){
+  let taps = 0, timer = 0;
+  document.addEventListener('click', event => {
+    if (!event.target.closest || !event.target.closest('a.brand')) return;
+    taps += 1;
+    clearTimeout(timer);
+    timer = setTimeout(() => { taps = 0; }, 3000);
+    if (taps < 5) return;
+    taps = 0;
+    event.preventDefault();
+    Object.keys(cart).forEach(key => { cart[key] = key === 'prueba' ? 1 : 0; });
+    save('np-nutre-pure-cart', cart);
+    renderCart();
+    checkout();
+  });
+})();
 if (new URLSearchParams(window.location.search).has('prueba') || window.location.pathname === '/prueba') {
   Object.keys(cart).forEach(key => { cart[key] = key === 'prueba' ? 1 : 0; });
   save('np-nutre-pure-cart', cart);
