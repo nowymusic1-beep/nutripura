@@ -35,6 +35,14 @@
       "destination": "/advertorial-magnesio-cansancio.html"
     },
     {
+      "source": "/advertorial/berberina-higado",
+      "destination": "/advertorial-berberina-higado.html"
+    },
+    {
+      "source": "/advertorial/berberina-almuerzo",
+      "destination": "/advertorial-berberina-almuerzo.html"
+    },
+    {
       "source": "/advertorial/magnesio-master",
       "destination": "/magnesio-master-web.html"
     },
