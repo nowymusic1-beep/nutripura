@@ -522,3 +522,10 @@ a.product-rating:hover{text-decoration:underline}
 .ship-bar{white-space:normal;padding:10px 12px;font-size:13px;line-height:1.5}
 .ship-bar span{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;animation:none}
 .carrier{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#ffffff1f;border:1px solid #ffffff66;border-radius:999px;padding:3px 10px}
+
+/* Botones de billeteras (Apple Pay / Google Pay) en la elección de medio de pago */
+.pay-wallets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 4px}
+.pay-wallet{padding:14px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;min-height:48px}
+.pay-wallet-apple{background:#000;color:#fff}
+.pay-wallet-google{background:#fff;color:#202124;border:2px solid #dadce0}
+.pay-wallet:hover,.pay-wallet:focus-visible{outline:3px solid #163e30;outline-offset:2px}
