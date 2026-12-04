@@ -105,8 +105,11 @@ const timeline=[...days].sort(([a],[b])=>a.localeCompare(b));trend("chart",timel
 }
 async function fetchOrders(r){const res=await fetch("/api/admin?"+qs(r),{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await res.json();if(res.status===401){logout();throw Error("Sesión vencida")}if(!res.ok)throw Error(d.error);return d}
 async function load(){if(!token)return;loaded=false;$("export").disabled=true;$("notice").textContent="Consultando pedidos…";const r=currentRange();try{const [cur,prev]=await Promise.all([fetchOrders(r),fetchOrders(prevRange(r)).catch(()=>null)]);orders=cur.orders;coverage=cur.coverage;prevOrders=prev?prev.orders:null;loaded=true;render();$("export").disabled=false}catch(e){orders=[];prevOrders=null;coverage=[];chartIds.forEach(clear);clear("order-rows");$("sales-total").textContent="";$("notice").textContent=e.message}}
-function logout(){token="";orders=[];prevOrders=null;coverage=[];loaded=false;stopHealthTimer();[...chartIds,"order-rows","price-rows","promo-rows","traffic-metrics","traffic-funnel","traffic-days","traffic-platforms","traffic-platform-sales","traffic-sources","traffic-campaigns","traffic-clicks","traffic-pages","traffic-devices","traffic-cities","health-services","health-orders","health-env"].forEach(clear);$("sales-total").textContent="";$("detail-text").textContent="";if($("detail").open)$("detail").close();$("panel").hidden=true;$("login").hidden=false;$("auth").reset()}
-async function enter(d){token=d.token;$("auth").reset();$("login").hidden=true;$("panel").hidden=false;syncRangeUi();await load()}
+function logout(){forgetToken();token="";orders=[];prevOrders=null;coverage=[];loaded=false;stopHealthTimer();[...chartIds,"order-rows","price-rows","promo-rows","traffic-metrics","traffic-funnel","traffic-days","traffic-platforms","traffic-platform-sales","traffic-sources","traffic-campaigns","traffic-clicks","traffic-pages","traffic-devices","traffic-cities","health-services","health-orders","health-env"].forEach(clear);$("sales-total").textContent="";$("detail-text").textContent="";if($("detail").open)$("detail").close();$("panel").hidden=true;$("login").hidden=false;$("auth").reset()}
+const TOKEN_KEY="np-admin-token";
+function saveToken(t){try{localStorage.setItem(TOKEN_KEY,t)}catch{}}
+function forgetToken(){try{localStorage.removeItem(TOKEN_KEY)}catch{}}
+async function enter(d){token=d.token;saveToken(token);$("auth").reset();$("login").hidden=true;$("panel").hidden=false;syncRangeUi();await load()}
 async function googleCredential(resp){$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:resp.credential})});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}}
 fetch("/api/admin?section=config",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(c=>{if(!c.passwordLogin)$("auth").hidden=true;if(!c.googleClientId)return;const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:c.googleClientId,callback:googleCredential,auto_select:false});google.accounts.id.renderButton($("google-btn"),{theme:"outline",size:"large",text:"signin_with",locale:"es"})};document.head.append(s)}).catch(()=>{});
 $("auth").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");b.disabled=true;$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}finally{b.disabled=false}};
@@ -149,3 +152,16 @@ async function loadHealth(){
 }
 $("health-auto").onchange=()=>{if(healthTimer){clearInterval(healthTimer);healthTimer=null}if($("health-auto").checked)healthTimer=setInterval(()=>{if(activeTab==="health")loadHealth()},60000)};
 syncRangeUi();
+
+// Menú lateral (botón de 3 líneas)
+(function(){const drawer=$("drawer"),scrim=$("scrim"),btn=$("menu-btn");
+ const setMenu=open=>{drawer.classList.toggle("open",open);scrim.hidden=!open;btn.setAttribute("aria-expanded",open?"true":"false");document.body.classList.toggle("menu-open",open)};
+ btn.onclick=()=>setMenu(!drawer.classList.contains("open"));scrim.onclick=()=>setMenu(false);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+ drawer.addEventListener("click",e=>{if(e.target.closest("[data-tab],a"))setMenu(false)});
+ $("logout").addEventListener("click",()=>setMenu(false));
+})();
+// Restaurar la sesión guardada: abrir en Resumen sin pedir login otra vez
+(function(){let t="";try{t=localStorage.getItem(TOKEN_KEY)||""}catch{}
+ if(!t)return;token=t;$("login").hidden=true;$("panel").hidden=false;syncRangeUi();load();
+})();
