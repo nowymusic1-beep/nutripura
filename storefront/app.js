@@ -434,11 +434,23 @@ function stepsMarkup(current) {
   const steps = ['Carrito', 'Medio de pago', 'Envío'];
   return '<ol class="np-checkout-steps" aria-label="Pasos de compra">' + steps.map((label, i) => '<li' + (i + 1 === current ? ' aria-current="step"' : '') + '>' + (i + 1) + ' · ' + label + '</li>').join('') + '</ol>';
 }
+// Apple Pay y Google Pay se pagan dentro de Flow (requiere FlowPay activo en la cuenta de Flow).
+// Si Flow no los tiene activos, cambia esta bandera a false para ocultar los botones.
+const FLOW_WALLETS = true;
+function walletButtons() {
+  if (!FLOW_WALLETS) return '';
+  const ua = navigator.userAgent || '';
+  const wallets = [];
+  if (typeof window.ApplePaySession !== 'undefined') wallets.push(['Apple Pay', 'apple']);
+  if (/Android/i.test(ua) || (/Chrome\//.test(ua) && !/Edg\/|OPR\//.test(ua))) wallets.push(['Google Pay', 'google']);
+  if (!wallets.length) return '';
+  return '<div class="pay-wallets">' + wallets.map(([name, key]) => '<button type="button" class="pay-wallet pay-wallet-' + key + '" data-provider="flow" data-wallet="' + key + '" aria-label="Pagar con ' + name + '">Pagar con ' + name + '</button>').join('') + '</div><p class="pay-hint">Eliges tu billetera en la pantalla segura de Flow.</p>';
+}
 function paymentChoice() {
   const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'flow' || mpEnabled).map(([id, p]) =>
     '<button type="button" class="pay-card" data-provider="' + id + '"><span class="pay-brand pay-brand-' + id + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span>' +
     '<span class="pay-info"><strong>' + p.name + '</strong>' + (id === 'flow' ? '<span class="pay-inline-logos">' + FLOW_LOGOS.map(([file, name]) => paymentLogo(file, name)).join('') + '</span>' : '<span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span>') + '<small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
-  return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3><div class="pay-options">' + cards + '</div><p class="pay-hint">Después de elegir, completas tus datos de envío.</p></section>';
+  return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3>' + walletButtons() + '<div class="pay-options">' + cards + '</div><p class="pay-hint">Después de elegir, completas tus datos de envío.</p></section>';
 }
 function checkoutForm(provider = 'flow') {
   const p = PAY_PROVIDERS[provider] || PAY_PROVIDERS.flow;
