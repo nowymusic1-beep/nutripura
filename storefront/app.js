@@ -287,7 +287,9 @@ function shippingBar() {
     : '🎉 ¡Tienes <b>envío gratis</b>!';
   return '<div class="ship-progress' + (left <= 0 ? ' done' : units === 2 ? ' mid' : ' low') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE_SHIPPING_UNITS + '" aria-valuenow="' + Math.min(units, FREE_SHIPPING_UNITS) + '"><p>' + msg + '</p><div class="ship-track"><span style="width:' + pct + '%"></span></div></div>';
 }
+function syncPackSelection(){document.querySelectorAll('.np-pack[data-pack]').forEach(b=>{const on=String(cart[b.dataset.pack]||'')===b.dataset.quantity;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',on)})}
 function renderCart(focusControl) {
+  syncPackSelection();
   const count = Object.values(cart).reduce((sum, value) => sum + value, 0);
   const badge = byId('cart-count');
   badge.textContent = count;
@@ -608,7 +610,7 @@ document.addEventListener('click', event => {
   if (button.dataset.selectProduct) selectProduct(button.dataset.selectProduct, true);
   if ('close' in button.dataset) button.closest('dialog').close();
   if (button.dataset.open) openDialog(button.dataset.open);
-  if(button.dataset.pack){const id=button.dataset.pack,q=Number(button.dataset.quantity);if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;button.parentElement.querySelectorAll('.np-pack').forEach(b=>{const on=b===button;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',on)});save('np-nutre-pure-cart',cart);renderCart();openDialog('cart');}return;}
+  if(button.dataset.pack){const id=button.dataset.pack,q=Number(button.dataset.quantity);if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;save('np-nutre-pure-cart',cart);renderCart();openDialog('cart');}return;}
   if (button.dataset.add) addToCart(button.dataset.add);
   if (button.dataset.remove) { changeQuantity(button.dataset.remove, -99); return; }
   if (button.dataset.qty) changeQuantity(button.dataset.qty, Number(button.dataset.delta));
