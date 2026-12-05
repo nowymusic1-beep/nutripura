@@ -827,6 +827,9 @@ async function refreshFlowStatus(silent = false) {
     if (silent) {
       if (response.status === 404 || (response.ok && result.status !== 'pending' && !(result.status === 'paid' && result.shippingPending))) clearPendingShipping();
       if (!response.ok || result.status !== 'paid' || !result.shippingPending) return;
+      // El pago se confirmó después de la primera visita: se quitan del carrito las unidades ya pagadas (se conserva lo nuevo).
+      for (const item of result.items || []) if (Object.hasOwn(cart, item.id)) cart[item.id] = Math.max(0, (cart[item.id] || 0) - (Number(item.quantity) || 0));
+      save('np-nutre-pure-cart', cart); renderCart();
       openDialog('checkout');
       showShippingStep(body, result);
       return;
