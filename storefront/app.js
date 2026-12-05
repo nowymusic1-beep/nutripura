@@ -482,13 +482,16 @@ function shippingForm() {
     '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
 }
 // Completa el formulario de envío con lo que el cliente ya dejó en este dispositivo.
-function prefillShipping(form) {
+// Solo si el correo del pedido coincide con el guardado, para no mostrar datos de otra persona que usó el mismo equipo.
+function prefillShipping(form, orderEmail) {
+  const email = String(orderEmail || '').trim().toLowerCase();
   const saved = rememberedCustomer();
-  if (saved) {
+  const l = lead();
+  if (email && saved && saved.email.toLowerCase() === email) {
     for (const name of ['firstName','lastName','phone','region','address','unit']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
     syncCommunes(form, saved.comuna || '');
     form.elements.remember.checked = true;
-  } else if (lead()?.phone) form.elements.phone.value = lead().phone;
+  } else if (email && l?.phone && l.email.trim().toLowerCase() === email) form.elements.phone.value = l.phone;
   resetAddressState(); refreshCheckoutMap(form);
 }
 function useSavedCustomer(form, announce) {
@@ -788,6 +791,7 @@ function pendingShipping() {
   if (v) clearPendingShipping();
   return '';
 }
+function rememberPendingShipping(token) { save(PENDING_SHIP_KEY, { token, expiresAt: Date.now() + 30 * 864e5 }); }
 function clearPendingShipping() { try { localStorage.removeItem(PENDING_SHIP_KEY); } catch {} }
 async function checkFlowReturn() {
   const params = new URLSearchParams(window.location.search);
@@ -795,9 +799,11 @@ async function checkFlowReturn() {
   flowReturnToken = returnProvider==='mercadopago' ? (params.get('mp_token') || '') : (params.get('token') || '');
   if (!flowReturnToken && params.get('flow') !== 'return') {
     flowReturnToken = pendingShipping();
-    if (flowReturnToken) { openDialog('checkout'); await refreshFlowStatus(); }
+    if (flowReturnToken) await refreshFlowStatus(true);
     return;
   }
+  // Se guarda antes de verificar: si el pago tarda en confirmarse o la página se cierra, el envío se puede pedir después.
+  if (flowReturnToken && returnProvider === 'flow') rememberPendingShipping(flowReturnToken);
   openDialog('checkout');
   byId('checkout-body').innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
   if (flowReturnToken) {
@@ -807,9 +813,10 @@ async function checkFlowReturn() {
     byId('checkout-body').innerHTML = '<div class="checkout-error" role="alert">No recibimos el identificador de pago. Si ya pagaste, vuelve a intentarlo en unos instantes o contáctanos.</div>';
   }
 }
-async function refreshFlowStatus() {
+// silent: revisión en una visita posterior; solo abre el formulario si el pedido está pagado y le falta la dirección.
+async function refreshFlowStatus(silent = false) {
   const body = byId('checkout-body');
-  body.innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
+  if (!silent) body.innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
   try {
     const response = await fetch('/api/'+returnProvider+'/status', {
       method: 'POST',
@@ -817,6 +824,13 @@ async function refreshFlowStatus() {
       body: JSON.stringify({ token: flowReturnToken })
     });
     const result = await response.json();
+    if (silent) {
+      if (response.status === 404 || (response.ok && result.status !== 'pending' && !(result.status === 'paid' && result.shippingPending))) clearPendingShipping();
+      if (!response.ok || result.status !== 'paid' || !result.shippingPending) return;
+      openDialog('checkout');
+      showShippingStep(body, result);
+      return;
+    }
     if (!response.ok) throw new Error(result.error || 'No pudimos verificar el pago.');
     if (result.status === 'paid') {
       trackMeta('Purchase', {
@@ -830,20 +844,13 @@ async function refreshFlowStatus() {
       save('np-nutre-pure-cart', cart);
       renderCart();
       const gifts = '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div>';
-      if (result.shippingPending && returnProvider === 'flow') {
-        save(PENDING_SHIP_KEY, { token: flowReturnToken, expiresAt: Date.now() + 30 * 864e5 });
-        byId('checkout-title').textContent = 'Datos de envío';
-        body.innerHTML = stepsMarkup(4, 'flow') + '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>¡Gracias por tu compra!</h3><p><strong>Último paso:</strong> dinos dónde enviamos tu pedido.</p></div>' + shippingForm();
-        const form = byId('flow-checkout-form');
-        prefillShipping(form);
-        (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
-        return;
-      }
+      if (result.shippingPending && returnProvider === 'flow') { showShippingStep(body, result); return; }
       clearPendingShipping();
       body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div>' + gifts + '<a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else if (result.status === 'pending') {
       body.innerHTML = '<div class="checkout-note" role="status">La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else {
+      if (returnProvider === 'flow') clearPendingShipping();
       body.innerHTML = '<div class="checkout-note" role="status">El pago no fue confirmado. No se registró una compra pagada.</div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     }
   } catch (error) {
@@ -854,6 +861,16 @@ async function refreshFlowStatus() {
 byId('checkout-body').addEventListener('click', event => {
   if (event.target.id === 'verify-flow-payment') refreshFlowStatus();
 });
+let shippingEmail = '';
+function showShippingStep(body, result) {
+  shippingEmail = String(result.email || '').trim().toLowerCase();
+  rememberPendingShipping(flowReturnToken);
+  byId('checkout-title').textContent = 'Datos de envío';
+  body.innerHTML = stepsMarkup(4, 'flow') + '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>¡Gracias por tu compra!</h3><p><strong>Último paso:</strong> dinos dónde enviamos tu pedido.</p></div>' + shippingForm();
+  const form = byId('flow-checkout-form');
+  prefillShipping(form, result.email);
+  (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
+}
 async function submitShipping(form) {
   const error = byId('checkout-error');
   const button = form.querySelector('button[type="submit"]');
@@ -870,7 +887,7 @@ async function submitShipping(form) {
     const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: flowReturnToken, customer }) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) { if (result.field) showFieldError(form, result.field, result.error); throw new Error(result.error || 'No pudimos guardar tus datos de envío.'); }
-    if (form.elements.remember.checked) save(rememberedKey, { ...customer, notes: '', email: (rememberedCustomer()?.email || lead()?.email || '').toLowerCase(), consent: true, expiresAt: Date.now() + 30 * 864e5 });
+    if (form.elements.remember.checked && shippingEmail) save(rememberedKey, { ...customer, notes: '', email: shippingEmail, consent: true, expiresAt: Date.now() + 30 * 864e5 });
     else forgetCustomer();
     clearPendingShipping();
     const body = byId('checkout-body');
