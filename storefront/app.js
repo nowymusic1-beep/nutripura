@@ -432,8 +432,10 @@ const PAY_PROVIDERS = {
   flow: { name: 'Flow', logo: 'flow.svg', note: 'Pagas en el sitio seguro de Flow; verás los medios activos.' },
   mercadopago: { name: 'Mercado Pago', logo: 'mercado-pago.svg', methods: ['Tarjeta de crédito o débito', 'Dinero en cuenta Mercado Pago', 'Cuotas sin tarjeta'], note: 'Puedes pagar con tu cuenta o como invitado.' }
 };
-function stepsMarkup(current) {
-  const steps = ['Carrito', 'Medio de pago', 'Envío'];
+// Con Flow, los datos de despacho se piden después del pago (paso 4).
+const SHIP_AFTER_PAY = provider => provider === 'flow';
+function stepsMarkup(current, provider = 'mercadopago') {
+  const steps = SHIP_AFTER_PAY(provider) ? ['Carrito', 'Medio de pago', 'Pago', 'Envío'] : ['Carrito', 'Medio de pago', 'Envío'];
   return '<ol class="np-checkout-steps" aria-label="Pasos de compra">' + steps.map((label, i) => '<li' + (i + 1 === current ? ' aria-current="step"' : '') + '>' + (i + 1) + ' · ' + label + '</li>').join('') + '</ol>';
 }
 // Apple Pay y Google Pay se pagan dentro de Flow (requiere FlowPay activo en la cuenta de Flow).
@@ -452,11 +454,17 @@ function paymentChoice() {
   const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'flow' || mpEnabled).map(([id, p]) =>
     '<button type="button" class="pay-card" data-provider="' + id + '"><span class="pay-brand pay-brand-' + id + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span>' +
     '<span class="pay-info"><strong>' + p.name + '</strong>' + (id === 'flow' ? '<span class="pay-inline-logos">' + FLOW_LOGOS.map(([file, name]) => paymentLogo(file, name)).join('') + '</span>' : '<span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span>') + '<small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
-  return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3>' + walletButtons() + '<div class="pay-options">' + cards + '</div><p class="pay-hint">Después de elegir, completas tus datos de envío.</p></section>';
+  return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3>' + walletButtons() + '<div class="pay-options">' + cards + '</div><p class="pay-hint">' + (mpEnabled ? 'Después de elegir, completas tus datos.' : 'Solo te pedimos tu correo para pagar. La dirección de envío la completas después del pago.') + '</p></section>';
 }
 function checkoutForm(provider = 'flow') {
   const p = PAY_PROVIDERS[provider] || PAY_PROVIDERS.flow;
   const saved = rememberedCustomer();
+  if (SHIP_AFTER_PAY(provider)) return stepsMarkup(3, provider) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b><span class="pay-brand pay-brand-' + provider + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
+    '<form class="checkout-form" id="flow-checkout-form" novalidate><input type="hidden" name="provider" value="' + provider + '">' +
+    '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Tu correo</legend>' + fieldMarkup('email') + '</fieldset>' +
+    '<p class="checkout-note np-ship-later">' + TRUCK_ICON + '<span>Después de pagar te pedimos la dirección de envío. Toma menos de un minuto.</span></p>' +
+    '<button class="pill wide pay-glow" type="submit">' + LOCK_GLOW + '<span>PAGAR CON ' + p.name.toUpperCase() + ' →</span></button><button class="back-cart" type="button" id="ship-back">← Cambiar medio de pago</button></div>' +
+    '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
   return stepsMarkup(3) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b><span class="pay-brand pay-brand-' + provider + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
     '<form class="checkout-form" id="flow-checkout-form" novalidate><input type="hidden" name="provider" value="' + provider + '">' +
     '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Datos de contacto</legend>' + fieldMarkup('email') + (saved ? '<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>' : '') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
@@ -465,9 +473,28 @@ function checkoutForm(provider = 'flow') {
     '<p class="checkout-note">Los libros digitales estarán disponibles al confirmar el pago.</p><button class="pill wide pay-glow" type="submit">' + LOCK_GLOW + '<span>PAGAR CON ' + p.name.toUpperCase() + ' →</span></button><button class="back-cart" type="button" id="ship-back">← Cambiar medio de pago</button></div>' +
     '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
 }
+function shippingForm() {
+  return '<form class="checkout-form np-after-pay" id="flow-checkout-form" data-mode="shipping" novalidate>' +
+    '<fieldset class="np-card"><legend>' + ICON.user + '¿Quién recibe?</legend><div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
+    '<fieldset class="np-card"><legend>' + TRUCK_ICON + 'Dirección de envío</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
+    '<label class="np-remember"><input type="checkbox" name="remember"> Recordar mis datos en este dispositivo durante 30 días (opcional)</label>' +
+    '<button class="pill wide pay-glow" type="submit">' + TRUCK_ICON + '<span>GUARDAR DATOS DE ENVÍO</span></button>' +
+    '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
+}
+// Completa el formulario de envío con lo que el cliente ya dejó en este dispositivo.
+function prefillShipping(form) {
+  const saved = rememberedCustomer();
+  if (saved) {
+    for (const name of ['firstName','lastName','phone','region','address','unit']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
+    syncCommunes(form, saved.comuna || '');
+    form.elements.remember.checked = true;
+  } else if (lead()?.phone) form.elements.phone.value = lead().phone;
+  resetAddressState(); refreshCheckoutMap(form);
+}
 function useSavedCustomer(form, announce) {
   const saved = rememberedCustomer();
   const error = byId('checkout-error');
+  if (!form.elements.firstName) return false;
   if (!saved || saved.email.toLowerCase() !== form.elements.email.value.trim().toLowerCase()) {
     if (announce) { error.textContent = 'Ingresa el correo asociado a los datos guardados en este dispositivo.'; error.hidden = false; form.elements.email.focus(); }
     return false;
@@ -480,17 +507,20 @@ function useSavedCustomer(form, announce) {
 }
 function openShipping(provider) {
   byId('ship-body').innerHTML = checkoutForm(provider);
+  byId('ship-title').textContent = SHIP_AFTER_PAY(provider) ? 'Pagar tu pedido' : 'Datos de envío';
   openDialog('ship');
   const form = byId('flow-checkout-form');
   refreshCheckoutMap(form);
   if (!useSavedCustomer(form, false)) {
     const l = lead();
-    if (l) { form.elements.email.value = l.email; form.elements.phone.value = l.phone; useSavedCustomer(form, false); form.elements.firstName.focus(); }
+    if (l && !form.elements.firstName) { form.elements.email.value = l.email; form.querySelector('button[type=submit]').focus(); }
+    else if (l) { form.elements.email.value = l.email; form.elements.phone.value = l.phone; useSavedCustomer(form, false); form.elements.firstName.focus(); }
     else form.elements.email.focus();
   }
 }
 function setCheckoutStage() {}
 function refreshCheckoutMap(form) {
+  if(!form.elements.address)return;
   const address=form.elements.address.value.trim(), commune=form.elements.comuna.value, region=form.elements.region.value;
   const link=byId('np-map-link'); if(!link)return;
   link.hidden=!(address&&commune&&region);
@@ -536,7 +566,7 @@ function showFieldError(form, name, message) {
 }
 function validateCheckout(form) {
   let first = null;
-  Object.keys(fieldError).forEach(name => {
+  Object.keys(fieldError).filter(name => form.elements[name]).forEach(name => {
     const message = fieldError[name](form.elements[name].value.trim(), form);
     showFieldError(form, name, message);
     if (message && !first) first = form.elements[name];
@@ -645,6 +675,7 @@ byId('discount-label').addEventListener('click', () => {
 onCheckoutHosts('submit', async event => {
   if (event.target.id !== 'flow-checkout-form') return;
   event.preventDefault();
+  if (event.target.dataset.mode === 'shipping') { submitShipping(event.target); return; }
   if (!Object.values(cart).some(quantity => quantity > 0)) return;
   const form = event.target;
   const submitButton = form.querySelector('button[type="submit"]');
@@ -659,7 +690,7 @@ onCheckoutHosts('submit', async event => {
   }
   if (submitButton.disabled) return;
   submitButton.disabled = true;
-  const addressOk = await verifyAddress(form);
+  const addressOk = !form.elements.address || await verifyAddress(form);
   submitButton.disabled = false;
   if (!addressOk) {
     error.textContent = 'Revisa tu dirección para continuar.';
@@ -669,8 +700,9 @@ onCheckoutHosts('submit', async event => {
     return;
   }
   const value = name => form.elements[name].value.trim();
-  const customer = Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
-  if(form.elements.remember.checked && !isTestOrder()) save(rememberedKey, { ...customer, notes:'', email: value('email').toLowerCase(), consent:true, expiresAt:Date.now()+30*86400000 });
+  const customer = form.elements.address ? Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)])) : null;
+  if(!customer){}
+  else if(form.elements.remember.checked && !isTestOrder()) save(rememberedKey, { ...customer, notes:'', email: value('email').toLowerCase(), consent:true, expiresAt:Date.now()+30*86400000 });
   else if(!form.elements.remember.checked) forgetCustomer();
   const eventId = newMetaEventId();
   const orderItems = products.filter(item => cart[item.id] > 0).map(item => ({ id: item.id, quantity: cart[item.id] }));
@@ -692,7 +724,7 @@ onCheckoutHosts('submit', async event => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       email: value('email'),
-      customer,
+      ...(customer ? { customer } : {}),
       items: orderItems,
       expectedTotal: orderTotal,
       webDiscount,
@@ -748,11 +780,24 @@ if (new URLSearchParams(window.location.search).has('prueba') || window.location
 const escapeName = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 let flowReturnToken = '';
 let returnProvider = 'flow';
+// Pedido pagado al que le falta la dirección: si el cliente cierra la página, se le vuelve a pedir en su próxima visita.
+const PENDING_SHIP_KEY = 'np-envio-pendiente';
+function pendingShipping() {
+  const v = read(PENDING_SHIP_KEY, null);
+  if (v && typeof v.token === 'string' && v.token && v.token.length <= 512 && v.expiresAt > Date.now()) return v.token;
+  if (v) clearPendingShipping();
+  return '';
+}
+function clearPendingShipping() { try { localStorage.removeItem(PENDING_SHIP_KEY); } catch {} }
 async function checkFlowReturn() {
   const params = new URLSearchParams(window.location.search);
   returnProvider = params.get('mp') === 'return' ? 'mercadopago' : 'flow';
   flowReturnToken = returnProvider==='mercadopago' ? (params.get('mp_token') || '') : (params.get('token') || '');
-  if (!flowReturnToken && params.get('flow') !== 'return') return;
+  if (!flowReturnToken && params.get('flow') !== 'return') {
+    flowReturnToken = pendingShipping();
+    if (flowReturnToken) { openDialog('checkout'); await refreshFlowStatus(); }
+    return;
+  }
   openDialog('checkout');
   byId('checkout-body').innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
   if (flowReturnToken) {
@@ -784,7 +829,18 @@ async function refreshFlowStatus() {
       Object.keys(cart).forEach(key => { cart[key] = 0; });
       save('np-nutre-pure-cart', cart);
       renderCart();
-      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div><div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+      const gifts = '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div>';
+      if (result.shippingPending && returnProvider === 'flow') {
+        save(PENDING_SHIP_KEY, { token: flowReturnToken, expiresAt: Date.now() + 30 * 864e5 });
+        byId('checkout-title').textContent = 'Datos de envío';
+        body.innerHTML = stepsMarkup(4, 'flow') + '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>¡Gracias por tu compra!</h3><p><strong>Último paso:</strong> dinos dónde enviamos tu pedido.</p></div>' + shippingForm();
+        const form = byId('flow-checkout-form');
+        prefillShipping(form);
+        (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
+        return;
+      }
+      clearPendingShipping();
+      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div>' + gifts + '<a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else if (result.status === 'pending') {
       body.innerHTML = '<div class="checkout-note" role="status">La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else {
@@ -798,6 +854,36 @@ async function refreshFlowStatus() {
 byId('checkout-body').addEventListener('click', event => {
   if (event.target.id === 'verify-flow-payment') refreshFlowStatus();
 });
+async function submitShipping(form) {
+  const error = byId('checkout-error');
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  const invalid = validateCheckout(form);
+  if (invalid) { error.textContent = 'Revisa los campos marcados para continuar.'; error.hidden = false; invalid.focus(); return; }
+  button.disabled = true;
+  const label = button.querySelector('span');
+  try {
+    if (!await verifyAddress(form)) { error.textContent = 'Revisa tu dirección para continuar.'; error.hidden = false; form.elements.address.focus(); return; }
+    const value = name => form.elements[name].value.trim();
+    const customer = Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
+    label.textContent = 'GUARDANDO…'; error.hidden = true;
+    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: flowReturnToken, customer }) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { if (result.field) showFieldError(form, result.field, result.error); throw new Error(result.error || 'No pudimos guardar tus datos de envío.'); }
+    if (form.elements.remember.checked) save(rememberedKey, { ...customer, notes: '', email: (rememberedCustomer()?.email || lead()?.email || '').toLowerCase(), consent: true, expiresAt: Date.now() + 30 * 864e5 });
+    else forgetCustomer();
+    clearPendingShipping();
+    const body = byId('checkout-body');
+    body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>¡Listo, ' + escapeName(customer.firstName) + '!</h3><p>Enviaremos tu pedido a:</p><p class="np-ship-summary"></p></div>';
+    body.querySelector('.np-ship-summary').textContent = [customer.address, customer.unit, customer.comuna, customer.region].filter(Boolean).join(', ');
+    body.insertAdjacentHTML('beforeend', '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>');
+  } catch (reason) {
+    error.textContent = reason.message || 'No pudimos guardar tus datos de envío.'; error.hidden = false;
+  } finally {
+    button.disabled = false;
+    if (label.isConnected) label.textContent = 'GUARDAR DATOS DE ENVÍO';
+  }
+}
 checkFlowReturn();
 
 const observer = new IntersectionObserver(entries => entries.forEach(entry => {
