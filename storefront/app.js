@@ -783,25 +783,52 @@ let flowReturnToken = '';
 let returnProvider = 'flow';
 // Pedido pagado al que le falta la dirección: si el cliente cierra la página, se le vuelve a pedir en su próxima visita.
 const PENDING_SHIP_KEY = 'np-envio-pendiente';
+// La referencia puede ser el token de Flow o el enlace firmado del correo ("envio:<id>.<firma>").
+const shipRefBody = () => flowReturnToken.startsWith('envio:') ? { envio: flowReturnToken.slice(6) } : { token: flowReturnToken };
 function pendingShipping() {
   const v = read(PENDING_SHIP_KEY, null);
   if (v && typeof v.token === 'string' && v.token && v.token.length <= 512 && v.expiresAt > Date.now()) return v.token;
   if (v) clearPendingShipping();
   return '';
 }
-function rememberPendingShipping(token) { save(PENDING_SHIP_KEY, { token, expiresAt: Date.now() + 30 * 864e5 }); }
+// Quita del carrito guardado las unidades ya pagadas, conservando lo que se agregó después.
+function reconcileCart(items) {
+  for (const item of items || []) if (Object.hasOwn(cart, item.id)) cart[item.id] = Math.max(0, (cart[item.id] || 0) - (Number(item.quantity) || 0));
+  save('np-nutre-pure-cart', cart); renderCart();
+}
+// reconciled: el carrito de este navegador ya no tiene lo pagado en este pedido. Si no se indica, se conserva el valor guardado.
+// orderId: id del pedido (lo devuelve el servidor); sirve para no mezclar pedidos al abrir un correo antiguo.
+function rememberPendingShipping(token, reconciled, orderId) {
+  const prev = read(PENDING_SHIP_KEY, null);
+  const same = prev && (prev.token === token || (orderId && prev.orderId === orderId));
+  save(PENDING_SHIP_KEY, { token, expiresAt: Date.now() + 30 * 864e5, reconciled: reconciled ?? (same && prev.reconciled === true), orderId: orderId || (same ? prev.orderId : undefined) });
+}
+const pendingNeedsReconcile = () => Boolean(pendingShipping()) && read(PENDING_SHIP_KEY, null)?.reconciled !== true;
 function clearPendingShipping() { try { localStorage.removeItem(PENDING_SHIP_KEY); } catch {} }
 async function checkFlowReturn() {
   const params = new URLSearchParams(window.location.search);
   returnProvider = params.get('mp') === 'return' ? 'mercadopago' : 'flow';
   flowReturnToken = returnProvider==='mercadopago' ? (params.get('mp_token') || '') : (params.get('token') || '');
+  const envio = params.get('envio');
+  if (envio && envio.length <= 80) {
+    returnProvider = 'flow';
+    // Si este navegador inició el pago y no volvió de Flow, su carrito aún tiene lo comprado.
+    // Solo se ajusta el carrito si el pedido pendiente de este navegador es el mismo del correo.
+    const pend = pendingShipping() ? read(PENDING_SHIP_KEY, null) : null;
+    linkMatchesPending = !pend || pend.orderId === envio.split('.')[0];
+    unreconciledPayment = Boolean(pend) && pend.orderId === envio.split('.')[0] && pend.reconciled !== true;
+    flowReturnToken = 'envio:' + envio;
+    history.replaceState(null, '', window.location.pathname + window.location.hash);
+    await openShippingLink();
+    return;
+  }
   if (!flowReturnToken && params.get('flow') !== 'return') {
     flowReturnToken = pendingShipping();
     if (flowReturnToken) await refreshFlowStatus(true);
     return;
   }
   // Se guarda antes de verificar: si el pago tarda en confirmarse o la página se cierra, el envío se puede pedir después.
-  if (flowReturnToken && returnProvider === 'flow') rememberPendingShipping(flowReturnToken);
+  if (flowReturnToken && returnProvider === 'flow') rememberPendingShipping(flowReturnToken, false);
   openDialog('checkout');
   byId('checkout-body').innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
   if (flowReturnToken) {
@@ -819,15 +846,15 @@ async function refreshFlowStatus(silent = false) {
     const response = await fetch('/api/'+returnProvider+'/status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: flowReturnToken })
+      body: JSON.stringify(shipRefBody())
     });
     const result = await response.json();
     if (silent) {
       if (response.status === 404 || (response.ok && result.status !== 'pending' && !(result.status === 'paid' && result.shippingPending))) clearPendingShipping();
       if (!response.ok || result.status !== 'paid' || !result.shippingPending) return;
       // El pago se confirmó después de la primera visita: se quitan del carrito las unidades ya pagadas (se conserva lo nuevo).
-      for (const item of result.items || []) if (Object.hasOwn(cart, item.id)) cart[item.id] = Math.max(0, (cart[item.id] || 0) - (Number(item.quantity) || 0));
-      save('np-nutre-pure-cart', cart); renderCart();
+      if (pendingNeedsReconcile()) reconcileCart(result.items);
+      rememberPendingShipping(flowReturnToken, true, result.orderId);
       openDialog('checkout');
       showShippingStep(body, result);
       return;
@@ -842,6 +869,7 @@ async function refreshFlowStatus(silent = false) {
         currency: result.currency || 'CLP'
       }, result.eventId);
       Object.keys(cart).forEach(key => { cart[key] = 0; });
+      if (returnProvider === 'flow') rememberPendingShipping(flowReturnToken, true, result.orderId);
       save('np-nutre-pure-cart', cart);
       renderCart();
       const gifts = '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div>';
@@ -849,6 +877,7 @@ async function refreshFlowStatus(silent = false) {
       clearPendingShipping();
       body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div>' + gifts + '<a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else if (result.status === 'pending') {
+      if (returnProvider === 'flow') rememberPendingShipping(flowReturnToken, undefined, result.orderId);
       body.innerHTML = '<div class="checkout-note" role="status">La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else {
       if (returnProvider === 'flow') clearPendingShipping();
@@ -863,14 +892,37 @@ byId('checkout-body').addEventListener('click', event => {
   if (event.target.id === 'verify-flow-payment') refreshFlowStatus();
 });
 let shippingEmail = '';
-function showShippingStep(body, result) {
+function showShippingStep(body, result, remember = true) {
   shippingEmail = String(result.email || '').trim().toLowerCase();
-  rememberPendingShipping(flowReturnToken);
+  if (remember) rememberPendingShipping(flowReturnToken, undefined, result.orderId);
   byId('checkout-title').textContent = 'Datos de envío';
   body.innerHTML = stepsMarkup(4, 'flow') + '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>¡Gracias por tu compra!</h3><p><strong>Último paso:</strong> dinos dónde enviamos tu pedido.</p></div>' + shippingForm();
   const form = byId('flow-checkout-form');
   prefillShipping(form, result.email);
   (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
+}
+// Abierto desde el correo "Falta tu dirección de envío".
+let unreconciledPayment = false, linkMatchesPending = true;
+async function openShippingLink() {
+  const body = byId('checkout-body');
+  openDialog('checkout');
+  byId('checkout-title').textContent = 'Datos de envío';
+  body.innerHTML = '<p class="checkout-note" role="status">Abriendo tu pedido…</p>';
+  try {
+    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shipRefBody()) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'No pudimos abrir tu pedido.');
+    if (result.status === 'paid' && unreconciledPayment) { reconcileCart(result.items); unreconciledPayment = false; }
+    if (result.status === 'paid' && linkMatchesPending) rememberPendingShipping(flowReturnToken, true, result.orderId);
+    if (result.status === 'paid' && result.shippingPending) { showShippingStep(body, result, linkMatchesPending); return; }
+    if (linkMatchesPending) clearPendingShipping();
+    body.innerHTML = result.status === 'paid'
+      ? '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>Ya tenemos tus datos de envío.</h3><p>Si necesitas cambiar algo, escríbenos por WhatsApp.</p></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>'
+      : '<div class="checkout-note" role="status">Este pedido no tiene un pago confirmado.</div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+  } catch (error) {
+    body.innerHTML = '<div class="checkout-error" role="alert"></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+    body.querySelector('[role="alert"]').textContent = error.message;
+  }
 }
 async function submitShipping(form) {
   const error = byId('checkout-error');
@@ -885,12 +937,12 @@ async function submitShipping(form) {
     const value = name => form.elements[name].value.trim();
     const customer = Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
     label.textContent = 'GUARDANDO…'; error.hidden = true;
-    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: flowReturnToken, customer }) });
+    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...shipRefBody(), customer }) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) { if (result.field) showFieldError(form, result.field, result.error); throw new Error(result.error || 'No pudimos guardar tus datos de envío.'); }
     if (form.elements.remember.checked && shippingEmail) save(rememberedKey, { ...customer, notes: '', email: shippingEmail, consent: true, expiresAt: Date.now() + 30 * 864e5 });
     else forgetCustomer();
-    clearPendingShipping();
+    if (linkMatchesPending) clearPendingShipping();
     const body = byId('checkout-body');
     body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>¡Listo, ' + escapeName(customer.firstName) + '!</h3><p>Enviaremos tu pedido a:</p><p class="np-ship-summary"></p></div>';
     body.querySelector('.np-ship-summary').textContent = [customer.address, customer.unit, customer.comuna, customer.region].filter(Boolean).join(', ');
