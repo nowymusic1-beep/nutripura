@@ -793,6 +793,11 @@ function pendingShipping() {
   if (v) clearPendingShipping();
   return '';
 }
+// Quita del carrito guardado las unidades ya pagadas, conservando lo que se agregó después.
+function reconcileCart(items) {
+  for (const item of items || []) if (Object.hasOwn(cart, item.id)) cart[item.id] = Math.max(0, (cart[item.id] || 0) - (Number(item.quantity) || 0));
+  save('np-nutre-pure-cart', cart); renderCart();
+}
 function rememberPendingShipping(token) { save(PENDING_SHIP_KEY, { token, expiresAt: Date.now() + 30 * 864e5 }); }
 function clearPendingShipping() { try { localStorage.removeItem(PENDING_SHIP_KEY); } catch {} }
 async function checkFlowReturn() {
@@ -802,6 +807,8 @@ async function checkFlowReturn() {
   const envio = params.get('envio');
   if (envio && envio.length <= 80) {
     returnProvider = 'flow';
+    // Si este navegador inició el pago y no volvió de Flow, su carrito aún tiene lo comprado.
+    unreconciledPayment = Boolean(pendingShipping());
     flowReturnToken = 'envio:' + envio;
     history.replaceState(null, '', window.location.pathname + window.location.hash);
     await openShippingLink();
@@ -838,8 +845,7 @@ async function refreshFlowStatus(silent = false) {
       if (response.status === 404 || (response.ok && result.status !== 'pending' && !(result.status === 'paid' && result.shippingPending))) clearPendingShipping();
       if (!response.ok || result.status !== 'paid' || !result.shippingPending) return;
       // El pago se confirmó después de la primera visita: se quitan del carrito las unidades ya pagadas (se conserva lo nuevo).
-      for (const item of result.items || []) if (Object.hasOwn(cart, item.id)) cart[item.id] = Math.max(0, (cart[item.id] || 0) - (Number(item.quantity) || 0));
-      save('np-nutre-pure-cart', cart); renderCart();
+      reconcileCart(result.items);
       openDialog('checkout');
       showShippingStep(body, result);
       return;
@@ -885,6 +891,7 @@ function showShippingStep(body, result) {
   (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
 }
 // Abierto desde el correo "Falta tu dirección de envío".
+let unreconciledPayment = false;
 async function openShippingLink() {
   const body = byId('checkout-body');
   openDialog('checkout');
@@ -894,6 +901,7 @@ async function openShippingLink() {
     const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shipRefBody()) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'No pudimos abrir tu pedido.');
+    if (result.status === 'paid' && unreconciledPayment) { reconcileCart(result.items); unreconciledPayment = false; }
     if (result.status === 'paid' && result.shippingPending) { showShippingStep(body, result); return; }
     clearPendingShipping();
     body.innerHTML = result.status === 'paid'
