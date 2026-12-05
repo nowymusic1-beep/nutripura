@@ -329,9 +329,9 @@ a.product-rating:hover{text-decoration:underline}
 #ship{width:min(520px,96vw)}
 .ship-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.85rem}
 .ship-total{font-weight:800}
-.np-ship .np-card{border:1px solid #d8e2da;border-radius:14px;padding:14px;margin:0 0 12px;display:grid;gap:10px}
-.np-ship legend{display:flex;align-items:center;gap:6px;font-weight:700;padding:0 6px}
-.np-ship .legend-icon{color:#163e30}
+.np-ship .np-card,.np-after-pay .np-card{border:1px solid #d8e2da;border-radius:14px;padding:14px;margin:0 0 12px;display:grid;gap:10px}
+.np-ship legend,.np-after-pay legend{display:flex;align-items:center;gap:6px;font-weight:700;padding:0 6px}
+.np-ship .legend-icon,.np-after-pay .legend-icon{color:#163e30}
 .np-channel .np-web-choice{width:100%;display:grid;gap:10px;text-align:left;padding:16px;border:2px solid #163e30;border-radius:16px;background:linear-gradient(135deg,#f3faf5,#fff);cursor:pointer;font:inherit;box-shadow:0 6px 18px rgba(22,62,48,.18)}
 .np-wordmark{font-weight:900;letter-spacing:.08em;color:#163e30;font-size:1.1rem}.np-wordmark b{color:#c8a24a}
 .np-web-deal{display:flex;gap:10px;align-items:center;font-weight:700}
@@ -563,3 +563,9 @@ a.product-rating:hover{text-decoration:underline}
 .np-packs.is-open .np-pack-more span{transform:rotate(180deg)}
 @keyframes npPackIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.np-packs .np-pack,.np-pack-go,.np-pack-price{animation:none;transition:none}}
+
+/* Datos de envío después del pago */
+.np-ship-later{display:flex;gap:10px;align-items:center;background:#eef6f0;border:1px solid #cfe2d5;border-radius:12px;padding:12px 14px;color:#163e30;font-weight:600}
+.np-ship-later .ship-icon{flex:0 0 auto}
+.np-after-pay .pay-glow .ship-icon{margin-right:6px}
+.np-ship-summary{font-weight:700;color:#163e30;overflow-wrap:anywhere}
