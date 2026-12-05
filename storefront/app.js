@@ -798,7 +798,12 @@ function reconcileCart(items) {
   for (const item of items || []) if (Object.hasOwn(cart, item.id)) cart[item.id] = Math.max(0, (cart[item.id] || 0) - (Number(item.quantity) || 0));
   save('np-nutre-pure-cart', cart); renderCart();
 }
-function rememberPendingShipping(token) { save(PENDING_SHIP_KEY, { token, expiresAt: Date.now() + 30 * 864e5 }); }
+// reconciled: el carrito de este navegador ya no tiene lo pagado en este pedido. Si no se indica, se conserva el valor guardado.
+function rememberPendingShipping(token, reconciled) {
+  const prev = read(PENDING_SHIP_KEY, null);
+  save(PENDING_SHIP_KEY, { token, expiresAt: Date.now() + 30 * 864e5, reconciled: reconciled ?? prev?.reconciled === true });
+}
+const pendingNeedsReconcile = () => Boolean(pendingShipping()) && read(PENDING_SHIP_KEY, null)?.reconciled !== true;
 function clearPendingShipping() { try { localStorage.removeItem(PENDING_SHIP_KEY); } catch {} }
 async function checkFlowReturn() {
   const params = new URLSearchParams(window.location.search);
@@ -808,7 +813,7 @@ async function checkFlowReturn() {
   if (envio && envio.length <= 80) {
     returnProvider = 'flow';
     // Si este navegador inició el pago y no volvió de Flow, su carrito aún tiene lo comprado.
-    unreconciledPayment = Boolean(pendingShipping());
+    unreconciledPayment = pendingNeedsReconcile();
     flowReturnToken = 'envio:' + envio;
     history.replaceState(null, '', window.location.pathname + window.location.hash);
     await openShippingLink();
@@ -820,7 +825,7 @@ async function checkFlowReturn() {
     return;
   }
   // Se guarda antes de verificar: si el pago tarda en confirmarse o la página se cierra, el envío se puede pedir después.
-  if (flowReturnToken && returnProvider === 'flow') rememberPendingShipping(flowReturnToken);
+  if (flowReturnToken && returnProvider === 'flow') rememberPendingShipping(flowReturnToken, false);
   openDialog('checkout');
   byId('checkout-body').innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
   if (flowReturnToken) {
@@ -845,7 +850,8 @@ async function refreshFlowStatus(silent = false) {
       if (response.status === 404 || (response.ok && result.status !== 'pending' && !(result.status === 'paid' && result.shippingPending))) clearPendingShipping();
       if (!response.ok || result.status !== 'paid' || !result.shippingPending) return;
       // El pago se confirmó después de la primera visita: se quitan del carrito las unidades ya pagadas (se conserva lo nuevo).
-      reconcileCart(result.items);
+      if (pendingNeedsReconcile()) reconcileCart(result.items);
+      rememberPendingShipping(flowReturnToken, true);
       openDialog('checkout');
       showShippingStep(body, result);
       return;
@@ -860,6 +866,7 @@ async function refreshFlowStatus(silent = false) {
         currency: result.currency || 'CLP'
       }, result.eventId);
       Object.keys(cart).forEach(key => { cart[key] = 0; });
+      if (returnProvider === 'flow') rememberPendingShipping(flowReturnToken, true);
       save('np-nutre-pure-cart', cart);
       renderCart();
       const gifts = '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div>';
@@ -902,6 +909,7 @@ async function openShippingLink() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'No pudimos abrir tu pedido.');
     if (result.status === 'paid' && unreconciledPayment) { reconcileCart(result.items); unreconciledPayment = false; }
+    if (result.status === 'paid') rememberPendingShipping(flowReturnToken, true);
     if (result.status === 'paid' && result.shippingPending) { showShippingStep(body, result); return; }
     clearPendingShipping();
     body.innerHTML = result.status === 'paid'
