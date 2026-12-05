@@ -785,6 +785,8 @@ let flowReturnToken = '';
 let returnProvider = 'flow';
 // Pedido pagado al que le falta la dirección: si el cliente cierra la página, se le vuelve a pedir en su próxima visita.
 const PENDING_SHIP_KEY = 'np-envio-pendiente';
+// La referencia puede ser el token de Flow o el enlace firmado del correo ("envio:<id>.<firma>").
+const shipRefBody = () => flowReturnToken.startsWith('envio:') ? { envio: flowReturnToken.slice(6) } : { token: flowReturnToken };
 function pendingShipping() {
   const v = read(PENDING_SHIP_KEY, null);
   if (v && typeof v.token === 'string' && v.token && v.token.length <= 512 && v.expiresAt > Date.now()) return v.token;
@@ -797,6 +799,14 @@ async function checkFlowReturn() {
   const params = new URLSearchParams(window.location.search);
   returnProvider = params.get('mp') === 'return' ? 'mercadopago' : 'flow';
   flowReturnToken = returnProvider==='mercadopago' ? (params.get('mp_token') || '') : (params.get('token') || '');
+  const envio = params.get('envio');
+  if (envio && envio.length <= 80) {
+    returnProvider = 'flow';
+    flowReturnToken = 'envio:' + envio;
+    history.replaceState(null, '', window.location.pathname + window.location.hash);
+    await openShippingLink();
+    return;
+  }
   if (!flowReturnToken && params.get('flow') !== 'return') {
     flowReturnToken = pendingShipping();
     if (flowReturnToken) await refreshFlowStatus(true);
@@ -821,7 +831,7 @@ async function refreshFlowStatus(silent = false) {
     const response = await fetch('/api/'+returnProvider+'/status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: flowReturnToken })
+      body: JSON.stringify(shipRefBody())
     });
     const result = await response.json();
     if (silent) {
@@ -874,6 +884,26 @@ function showShippingStep(body, result) {
   prefillShipping(form, result.email);
   (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
 }
+// Abierto desde el correo "Falta tu dirección de envío".
+async function openShippingLink() {
+  const body = byId('checkout-body');
+  openDialog('checkout');
+  byId('checkout-title').textContent = 'Datos de envío';
+  body.innerHTML = '<p class="checkout-note" role="status">Abriendo tu pedido…</p>';
+  try {
+    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shipRefBody()) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'No pudimos abrir tu pedido.');
+    if (result.status === 'paid' && result.shippingPending) { showShippingStep(body, result); return; }
+    clearPendingShipping();
+    body.innerHTML = result.status === 'paid'
+      ? '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>Ya tenemos tus datos de envío.</h3><p>Si necesitas cambiar algo, escríbenos por WhatsApp.</p></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>'
+      : '<div class="checkout-note" role="status">Este pedido no tiene un pago confirmado.</div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+  } catch (error) {
+    body.innerHTML = '<div class="checkout-error" role="alert"></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+    body.querySelector('[role="alert"]').textContent = error.message;
+  }
+}
 async function submitShipping(form) {
   const error = byId('checkout-error');
   const button = form.querySelector('button[type="submit"]');
@@ -887,7 +917,7 @@ async function submitShipping(form) {
     const value = name => form.elements[name].value.trim();
     const customer = Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
     label.textContent = 'GUARDANDO…'; error.hidden = true;
-    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: flowReturnToken, customer }) });
+    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...shipRefBody(), customer }) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) { if (result.field) showFieldError(form, result.field, result.error); throw new Error(result.error || 'No pudimos guardar tus datos de envío.'); }
     if (form.elements.remember.checked && shippingEmail) save(rememberedKey, { ...customer, notes: '', email: shippingEmail, consent: true, expiresAt: Date.now() + 30 * 864e5 });
