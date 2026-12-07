@@ -197,9 +197,11 @@ function totals() {
   // Packs con unidades mezcladas (1 Berberina + 1 Magnesio = pack de 2): cada producto paga su parte del pack de N. Igual que lib/flow-utils.js.
   const units = active.reduce((s, p) => s + cart[p.id], 0);
   const packReady = active.every(p => Number.isInteger(activePromotions[p.id]?.[units]));
-  const promoOf = p => packReady ? Math.round(activePromotions[p.id][units] * cart[p.id] / units) : undefined;
+  // Si no hay pack para el total mezclado, cada producto conserva su propio pack.
+  const promoOf = p => packReady ? Math.round(activePromotions[p.id][units] * cart[p.id] / units) : activePromotions[p.id]?.[cart[p.id]];
+  const packUnits = p => packReady ? units : cart[p.id];
   // Los packs desde 2 unidades valen siempre el precio del admin; el 10 % (y el precio de 1 unidad) se activa con el botón.
-  const packOn = p => Number.isInteger(promoOf(p)) && (units >= 2 || webDiscount);
+  const packOn = p => Number.isInteger(promoOf(p)) && (packUnits(p) >= 2 || webDiscount);
   const regular = active.filter(p => !Number.isInteger(promoOf(p))).reduce((s, p) => s + p.price * cart[p.id], 0);
   const savings = (webDiscount ? Math.round(regular * .1) : 0) + active.filter(packOn).reduce((s, p) => s + p.price * cart[p.id] - promoOf(p), 0);
   // Valor de cada línea (cuadra con el total aunque el 10 % se redondee en conjunto).
