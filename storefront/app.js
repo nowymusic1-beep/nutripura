@@ -195,18 +195,20 @@ function totals() {
   const subtotal = active.reduce((amount, item) => amount + cart[item.id] * item.price, 0);
   if (isTestOrder()) return { subtotal, savings:0, shipping:0, total:subtotal, lines:{} };
   const promoOf = p => activePromotions[p.id]?.[cart[p.id]];
+  // Los packs desde 2 unidades valen siempre el precio del admin; el 10 % (y el precio de 1 unidad) se activa con el botón.
+  const packOn = p => Number.isInteger(promoOf(p)) && (cart[p.id] >= 2 || webDiscount);
   const regular = active.filter(p => !Number.isInteger(promoOf(p))).reduce((s, p) => s + p.price * cart[p.id], 0);
-  const fullSavings = Math.round(regular * .1) + active.filter(p => Number.isInteger(promoOf(p))).reduce((s, p) => s + p.price * cart[p.id] - promoOf(p), 0);
-  const savings = webDiscount ? fullSavings : 0;
-  // Valor web de cada línea (cuadra con el total aunque el 10 % se redondee en conjunto).
+  const savings = (webDiscount ? Math.round(regular * .1) : 0) + active.filter(packOn).reduce((s, p) => s + p.price * cart[p.id] - promoOf(p), 0);
+  // Valor de cada línea (cuadra con el total aunque el 10 % se redondee en conjunto).
   const lines = {};
   let left = Math.round(regular * .1);
   const plain = active.filter(p => !Number.isInteger(promoOf(p)));
   for (const p of active) {
     const from = p.price * cart[p.id];
-    let off;
-    if (Number.isInteger(promoOf(p))) off = from - promoOf(p);
-    else { const last = p === plain[plain.length - 1]; off = last ? left : Math.min(left, Math.round(from * .1)); left -= off; }
+    if (packOn(p)) { lines[p.id] = { from, to: promoOf(p) }; continue; }
+    if (Number.isInteger(promoOf(p))) { lines[p.id] = { from, to: from }; continue; }
+    const last = p === plain[plain.length - 1];
+    const off = last ? left : Math.min(left, Math.round(from * .1)); left -= off;
     lines[p.id] = { from, to: webDiscount ? from - off : from };
   }
   const shipping = shippingFor(cartUnits());
@@ -219,7 +221,7 @@ function breakdown(amounts, animate) {
   return '<div class="cart-breakdown">' +
     '<p class="total"><span>Subtotal</span>' + num(amounts.subtotal, amounts.subtotal) + '</p>' +
     (isTestOrder() ? '' : '<p class="total ship-row"><span>' + TRUCK_ICON + 'Envío a todo Chile</span><span>' + (amounts.shipping ? money(amounts.shipping) : '<b class="free-ship">¡Gratis!</b>') + '</span></p>') +
-    (webDiscount && !isTestOrder() ? '<p class="total discount-row"><span>Descuento compra web ' + offBadge(amounts.subtotal, amounts.subtotal - amounts.savings) + '</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
+    (amounts.savings > 0 && !isTestOrder() ? '<p class="total discount-row"><span>' + (webDiscount ? 'Descuento compra web ' : 'Descuento pack ') + offBadge(amounts.subtotal, amounts.subtotal - amounts.savings) + '</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
     '<p class="total grand"><strong>Total a pagar</strong><strong class="amt"' + (animate ? ' data-anim-from="' + (amounts.total + amounts.savings) + '" data-anim-to="' + amounts.total + '"' : '') + '>' + money(animate ? amounts.total + amounts.savings : amounts.total) + '</strong></p></div>';
 }
 function runDiscountAnimation(root) {
@@ -302,10 +304,11 @@ function renderCart(focusControl) {
     animateDiscount = false;
     const linePrice = item => {
       const l = amounts.lines[item.id] || { from: cart[item.id] * item.price, to: cart[item.id] * item.price };
-      if (!webDiscount || l.from === l.to) return '<span class="line-price"><span class="amt">' + money(l.from) + '</span></span>';
+      if (l.from === l.to) return '<span class="line-price"><span class="amt">' + money(l.from) + '</span></span>';
       return '<span class="line-price"><span class="line-old">' + offBadge(l.from, l.to) + '<s>' + money(l.from) + '</s></span><span class="amt"' + (animate ? ' data-anim-from="' + l.from + '" data-anim-to="' + l.to + '"' : '') + '>' + money(animate ? l.from : l.to) + '</span></span>';
     };
-    const discountBox = isTestOrder() ? '' : webDiscount
+    const extra = (() => { if (webDiscount) return 0; webDiscount = true; const t = totals().savings; webDiscount = false; return t - amounts.savings; })();
+    const discountBox = isTestOrder() || (!webDiscount && extra <= 0) ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
       : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">' + SALE_ICON + '<span>Aplicar 10% dcto.*</span></button>';
     const topActions = '';
