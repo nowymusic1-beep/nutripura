@@ -140,4 +140,6 @@ test("sin descuento web el cliente paga el precio real; con descuento, el 10 % o
   assert.equal(packSin.amount, 25990);
   const unoSin = calculateOrder(items, { prices, webDiscount: false, promotions: { berberina: { 1: 15000, 2: 25990 } } });
   assert.equal(unoSin.amount, 16667 + 2000);
+  const mixto = calculateOrder([{ id: "berberina", quantity: 1 }, { id: "magnesio", quantity: 1 }], { prices, webDiscount: false, promotions: { berberina: { 2: 26990 }, magnesio: { 2: 25990 } } });
+  assert.equal(mixto.amount, 13495 + 12995);
 });
