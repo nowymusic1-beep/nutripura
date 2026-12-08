@@ -217,3 +217,30 @@ html .nb-hero img{width:min(420px,100%);aspect-ratio:1;object-fit:cover;border-r
 html .promo-content .promo-logo{color:#fff;font-size:24px}
 html .promo-content h2{color:#fff!important}
 html .promo-content .promo-cta{display:flex;width:fit-content;max-width:100%;margin:6px auto 0;padding-inline:28px}
+
+/* Opiniones de Mercado Libre visibles de entrada (reviews.js) */
+.nb-reviews{padding:26px 16px 22px;background:#fff}
+html .nb-reviews h2{margin:0 0 4px;text-align:center;font-size:clamp(26px,7vw,38px)}
+.nb-reviews>p{margin:0 auto 14px;max-width:620px;text-align:center;font-size:15px;line-height:1.5;color:#4a554e}
+[data-ml-reviews]{max-width:760px;margin:0 auto}
+.mlr-head{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px}
+.mlr-head strong{font:800 42px/1 "Barlow Condensed",sans-serif;color:var(--np-deep,#123328)}
+.mlr-head p{margin:2px 0 0;font-size:14px;color:#4a554e}
+.mlr-stars{color:#e8a500;letter-spacing:1px;font-size:17px;line-height:1}.mlr-stars span{color:#d9d6cc}
+.mlr-list{list-style:none;margin:0;padding:2px 2px 10px;display:grid;grid-auto-flow:column;grid-auto-columns:min(80%,300px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.mlr-list li{scroll-snap-align:start;background:#f7f6f1;border:1px solid #e2e0d6;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.mlr-list p{margin:0;flex:1;font-size:15px;line-height:1.5;color:#1d2b24}
+.mlr-list small{font-size:12px;color:#66706a}
+.mlr-all{display:block;margin:8px auto 0;text-align:center;font-size:14px;font-weight:700;color:var(--np-deep,#123328)}
+.pp-reviews{margin:14px 0 18px}.pp-reviews .mlr-head{justify-content:flex-start}
+.nb-faq{padding:28px 16px;background:var(--np-cream,#f4f1e8)}
+html .nb-faq h2{margin:0 0 14px;text-align:center;font-size:clamp(26px,7vw,38px)}
+.nb-faq details{max-width:720px;margin:0 auto 8px;background:#fff;border:1px solid #e2e0d6;border-radius:12px;padding:0 16px}
+.nb-faq summary{cursor:pointer;padding:14px 0;font-weight:800;font-size:16px;color:var(--np-ink,#1b2a22)}
+.nb-faq details p{margin:0 0 14px;font-size:15px;line-height:1.6;color:#33403a}
+.nb-benefits>p{margin:-6px auto 18px;max-width:620px;text-align:center;font-size:15px;line-height:1.5;color:#4a554e}
+.nb-benefits small{display:block;margin-top:4px;font-size:13px;line-height:1.3;color:#4a554e}
+a.nb-rating{display:block;color:#d9eadc;text-decoration:underline;text-underline-offset:3px}
+.nb-sub{max-width:560px;margin-left:auto;margin-right:auto;line-height:1.45}
+.mlr-list{align-items:start}
+.pp-reviews .mlr-head{display:none}
