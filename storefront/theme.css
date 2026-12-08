@@ -330,3 +330,7 @@ html body dialog.wp h2{margin:0 0 12px;font:800 21px/1.2 "Montserrat",sans-serif
   .xh-checks li{font-size:13px}
 }
 @media(max-width:640px){.wp-art{min-height:190px}.wp-art img{left:34%;width:78%;bottom:-24%}.wp-art-txt{max-width:62%}}
+/* Safari iOS: el popup nacía estirado a toda la pantalla y luego se encogía.
+   Se ancla arriba al 50 % (sin bottom) para que su alto sea siempre el del contenido. */
+dialog.wp{position:fixed;inset:auto;top:50%;left:0;right:0;bottom:auto;margin:0 auto;height:auto;min-height:0;translate:0 -50%;grid-template-rows:auto;align-content:start}
+@media(max-width:640px){dialog.wp{grid-template-rows:190px auto}.wp-art{height:190px;min-height:0}}
