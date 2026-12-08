@@ -25,3 +25,64 @@
 .np-holiday-v2::before{background:radial-gradient(ellipse at 65% 45%,#2d3a2a,transparent 70%)}
 }
 @media(prefers-reduced-motion:reduce){.np-holiday-v2__pause{display:none}}
+
+
+/* La escena de Navidad en el diálogo de bienvenida, sin afectar otros diálogos. */
+html body dialog#discount.wp{
+ background:#0c241b url('/img/navidad-en-gotas-escena.webp') center/cover no-repeat;
+ border:1px solid #c59a5c;
+ color:#fff2e0;
+}
+html body dialog#discount.wp>.wp-x{background:#142b23;color:#fff2e0;border:1px solid #cfad71;width:36px;height:36px}
+#discount.wp>.wp-art{background:#0c221a;min-width:0;isolation:isolate}
+#discount.wp>.wp-art img{inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:79% 50%}
+#discount.wp>.wp-art::before{background:linear-gradient(180deg,#061b11e8 0%,#071b138f 19%,#061b1100 54%)}
+#discount.wp>.wp-art>.wp-art-txt{padding:22px 17px;max-width:100%;text-shadow:0 2px 6px #000c}
+#discount.wp>.wp-art .wp-art-txt small{font-size:11px;color:#ffe3a9}
+#discount.wp>.wp-art .wp-art-txt strong{color:#f5d28d;font-size:clamp(21px,3.4vw,29px)}
+#discount.wp>.wp-art .wp-art-txt span,#discount.wp>.wp-art .wp-art-txt em{display:none}
+#discount.wp>.wp-body{min-width:0;background:linear-gradient(145deg,#102b20f8,#0b2019f4);color:#fff1db;padding:34px 26px 26px}
+html body dialog#discount.wp h2{color:#fff2db}
+#discount.wp .wp-body p{color:#e6e4d6}
+#discount #wp-form input{min-height:44px;background:#fbf6e9;color:#172c23;border:1px solid #9ba998;border-radius:7px;margin:.15rem 0;padding:.66rem .75rem}
+#discount #wp-form input::placeholder{color:#465c4d}
+#discount #wp-form input:focus,#discount button:focus-visible,#discount a:focus-visible{outline:2px solid #f3ca80;outline-offset:2px}
+#discount #wp-form button,#discount .wp-go{background:linear-gradient(145deg,#a72d43,#802235);border:1px solid #e6bd78;border-radius:8px;color:#fff6e7}
+#discount #wp-form button:hover,#discount .wp-go:hover{background:#a63046}
+#discount.wp .wp-err{color:#ffb9ba!important}
+#discount.wp .wp-ok{color:#bdeac7!important}
+@media(max-width:640px){
+ html body dialog#discount.wp{grid-template-rows:clamp(124px,22dvh,174px) auto;max-height:90dvh}
+ #discount.wp>.wp-art{height:100%;min-height:0}
+ #discount.wp>.wp-art img{object-position:77% 32%}
+ #discount.wp>.wp-art::before{background:linear-gradient(90deg,#081a14ed,#081a1460 42%,#081a1400 70%)}
+ #discount.wp>.wp-art>.wp-art-txt{max-width:58%;padding:14px 12px}
+ #discount.wp>.wp-body{padding:19px 18px 20px}
+ #discount #wp-form button{margin-top:10px}
+}
+
+/* Oferta y botón de la portada: alto contraste también con los temas globales. */
+html body .np-holiday-v2 h1#hero-title{
+ margin:0;color:#fff1d7;font:800 clamp(3.05rem,6.2vw,6.1rem)/.94 "Montserrat",system-ui,sans-serif;
+ letter-spacing:-.055em;text-transform:none;background:none;-webkit-text-fill-color:currentColor;
+}
+html body .np-holiday-v2 h1#hero-title em{color:#f9d47f;font:inherit;font-style:normal;-webkit-text-fill-color:currentColor}
+.np-holiday-v2__intro{max-width:38ch;margin:1rem 0 .9rem}
+.np-holiday-v2__benefit{display:table;margin:0 0 1rem;padding:.35rem .72rem;border-radius:999px;border:1px solid #dcb77180;color:#ffe2a3;background:#0a291ee8;font-weight:750;font-size:.87rem}
+html body .np-holiday-v2 a.np-holiday-v2__cta{
+ position:relative;gap:.65rem;min-height:58px;padding:.65rem 1.32rem;
+ background:linear-gradient(165deg,#b63347,#7e1b33);color:#fff6e6;
+ border:1px solid #eac386;border-radius:13px;font-weight:850;
+ box-shadow:0 7px 20px #06090375,inset 0 1px #fff5;
+}
+html body .np-holiday-v2 a.np-holiday-v2__cta:hover{background:linear-gradient(165deg,#c23f53,#93263e);color:#fff6e6}
+.np-holiday-v2__cta::before,.np-holiday-v2__cta::after{content:none!important}
+.np-holiday-v2__cta svg{width:42px;height:23px;filter:drop-shadow(0 0 3px #ffbf6490)}
+@media(max-width:680px){
+ html body .np-holiday-v2 h1#hero-title{font-size:clamp(2.4rem,10vw,4.25rem);margin:0 12px}
+ .np-holiday-v2__intro{margin:.58rem 15px .62rem;font-size:.9rem;text-align:center}
+ .np-holiday-v2__benefit{order:2;margin:0 auto .7rem}
+ html body .np-holiday-v2 a.np-holiday-v2__cta{order:3;margin:0 auto .1rem;min-height:49px}
+ .np-holiday-v2__scene{order:4;margin:.4rem 0 0}
+ .np-holiday-v2{padding-bottom:0}
+}
