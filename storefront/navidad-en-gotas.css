@@ -86,3 +86,11 @@ html body .np-holiday-v2 a.np-holiday-v2__cta:hover{background:linear-gradient(1
  .np-holiday-v2__scene{order:4;margin:.4rem 0 0}
  .np-holiday-v2{padding-bottom:0}
 }
+
+/* Identidad bicolor del encabezado. No modifica el logo en el pie. */
+html body header a.brand.np-brand-bicolor{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap}
+html body header a.brand.np-brand-bicolor::before{content:none;display:none}
+html body header a.brand.np-brand-bicolor .np-brand-bicolor__dropper{display:block;flex:0 0 auto;width:.68em;height:.9em;color:#171717}
+html body header a.brand.np-brand-bicolor .np-brand-bicolor__name{display:inline;white-space:nowrap}
+html body header a.brand.np-brand-bicolor .np-brand-bicolor__red{color:#aa1734}
+html body header a.brand.np-brand-bicolor .np-brand-bicolor__blue{color:#123eae}
