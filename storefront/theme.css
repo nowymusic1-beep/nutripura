@@ -250,3 +250,83 @@ a.nb-rating{display:block;color:#d9eadc;text-decoration:underline;text-underline
 .mlr-photos img:nth-child(n+4){display:none}
 .pay-methods .np-pay-logos{justify-content:flex-start;margin:10px 0 0!important}
 .pay-methods .np-pay-logos li{padding:4px 6px!important;font-size:0!important}
+
+/* =====================================================================
+   Portada de Navidad (xh-*) y popup de bienvenida (wp-*), 8 dic 2026
+   ===================================================================== */
+.xh{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 72% 38%,#2d6e50 0%,#1f5640 38%,#174334 68%,#123328 100%)}
+.xh::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,rgba(255,255,255,.06),transparent 40%);pointer-events:none}
+.xh-in{position:relative;max-width:1240px;margin:0 auto;display:grid;align-items:center;padding:26px 16px 0}
+.xh-copy{text-align:center;position:relative;z-index:2}
+.xh-logo{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;color:#f3cc6e}
+.xh-logo span{font:700 26px/1 "Montserrat",sans-serif;letter-spacing:-.02em;color:#fff}
+.xh-logo b{font-weight:800;color:#f3cc6e}
+html body .xh h1{margin:0;font:900 clamp(40px,11vw,74px)/.98 "Montserrat",sans-serif;font-style:normal;letter-spacing:-.01em;text-transform:uppercase;color:#f0c46a;background:linear-gradient(180deg,#f8d888,#e7b452);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.xh-sub{margin:10px 0 0;font:800 clamp(17px,4.6vw,24px)/1.15 "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff}
+.xh-checks{list-style:none;margin:18px auto 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px;text-align:left}
+.xh-checks li{display:flex;align-items:flex-start;gap:8px;font:600 14px/1.25 "Nunito Sans",sans-serif;color:#f2f6f3}
+.xh-checks i{flex:0 0 22px;height:22px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:#b3162b;color:#fff;box-shadow:0 0 0 3px rgba(179,22,43,.25)}
+.xh-btn{display:flex;align-items:center;justify-content:center;width:min(100%,300px);min-height:52px;margin:22px auto 0;border-radius:999px;background:linear-gradient(180deg,#c81d34,#a3122a);box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);color:#fff;font:800 16px/1 "Montserrat",sans-serif;letter-spacing:.02em;transition:transform .15s,filter .15s}
+.xh-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.xh-rating{display:block;margin:12px 0 0;font-size:13px;color:#d9eadc;text-decoration:underline;text-underline-offset:3px}
+.xh-rating span{color:var(--np-star,#f5b301);letter-spacing:1px}
+.xh-img{display:block;width:calc(100% + 32px);max-width:none;height:auto;margin:6px -16px 0;position:relative;z-index:1}
+@media(min-width:900px){
+  .xh-in{grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:10px;padding:34px 28px 0;min-height:440px}
+  .xh-copy{padding-bottom:34px}
+  .xh-img{width:100%;margin:0;align-self:end}
+  .xh-checks li{font-size:15px}
+}
+.xh-marquee{overflow:hidden;background:#0f2c21;border-top:1px solid rgba(255,255,255,.08);color:#fff;white-space:nowrap}
+.xh-track{display:inline-flex;align-items:center;gap:28px;padding:11px 0;animation:xhScroll 38s linear infinite}
+.xh-track span{font:800 12.5px/1 "Montserrat",sans-serif;letter-spacing:.06em}
+.xh-track i{font:900 9px/1 "Montserrat",sans-serif;font-style:normal;letter-spacing:.06em;color:#f3cc6e;opacity:.85}
+@keyframes xhScroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.xh-track{animation:none}}
+
+/* Popup de bienvenida: dos columnas, se muestra en cada visita al inicio */
+dialog.wp{width:min(94vw,760px);max-width:760px;padding:0;border-radius:18px;overflow:hidden;background:#fff;color:#1b2a22;display:none;grid-template-columns:1fr 1fr;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog.wp[open]{display:grid;animation:wpIn .35s ease-out}
+@keyframes wpIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+dialog.wp::backdrop{background:rgba(10,20,15,.62)}
+dialog.wp>.wp-x{position:absolute;z-index:3;top:10px;right:10px;width:30px;height:30px;min-width:0;min-height:0;flex:none;display:grid;place-items:center;padding:0;border:1.5px solid #1b2a22;border-radius:50%;background:#fff;color:#1b2a22;font-size:20px;line-height:1;box-shadow:none;text-shadow:none}
+.wp-art{position:relative;min-height:340px;background:radial-gradient(120% 90% at 70% 30%,#2d6e50,#174334 60%,#0f2c21);overflow:hidden}
+.wp-art::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,44,33,.85) 0%,rgba(15,44,33,.35) 48%,rgba(15,44,33,0) 70%)}
+.wp-art img{position:absolute;left:-8%;bottom:-10%;width:116%;max-width:none;max-height:none;height:auto;object-fit:contain}
+.wp-art-txt{position:relative;z-index:2;padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.wp-art-txt small{font:700 9.5px/1.2 "Montserrat",sans-serif;letter-spacing:.08em;color:#d9eadc}
+.wp-art-txt strong{font:900 28px/1 "Montserrat",sans-serif;color:#e2263a;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.wp-art-txt span{font:800 22px/1.05 "Montserrat",sans-serif;color:#fff}
+.wp-art-txt em{font:600 11px/1.35 "Nunito Sans",sans-serif;font-style:normal;color:#d9eadc;max-width:190px}
+.wp-body{display:flex;flex-direction:column;justify-content:center;padding:34px 26px 28px;text-align:center}
+html body dialog.wp h2{margin:0 0 12px;font:800 21px/1.2 "Montserrat",sans-serif;font-style:normal;text-transform:none;letter-spacing:0;color:#1b2a22}
+.wp-body p{margin:0 0 14px;font:400 14px/1.45 "Nunito Sans",sans-serif;color:#2b3631}
+#wp-form{display:flex;flex-direction:column;gap:4px}
+#wp-form input{width:100%;border:0;border-bottom:1px solid #9aa39e;border-radius:0;padding:12px 8px;background:transparent;font-size:15px;color:#1b2a22;outline:0}
+#wp-form input:focus{border-bottom-color:#174334;border-bottom-width:2px}
+#wp-form button{margin-top:16px;min-height:44px;border:0;border-radius:999px;background:#173b2e;color:#fff;font:800 14px/1 "Montserrat",sans-serif;letter-spacing:.06em;box-shadow:none;transition:background .15s}
+#wp-form button:hover{background:#0f2c21}
+.wp-err{margin:6px 0 0!important;font-size:13px!important;color:#b3162b!important}
+.wp-ok{font-weight:700;color:#14602f!important}
+.wp-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 26px;border-radius:999px;background:#173b2e;color:#fff;font:800 14px/1 "Montserrat",sans-serif;letter-spacing:.06em}
+@media(max-width:640px){
+  dialog.wp{grid-template-columns:1fr;max-height:92dvh;overflow:auto}
+  .wp-art{min-height:200px}
+  .wp-art img{left:8%;width:84%;bottom:-6%}
+  .wp-art-txt{padding:18px 18px 0}
+  .wp-art-txt strong{font-size:24px}.wp-art-txt span{font-size:18px}.wp-art-txt em{display:none}
+  .wp-art::before{background:linear-gradient(90deg,rgba(15,44,33,.9) 0%,rgba(15,44,33,.5) 50%,rgba(15,44,33,0) 75%)}
+  .wp-body{padding:22px 20px 22px}
+  html body dialog.wp h2{font-size:19px}
+}
+@media(max-width:899px){
+  .xh-in{display:flex;flex-direction:column;padding-bottom:22px}
+  .xh-copy{display:contents}
+  .xh-logo,.xh h1,.xh-sub,.xh-checks,.xh-btn,.xh-rating{position:relative;z-index:2;text-align:center}
+  .xh-logo{order:1;align-self:center}.xh h1{order:2}.xh-sub{order:3}
+  .xh-img{order:4;margin:4px -16px -6px}
+  .xh-checks{order:5;margin-top:6px;width:100%}
+  .xh-btn{order:6}.xh-rating{order:7}
+  .xh-checks li{font-size:13px}
+}
+@media(max-width:640px){.wp-art{min-height:190px}.wp-art img{left:34%;width:78%;bottom:-24%}.wp-art-txt{max-width:62%}}

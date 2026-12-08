@@ -999,3 +999,24 @@ fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {
     if (n >= 5) { el.textContent = '👀 ' + n + ' personas vieron este producto hoy'; el.hidden = false; }
   });
 }).catch(() => {});
+// Popup de bienvenida con 10 %: se abre en cada visita al inicio (pedido del 8 dic 2026), sin límite de frecuencia.
+(function(){
+  const box=byId('discount'),form=byId('wp-form');
+  if(!box||!form)return;
+  const done=()=>{byId('wp-form-box').hidden=true;byId('wp-done').hidden=false;};
+  if(lead())done();
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const email=form.elements.email.value.trim(),phone=form.elements.phone.value.trim();
+    const error=fieldError.email(email)||fieldError.phone(phone);
+    const err=form.querySelector('.wp-err');
+    if(error){err.textContent=error;err.hidden=false;return;}
+    err.hidden=true;
+    memoryLead={email,phone};save(LEAD_KEY,memoryLead);
+    try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({lead:Object.assign({email,phone,pagina:location.pathname,origen:'popup'},window.npIds?window.npIds():{})})}).catch(()=>{});}catch{}
+    done();
+  });
+  const params=new URLSearchParams(location.search);
+  if(['envio','token','mp_token','pack'].some(k=>params.has(k)))return;
+  setTimeout(()=>{if(!document.querySelector('dialog[open]'))openDialog('discount');},900);
+})();
