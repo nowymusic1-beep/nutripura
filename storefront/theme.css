@@ -268,6 +268,15 @@ html body .xh h1{margin:0;font:900 clamp(40px,11vw,74px)/.98 "Montserrat",sans-s
 .xh-checks i{flex:0 0 22px;height:22px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:#b3162b;color:#fff;box-shadow:0 0 0 3px rgba(179,22,43,.25)}
 .xh-btn{display:flex;align-items:center;justify-content:center;width:min(100%,300px);min-height:52px;margin:22px auto 0;border-radius:999px;background:linear-gradient(180deg,#c81d34,#a3122a);box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);color:#fff;font:800 16px/1 "Montserrat",sans-serif;letter-spacing:.02em;transition:transform .15s,filter .15s}
 .xh-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+/* Botón de la portada con detalle navideño: borde dorado, icono de regalo, copos y un brillo que pasa. */
+.xh-btn{position:relative;overflow:hidden;gap:10px;border:2px solid #f1c75b;box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 0 4px rgba(241,199,91,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.xh-btn-gift{flex:none;color:#ffe08a}
+.xh-btn::before,.xh-btn::after{content:"\2744";position:absolute;top:50%;translate:0 -50%;font-size:16px;line-height:1;color:rgba(255,255,255,.7);pointer-events:none}
+.xh-btn::before{left:18px}.xh-btn::after{right:18px}
+.xh-btn span{position:relative}
+.xh-btn span::after{content:"";position:absolute;inset:-20px -80px;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-120%);animation:xh-shine 3.8s ease-in-out 1s infinite;pointer-events:none}
+@keyframes xh-shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.xh-btn span::after{animation:none;display:none}}
 .xh-rating{display:block;margin:12px 0 0;font-size:13px;color:#d9eadc;text-decoration:underline;text-underline-offset:3px}
 .xh-rating span{color:var(--np-star,#f5b301);letter-spacing:1px}
 .xh-img{display:block;width:calc(100% + 32px);max-width:none;height:auto;margin:6px -16px 0;position:relative;z-index:1}
