@@ -1,0 +1,27 @@
+
+.np-holiday-v2{overflow:hidden;isolation:isolate;position:relative;display:grid;align-items:center;min-height:clamp(500px,52vw,790px);background:#071913;color:#fff2dc;font:1rem/1.45 system-ui,sans-serif}
+.np-holiday-v2 *{box-sizing:border-box}
+.np-holiday-v2__scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;z-index:-2;display:block}
+.np-holiday-v2::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071a12aa 0%,#071a1268 30%,#071a1209 59%,transparent 100%);pointer-events:none}
+.np-holiday-v2__copy{padding:3rem clamp(26px,6vw,115px);width:min(100%,680px)}
+.np-holiday-v2__eyebrow{font-weight:800;color:#f4d49b;letter-spacing:.22em;text-transform:uppercase;font-size:.82rem;margin:.5rem 0 1rem}
+.np-holiday-v2 h1{font:700 clamp(4.4rem,8vw,8rem)/.84 Georgia,'Times New Roman',serif;letter-spacing:-.065em;margin:0;color:#fff2dc;text-shadow:0 3px 18px #0008}
+.np-holiday-v2 h1 em{font-weight:400;color:#f1c575;white-space:nowrap}
+.np-holiday-v2__intro{font-size:clamp(1rem,1.7vw,1.3rem);color:#eee5d9;margin:1.1rem 0 1.5rem}
+.np-holiday-v2__cta{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:53px;padding:.65rem 1.65rem;background:linear-gradient(145deg,#b4364d,#8d2439);color:#fff5e3;border:1px solid #e3ae6c;border-radius:10px;box-shadow:0 6px 23px #0004;text-decoration:none;font-weight:800}
+.np-holiday-v2__cta:hover{background:#a83046;color:#fff5e3}
+.np-holiday-v2__cta svg{flex:none;width:18px;height:18px;color:#f8d58e}
+.np-holiday-v2__pause{position:absolute;bottom:.8rem;right:.8rem;background:#102920e8;border:1px solid #647b6f;color:#fff3df;border-radius:6px;padding:.32rem .55rem;cursor:pointer;font:inherit;font-size:.8rem}
+.np-holiday-v2 a:focus-visible,.np-holiday-v2 button:focus-visible{outline:3px solid #e6b35b;outline-offset:3px}
+@media(max-width:680px){
+.np-holiday-v2{display:flex;flex-direction:column;min-height:0;padding-bottom:1.35rem}
+.np-holiday-v2__copy{display:contents;text-align:center}
+.np-holiday-v2__eyebrow{order:0;margin:1.5rem 0 .45rem}
+.np-holiday-v2 h1{order:1;font-size:clamp(2.8rem,12vw,5rem);line-height:.98;margin:0 10px}
+.np-holiday-v2__intro{order:2;margin:.7rem 0 .15rem}
+.np-holiday-v2__scene{order:3;position:relative;z-index:0;width:100%;height:auto;aspect-ratio:1.15;object-position:82% 54%;mask-image:linear-gradient(0deg,transparent,#000 6%,#000 91%,transparent);margin:.3rem 0 -1.25rem}
+.np-holiday-v2__cta{order:4;z-index:1;min-width:210px}
+.np-holiday-v2__pause{bottom:.25rem;right:.5rem;font-size:.68rem;padding:.17rem .33rem}
+.np-holiday-v2::before{background:radial-gradient(ellipse at 65% 45%,#2d3a2a,transparent 70%)}
+}
+@media(prefers-reduced-motion:reduce){.np-holiday-v2__pause{display:none}}
