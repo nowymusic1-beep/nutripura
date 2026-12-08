@@ -334,3 +334,14 @@ html body dialog.wp h2{margin:0 0 12px;font:800 21px/1.2 "Montserrat",sans-serif
    Se ancla arriba al 50 % (sin bottom) para que su alto sea siempre el del contenido. */
 dialog.wp{position:fixed;inset:auto;top:50%;left:0;right:0;bottom:auto;margin:0 auto;height:auto;min-height:0;translate:0 -50%;grid-template-rows:auto;align-content:start}
 @media(max-width:640px){dialog.wp{grid-template-rows:190px auto}.wp-art{height:190px;min-height:0}}
+
+/* Elegir dónde comprar: beneficios con ✓ (web) y ✗ (Mercado Libre), logos al final (8 dic 2026) */
+.np-perks{display:grid;gap:6px;margin:4px 0 2px;padding:0;list-style:none;text-align:left}
+.np-perks>*{position:relative;display:block;padding-left:28px;font:600 14px/1.35 "Nunito Sans",sans-serif;color:#1b2a22}
+.np-perks>*::before{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;line-height:20px;text-align:center}
+.np-perks-yes>*::before{content:"✓";background:#1f7a45;color:#fff}
+.np-perks-no>*{color:#5a5a50}
+.np-perks-no>*::before{content:"✕";background:#e9e4d2;color:#b3162b}
+.np-marketplace .np-perks{margin:0 0 12px}
+.np-channel .np-marketplace{margin:4px 0 0}
+.np-pay-zone{display:grid;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid #e3e0d6}

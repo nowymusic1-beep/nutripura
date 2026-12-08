@@ -597,16 +597,16 @@ function choosePurchaseChannel(){
   const short=p=>p.id==='magnesio'?'Magnesio':'Berberina';
   byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p>'+
     '<button type="button" class="np-web-choice" id="np-shop-direct"><span class="np-wordmark">NUTRICIÓN<b> PURA</b></span>'+
-    '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Descuento compra web<br>+ 2 libros digitales de regalo</span></span>'+
+    '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Compra web</span></span>'+
+    '<span class="np-perks np-perks-yes"><span>10 % de descuento web</span><span>Envío gratis desde 2 unidades</span><span>Tu carrito actual, listo para pagar</span><span>2 libros digitales de regalo</span></span>'+
     '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
     '<span class="np-web-go pay-glow">'+LOCK_GLOW+'<span>COMPRAR ACÁ →</span></span></button>'+
-    '<div class="np-secure">' + trustBadges() + '<p>El pago se completa en Flow' + (mpEnabled ? ' o Mercado Pago' : '') + '.</p></div>' +
-    paymentLogos(mpEnabled) +
-    '<p class="np-channel-note">Despacho a todo Chile</p>' +
-    '<section class="np-marketplace" aria-labelledby="np-ml-title"><h3 id="np-ml-title">Compra en Mercado Libre</h3><img src="/img/pagos/mercado-libre.webp" alt="Mercado Libre"><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy">Comprar usando link de referido ↗</button>' +
+    '<section class="np-marketplace" aria-labelledby="np-ml-title"><h3 id="np-ml-title">Compra en Mercado Libre</h3><img src="/img/pagos/mercado-libre.webp" alt="Mercado Libre"><ul class="np-perks np-perks-no" aria-label="Lo que no incluye"><li>Sin 10 % de descuento web</li><li>Sin envío gratis de la web</li><li>No lleva tu carrito actual: lo armas de nuevo allá</li><li>Sin los 2 libros de regalo</li></ul><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy">Comprar usando link de referido ↗</button>' +
     '<p class="np-ml-links-note">Según tu compra se abrirá ' + (ids.length > 1 ? '<b>1 link por producto (2 links en total)</b>: uno para Berberina y otro para Magnesio' : '<b>1 link</b>, el de ' + ids[0].title) + ', en una ventana nueva de Mercado Libre.</p>'+
     '<div class="np-ml-warn" id="np-ml-warn" hidden><p><b>Ojo:</b> en Mercado Libre <b>no aplica el 10% dcto.</b> ni los 2 libros de regalo, y tendrás que armar tu carrito de nuevo allá (no se puede traspasar desde acá).</p><div class="np-ml-warn-btns"><button type="button" class="pill" id="np-ml-go">Continuar</button><button type="button" class="back-cart" id="np-ml-cancel">Cancelar</button></div><p class="np-ml-fallback" id="np-ml-fallback" hidden></p></div>'+
-    '<a class="np-protected" href="https://www.mercadolibre.cl/compra-protegida" target="_blank" rel="noopener noreferrer">Condiciones de Compra Protegida ↗</a></section><button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
+    '<a class="np-protected" href="https://www.mercadolibre.cl/compra-protegida" target="_blank" rel="noopener noreferrer">Condiciones de Compra Protegida ↗</a></section>'+
+    '<div class="np-pay-zone"><div class="np-secure">' + trustBadges() + '<p>El pago web se completa en Flow' + (mpEnabled ? ' o Mercado Pago' : '') + '.</p></div>' + paymentLogos(mpEnabled) + '<p class="np-channel-note">Despacho a todo Chile</p></div>'+
+    '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
 function checkout() {
