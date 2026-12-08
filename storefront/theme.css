@@ -248,3 +248,5 @@ a.nb-rating{display:block;color:#d9eadc;text-decoration:underline;text-underline
 .mlr-photos img{display:block;width:100%;height:100%;object-fit:cover;background:#efede6}
 .mlr-photos img:first-child{grid-row:span 2}
 .mlr-photos img:nth-child(n+4){display:none}
+.pay-methods .np-pay-logos{justify-content:flex-start;margin:10px 0 0!important}
+.pay-methods .np-pay-logos li{padding:4px 6px!important;font-size:0!important}
