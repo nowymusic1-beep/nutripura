@@ -244,3 +244,6 @@ a.nb-rating{display:block;color:#d9eadc;text-decoration:underline;text-underline
 .nb-sub{max-width:560px;margin-left:auto;margin-right:auto;line-height:1.45}
 .mlr-list{align-items:start}
 .pp-reviews .mlr-head{display:none}
+.mlr-list li{padding:0 0 14px;overflow:hidden}.mlr-list li>:not(img){margin-left:14px;margin-right:14px}
+.mlr-list li img{display:block;width:100%;height:170px;object-fit:cover;background:#efede6;margin:0 0 4px}
+.mlr-list li img[src$=".png"]{object-fit:contain;padding:10px}
