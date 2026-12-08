@@ -1,11 +1,11 @@
 /* Opiniones reales de Berberina Nutre Pure en Mercado Libre, copiadas tal como aparecen
-   (revisadas el 22 de noviembre de 2026; las dos con fotos, del 7 de diciembre de 2026). En la segunda se omitió una comparación con un medicamento. Se muestran en cualquier elemento [data-ml-reviews]. */
+   (revisadas el 22 de noviembre de 2026; las dos con fotos, del 7 de diciembre de 2026).. Se muestran en cualquier elemento [data-ml-reviews]. */
 (()=>{'use strict';
 const SUMMARY = { rating:'4,4', count:110, sold:'+1.000' };
 const LINK = 'https://meli.la/2apy1KR';
 const REVIEWS = [
   { photos:['a1','a2','a3','a4'], stars:5, date:'nov. 2026', text:'Efectos: muy bueno el producto. Disolución: funciona perfecto. Lo recomiendo 100%.' },
-  { photos:['b1','b2','b3'], stars:5, date:'nov. 2026', text:'Efectos: baja el azucar en sangre. Sabor: levemente sabor a berries. Muy muy buena, es natural […]' },
+  { photos:['b1','b2','b3'], stars:5, date:'nov. 2026', text:'Efectos: baja el azucar en sangre. Sabor: levemente sabor a berries. Muy muy buena, es natural y mejor que la metformina tradicional.' },
   { stars:5, date:'jul. 2026', text:'Excelente mi papá notó mejoría desde el primer uso.' },
   { stars:5, date:'jun. 2026', text:'Efectos: lo estoy empezando a utilizar. Sabor: diluido en agua sin sabor fuerte. Buena presentación. Se ve de buena calidad.' },
   { stars:4, date:'ago. 2026', text:'Hasta hoy, va bien tomandolo. En el segundo frasco esperando ver resultados tambien en sangre.' },
