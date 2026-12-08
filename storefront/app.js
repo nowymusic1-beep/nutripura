@@ -246,12 +246,12 @@ const LEAD_KEY = 'np-lead';
 let memoryLead = null;
 function lead() { const v = memoryLead || read(LEAD_KEY, null); return v && v.email && v.phone ? v : null; }
 function leadForm(after) {
-  byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Desbloquea tu 10 % OFF</h3>' +
+  byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Activa tu 10 % de descuento</h3>' +
     '<p class="np-lead-sub">Déjanos tu correo y celular para aplicar el descuento.</p>' +
     '<label>Correo electrónico<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@email.com" required></label>' +
     '<label>Celular<input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="9 1234 5678" required></label>' +
     '<p class="np-lead-error" role="alert" hidden></p>' +
-    '<button class="pill wide" type="submit">APLICAR MI DESCUENTO</button>' +
+    '<button class="pill wide" type="submit">APLICAR DESCUENTO</button>' +
     '<small>Usaremos tus datos para tu pedido y para contactarte sobre tu compra y ofertas de Nutrición Pura.</small>' +
     '<button type="button" class="back-cart" id="np-lead-back">← Volver al carrito</button></form>';
   const form = byId('np-lead-form');
@@ -299,7 +299,7 @@ function renderCart(focusControl) {
   const badge = byId('cart-count');
   badge.textContent = count;
   badge.hidden = !count;
-  byId('discount-label').textContent = '10 % OFF + Envío gratis desde 2 unidades';
+  byId('discount-label').textContent = '10 % de descuento · envío gratis desde 2 unidades';
   if (!count) {
     if (webDiscount) { webDiscount = false; save('np-web-discount', false); }
     byId('cart-body').innerHTML = '<p>Tu carrito está vacío.</p><a class="pill wide" href="#catalogo">VER CATÁLOGO</a>';
