@@ -43,7 +43,7 @@ const CROSS_SELL = {
     text:'Berberina Nutre Pure reúne 7 componentes en una fórmula líquida: berberina, canela de Ceilán, cromo, melón amargo, cúrcuma, ginseng y glucomanano.' }
 };
 const PAYMENT_METHODS = ['Tarjeta de crédito','Tarjeta de débito','Transferencia'];
-const PAY_LOGOS = [['webpay','Webpay Transbank'],['tarjetas','Tarjetas de crédito y débito'],['transferencias','Transferencia bancaria'],['machbank','MACHBANK de Bci'],['onepay','Onepay Transbank'],['khipu','Khipu'],['servipag','Servipag']];
+const PAY_LOGOS = [['webpay','Webpay Transbank'],['tarjetas','Tarjetas de crédito y débito'],['transferencias','Transferencia bancaria'],['machbank','MACHBANK de Bci'],['onepay','Onepay Transbank'],['khipu','Khipu'],['servipag','Servipag'],['apple-pay','Apple Pay'],['google-pay','Google Pay']];
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
@@ -159,7 +159,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
       </div>
       <div class="pay-methods" aria-label="Medios de pago">
         <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con <b>Flow</b></p>
-        <ul class="np-pay-logos" aria-label="Medios de pago aceptados">${PAY_LOGOS.map(([file, alt]) => '<li><img src="/img/pagos/' + file + '.svg" alt="' + alt + '" loading="lazy"></li>').join('')}</ul>
+        <ul class="np-pay-logos" aria-label="Medios de pago aceptados">${PAY_LOGOS.map(([file, alt]) => '<li><img src="/img/pagos/' + file + '.svg" alt="' + alt + '" loading="lazy"></li>').join('')}<li data-mp-logo hidden><img src="/img/pagos/mercado-pago.svg" alt="Mercado Pago" loading="lazy"></li></ul>
       </div>
     </div>
   </article>`;
