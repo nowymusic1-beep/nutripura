@@ -1,3 +1,4 @@
+import contacts from "../lib/public-contacts.js";
 import {adapt} from "../lib/vercel-adapter.js";
 import {readPrices} from "../lib/storefront-prices.js";
-export default adapt(async(req,res)=>{res.set("Cache-Control","no-store");if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});try{const {prices,promotions}=await readPrices();return res.json({prices,promotions});}catch{return res.status(503).json({error:"Precios temporalmente no disponibles"});}});
+export default adapt(async(req,res)=>{res.set("Cache-Control","no-store");if(new URL(req.originalUrl,"https://www.nutricionpura.cl").searchParams.get("section")==="contact-links")return contacts(req,res);if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});try{const {prices,promotions}=await readPrices();return res.json({prices,promotions});}catch{return res.status(503).json({error:"Precios temporalmente no disponibles"});}});

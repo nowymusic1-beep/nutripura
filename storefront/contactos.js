@@ -5,7 +5,7 @@ const socials = {
   email:['Enviar correo','<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>'],
   whatsapp:['Ir a WhatsApp','<path d="M3 21l1.5-5A8.7 8.7 0 1 1 8 20Zm6-12c0 4 2 6 6 7m-6-7 1 2m5 5 1-1"/>']
 };
-fetch('/api/contact-links').then(response => response.ok ? response.json() : {}).then(({contacts = {}}) => {
+fetch('/api/prices?section=contact-links').then(response => response.ok ? response.json() : {}).then(({contacts = {}}) => {
   document.querySelectorAll('[data-contact-group]').forEach(group => {
     const target=group.querySelector('[data-social-links]');
     for (const [id,[label,icon]] of Object.entries(socials)) {
