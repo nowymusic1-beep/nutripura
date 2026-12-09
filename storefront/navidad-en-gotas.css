@@ -88,9 +88,10 @@ html body .np-holiday-v2 a.np-holiday-v2__cta:hover{background:linear-gradient(1
 }
 
 /* Identidad bicolor del encabezado. No modifica el logo en el pie. */
-html body header a.brand.np-brand-bicolor{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap}
-html body header a.brand.np-brand-bicolor::before{content:none;display:none}
-html body header a.brand.np-brand-bicolor .np-brand-bicolor__dropper{display:block;flex:0 0 auto;width:.68em;height:.9em;color:#171717}
-html body header a.brand.np-brand-bicolor .np-brand-bicolor__name{display:inline;white-space:nowrap}
-html body header a.brand.np-brand-bicolor .np-brand-bicolor__red{color:#aa1734}
-html body header a.brand.np-brand-bicolor .np-brand-bicolor__blue{color:#123eae}
+
+html body a.brand.np-brand-minimal{display:inline-flex;align-items:center;gap:.24em;white-space:nowrap;font:800 clamp(21px,5.2vw,30px)/1 "Nunito Sans",Arial,sans-serif;letter-spacing:-.045em;color:#174334}
+html body a.brand.np-brand-minimal::before{content:none;display:none}
+html body a.brand.np-brand-minimal span{color:inherit;font:inherit}
+.np-brand-mark{display:block;flex:none;width:1.35em;height:1.35em;object-fit:contain}
+html body footer a.brand.np-brand-minimal{color:#fff8e7}
+footer .np-brand-mark{background:#fffefa;border-radius:7px;padding:2px}

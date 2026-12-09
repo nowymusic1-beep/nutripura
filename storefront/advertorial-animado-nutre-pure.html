@@ -88,7 +88,7 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 
 :root{--berry:#a41132;--blue:#173caf;--holiday-gold:#ffd33f;--cream:#fff0d7;--pine:#091811}
 .ad,:root:not([data-theme="light"]) .ad{background:var(--holiday-gold);color:#171519}
-.brand-bar a{font-family:"Barlow Condensed",sans-serif;letter-spacing:.012em;color:var(--berry)}.brand-bar span{color:var(--blue)}
+.brand-bar a{display:inline-flex;align-items:center;gap:.24em;font:800 clamp(21px,5.2vw,30px)/1 "Nunito Sans",Arial,sans-serif;letter-spacing:-.045em;color:#174334}.brand-bar a span{color:inherit}.brand-bar .np-brand-mark{width:1.35em;height:1.35em}
 .hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;position:relative;isolation:isolate;text-align:left;background:var(--pine);padding:0;min-height:clamp(470px,47vw,710px)}
 .hero .wrap{position:relative;z-index:2;width:100%;max-width:700px;padding:clamp(30px,5.5vw,94px);padding-right:0}
 .hero h1{text-wrap:initial;color:var(--cream);margin:0;max-width:13ch;font-size:clamp(37px,5.25vw,80px);line-height:.99}
@@ -168,7 +168,7 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 <body>
 <div class="ad">Información comercial patrocinada por Nutre Pure</div>
 
-<div class="brand-bar"><a href="./">NUTRICIÓN<span> PURA</span></a></div>
+<div class="brand-bar"><a href="./" aria-label="Nutrición Pura, inicio"><img class="np-brand-mark" src="img/marca-nutricion-pura.svg" alt="" width="56" height="56"><span>Nutrición Pura</span></a></div>
 <header class="hero">
   <div class="wrap">
     <h1>35 días para conocer <em>tu metabolismo</em></h1>
