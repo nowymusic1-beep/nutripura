@@ -92,17 +92,25 @@ function renderOrbit(root) {
   if (!config) return;
   const compact = Boolean(root.closest(".component-orbits"));
   const total = config.items.length;
-  root.innerHTML = '<div class="orbit-stage"><i class="orbit-ring outer"></i><i class="orbit-ring inner"></i>' +
+  const step = 360 / total;
+  root.innerHTML = (compact ? '<div class="orbit-wheel"><div class="orbit-viewport">' : '') + '<div class="orbit-stage"><i class="orbit-ring outer"></i><i class="orbit-ring inner"></i>' +
     '<img class="orbit-bottle" src="' + config.bottle + '" alt="' + config.bottleAlt + '" loading="lazy">' +
     config.items.map((item, i) => {
       const angle = (-90 + i * 360 / total) * Math.PI / 180;
-      return '<button class="orbit-node" style="--x:' + (50 + 42 * Math.cos(angle)).toFixed(2) + '%;--y:' + (50 + 42 * Math.sin(angle)).toFixed(2) + '%" data-index="' + i + '" aria-pressed="false" aria-label="Ver ' + escapeHtml(item.name) + '">' + icon(item.icon, compact) + '<span>' + escapeHtml(item.name) + '</span></button>';
-    }).join('') + '</div><article class="orbit-card" aria-live="polite"></article>';
+      return '<button class="orbit-node" style="--x:' + (50 + 42 * Math.cos(angle)).toFixed(2) + '%;--y:' + (50 + 42 * Math.sin(angle)).toFixed(2) + '%;--orbit-index:' + i + '" data-index="' + i + '" aria-pressed="false" aria-label="Ver ' + escapeHtml(item.name) + '">' + icon(item.icon, compact) + '<span>' + escapeHtml(item.name) + '</span></button>';
+    }).join('') + '</div>' + (compact ? '</div><div class="orbit-controls"><button type="button" data-orbit-back aria-label="Girar hacia el siguiente componente en sentido horario">↻</button><button type="button" data-orbit-forward aria-label="Girar hacia el siguiente componente en sentido antihorario">↺</button></div></div>' : '') + '<article class="orbit-card" aria-live="polite"></article>';
   const card = root.querySelector('.orbit-card');
   const nodes = [...root.querySelectorAll('.orbit-node')];
   let current = -1;
   function show(index) {
     if (index === current) return;
+    if (compact) {
+      if (current !== -1) {
+        const forward = (index - current + total) % total;
+        rotation -= (movement ?? (forward <= total / 2 ? forward : forward - total)) * step;
+      }
+      root.style.setProperty("--orbit-turn", rotation + "deg");
+    }
     current = index;
     const item = config.items[index];
     nodes.forEach((node, i) => { node.classList.toggle('is-active', i === index); node.setAttribute('aria-pressed', String(i === index)); });
@@ -114,7 +122,7 @@ function renderOrbit(root) {
       '<p class="orbit-benefit">' + escapeHtml(item.benefit) + '</p><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.text) + '</p></div>';
   }
   nodes.forEach((node, i) => {
-    node.addEventListener('mouseenter', () => show(i));
+    if (!compact) node.addEventListener('mouseenter', () => show(i));
     node.addEventListener('focus', () => show(i));
     node.addEventListener('click', () => show(i));
   });
@@ -125,6 +133,21 @@ function renderOrbit(root) {
     nodes[next].focus();
   });
   show(0);
+  if (compact) {
+    const rotate = delta => show((current + delta + total) % total, delta);
+    root.querySelector("[data-orbit-back]").addEventListener("click", () => rotate(-1));
+    root.querySelector("[data-orbit-forward]").addEventListener("click", () => rotate(1));
+    const viewport = root.querySelector(".orbit-viewport");
+    let start;
+    viewport.addEventListener("pointerdown", event => { start = [event.clientX,event.clientY]; });
+    viewport.addEventListener("pointercancel", () => { start = undefined; });
+    viewport.addEventListener("pointerup", event => {
+      if (!start) return;
+      const dx = event.clientX - start[0], dy = event.clientY - start[1];
+      start = undefined;
+      if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) rotate(dx < 0 ? 1 : -1);
+    });
+  }
   // En móvil el círculo avanza solo, de a una propiedad; se detiene si la persona lo toca.
   const phone = matchMedia('(max-width:700px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
   let timer = null, visible = false, touched = false;

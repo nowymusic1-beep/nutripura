@@ -116,8 +116,8 @@ async function enter(d){token=d.token;saveToken(token);$("auth").reset();$("logi
 async function googleCredential(resp){$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:resp.credential})});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}}
 fetch("/api/admin?section=config",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(c=>{if(!c.passwordLogin)$("auth").hidden=true;if(!c.googleClientId)return;const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:c.googleClientId,callback:googleCredential,auto_select:false});google.accounts.id.renderButton($("google-btn"),{theme:"outline",size:"large",text:"signin_with",locale:"es"})};document.head.append(s)}).catch(()=>{});
 $("auth").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");b.disabled=true;$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}finally{b.disabled=false}};
-const TABS=["summary","orders","clients","products","promotions","traffic","leads","health"],RANGE_TABS=["summary","orders","clients","traffic"];
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;for(const id of TABS)$(id).hidden=id!==activeTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("heading").textContent={summary:"Resumen de ventas",orders:"Pedidos",clients:"Clientes",products:"Productos y precios",promotions:"Promociones",traffic:"Tráfico y clics",leads:"Contactos",health:"Estado de APIs"}[activeTab];$("range").hidden=!RANGE_TABS.includes(activeTab);if(activeTab!=="health")stopHealthTimer();if(activeTab==="products")loadPrices();if(activeTab==="promotions")loadPromotions();if(activeTab==="traffic")loadTraffic();if(activeTab==="leads")loadLeads();if(activeTab==="health")loadHealth()});
+const TABS=["summary","orders","clients","products","promotions","traffic","leads","contact-links","health"],RANGE_TABS=["summary","orders","clients","traffic"];
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;for(const id of TABS)$(id).hidden=id!==activeTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("heading").textContent={summary:"Resumen de ventas",orders:"Pedidos",clients:"Clientes",products:"Productos y precios",promotions:"Promociones",traffic:"Tráfico y clics",leads:"Contactos","contact-links":"Redes y contacto",health:"Estado de APIs"}[activeTab];$("range").hidden=!RANGE_TABS.includes(activeTab);if(activeTab!=="health")stopHealthTimer();if(activeTab==="products")loadPrices();if(activeTab==="promotions")loadPromotions();if(activeTab==="traffic")loadTraffic();if(activeTab==="leads")loadLeads();if(activeTab==="contact-links")loadContactLinks();if(activeTab==="health")loadHealth()});
 let leadRows=[];
 async function loadLeads(){if(!token)return;clear("leads-rows");$("leads-status").textContent="Consultando contactos…";try{const r=await fetch("/api/admin?section=leads",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);leadRows=d.leads;$("leads-status").textContent=leadRows.length?leadRows.length+" contactos.":"Aún no hay contactos.";const t=el("table");t.className="table";const h=el("tr");for(const c of["Fecha","Correo","Celular"])h.append(el("th",c));t.append(h);for(const l of leadRows){const tr=el("tr");tr.append(el("td",new Date(l.created_at).toLocaleString("es-CL",{timeZone:"America/Santiago"})),el("td",l.email),el("td",l.telefono));t.append(tr)}$("leads-rows").append(t)}catch(e){$("leads-status").textContent=e.message}}
 $("leads-export").onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"';const csv=["fecha,correo,celular",...leadRows.map(l=>[l.created_at,l.email,l.telefono].map(q).join(","))].join("\n");const a=el("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="contactos.csv";a.click()};
@@ -168,3 +168,35 @@ syncRangeUi();
 (function(){let t="";try{t=localStorage.getItem(TOKEN_KEY)||""}catch{}
  if(!t)return;token=t;$("login").hidden=true;$("panel").hidden=false;syncRangeUi();load();
 })();
+
+async function contactRequest(method, data) {
+  const response = await fetch('/api/admin?section=contact-links', {
+    method, cache:'no-store', headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:data ? JSON.stringify(data) : undefined
+  });
+  const result = await response.json();
+  if (response.status===401) { logout(); throw Error('Sesión vencida'); }
+  if (!response.ok) throw Error(result.error || 'No se pudo actualizar la configuración.');
+  return result.contacts;
+}
+const contactForm = $('contact-links-form');
+const contactSubmit = contactForm.querySelector('button');
+async function loadContactLinks() {
+  contactSubmit.disabled = true;
+  $('contact-links-status').textContent = 'Cargando…';
+  try {
+    const links = await contactRequest('GET');
+    for (const input of contactForm.querySelectorAll('input')) input.value = links[input.name] || '';
+    contactSubmit.disabled = false;
+    $('contact-links-status').textContent = '';
+  } catch (error) { $('contact-links-status').textContent = error.message; }
+}
+contactForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  contactSubmit.disabled = true;
+  try {
+    await contactRequest('PATCH', Object.fromEntries(new FormData(contactForm)));
+    $('contact-links-status').textContent = 'Contactos guardados.';
+  } catch (error) { $('contact-links-status').textContent = error.message; }
+  finally { contactSubmit.disabled = false; }
+});

@@ -80,3 +80,52 @@ html body .np-holiday-v2 a.np-holiday-v2__cta{animation:cta-shiver 3s ease-in-ou
 @keyframes cta-shiver{0%,82%,100%{transform:translateX(0)}87%,95%{transform:translateX(1.5px)}91%{transform:translateX(-1.5px)}}
 @media(max-width:370px){.component-orbits .orbit-stage{width:min(100%,250px)}.duo-dock-images img{width:28px;height:33px}.trust-summary.nb-trust>div{padding-inline:4px}}
 @media(prefers-reduced-motion:reduce){.shipping-columns>b,.trust-medal::after,.week-carousel .store-week,#hero-title [data-type-part]>span,html body .np-holiday-v2 a.np-holiday-v2__cta{animation:none!important}}
+
+#products #berberina .product-link{color:#a41132}
+#catalogo .nb-tag svg{width:18px;height:18px;vertical-align:middle;margin-right:4px}
+.duo-dock-copy strong span{color:#a41132}
+.duo-dock-copy ul{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:clamp(9px,2.5vw,12px)}
+.duo-dock-copy li{display:flex;align-items:center;gap:4px;line-height:1.15}
+.duo-dock-copy li svg{width:13px;height:13px;flex:none;color:#174334}
+.wellness-product-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.wellness-product-links a{padding:9px 18px;border-radius:99px;color:white;background:#a41132;font-weight:800}
+.wellness-product-links a+a{background:#173eaa}
+.wellness-river video{display:block;pointer-events:none}
+.market-cart{display:block;width:26px;height:26px}
+.market-cart .cart-fill,.market-cart .cart-leaf{display:none}
+[data-cart-fill="leaf"] .market-cart .cart-leaf{display:block;stroke:#174334;fill:#9cc592}
+[data-cart-fill="half"] .market-cart .cart-middle,[data-cart-fill="full"] .market-cart .cart-full{display:block;fill:#9cc592;stroke:none}
+[data-cart-fill="full"] .market-cart .cart-full{fill:#399859}
+html[data-tema] #menu.drawer{background:#0b3328;color:#fff9e8}
+html[data-tema] #menu #menu-title{color:#fff9e8;display:flex;gap:7px;align-items:center;margin:0}
+#menu-title img{background:#fffdfa;border-radius:8px;padding:2px;width:34px;height:34px;object-fit:contain}
+#menu .panel-head button{color:#fff9e8;background:#ffffff20}
+#menu[open] nav a{animation:menu-link-in .32s ease both;animation-delay:calc(var(--menu-order,0)*55ms)}
+#menu nav a:nth-child(2){--menu-order:1}#menu nav a:nth-child(3){--menu-order:2}#menu nav a:nth-child(4){--menu-order:3}
+@keyframes menu-link-in{from{opacity:0;transform:translateX(-8px)}}
+.menu-contact h3{color:#fff9e8;margin-bottom:7px}
+[data-social-links]{display:flex;flex-wrap:wrap;gap:7px}
+.social-link{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fff9e8;color:#123328}
+.social-link svg{width:21px;height:21px}
+.social-link .social-tooltip{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:3;padding:3px 6px;border-radius:5px;background:#fff9e8;color:#123328;white-space:nowrap;font-size:11px}
+.social-link:is(:hover,:focus-visible,:active) .social-tooltip{display:block}
+.footer-contact{margin:8px 0 15px}
+html[data-tema] .component-orbits .berberina-orbit{--orbit-bg:#5c0f22;--orbit-glow:#ac1b41;--orbit-accent:#d73354;--orbit-ink:#fff9f3}
+html[data-tema] .component-orbits .magnesio-orbit{--orbit-bg:#102655;--orbit-glow:#1d4598;--orbit-accent:#316dd0}
+.component-orbits .orbit{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(4px,2vw,20px);align-items:center}
+.component-orbits .orbit-wheel,.component-orbits .orbit-viewport{min-width:0}
+.component-orbits .orbit-viewport{--wheel-size:clamp(166px,54vw,365px);overflow:hidden;touch-action:pan-y}
+.component-orbits .orbit-stage{width:var(--wheel-size);left:calc(var(--wheel-size)*-.5 + clamp(26px,8vw,68px));margin:0}
+.component-orbits .orbit-node{--wheel-angle:calc(var(--orbit-index)*51.428571deg + var(--orbit-turn,0deg));left:50%;top:50%;width:clamp(34px,8vw,51px);height:clamp(34px,8vw,51px);background:var(--orbit-bg);transform:translate(-50%,-50%) rotate(var(--wheel-angle)) translateX(calc(var(--wheel-size)*.42)) rotate(calc(-1 * var(--wheel-angle)));transition:transform .48s cubic-bezier(.2,.75,.32,1),background .2s}
+.component-orbits .orbit-node.is-active{color:var(--orbit-bg);background:#fff;border-color:#fff;z-index:1}
+.component-orbits .orbit-node span{display:none}
+.component-orbits .orbit-node svg{height:20px;width:20px}
+.component-orbits .orbit-controls{display:flex;gap:6px;justify-content:center}
+.component-orbits .orbit-controls button{width:39px;height:39px;border-radius:50%;border:1px solid #fff9;background:#ffffff19;color:#fff;font-size:23px;line-height:1}
+.component-orbits .orbit-card figure img{height:clamp(85px,27vw,230px)}
+.component-orbits .orbit-copy{padding:10px}
+.component-orbits .orbit-copy h3{font-size:clamp(14px,4vw,24px)}
+.component-orbits .orbit-copy h3+p,.component-orbits .orbit-benefit{font-size:clamp(11px,3.3vw,15px);line-height:1.35}
+.component-orbits .orbit-icon{display:none}
+.component-orbits .orbit-card figcaption{font-size:9px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){#menu[open] nav a,.component-orbits .orbit-node{animation:none;transition:none}}

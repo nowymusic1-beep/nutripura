@@ -1,3 +1,4 @@
+import { normalizeContacts, readContacts } from "../lib/contact-links.js";
 import {readPrices,validPrice,DEFAULT_PRICES,validPromotions,baseFromWeb,webOf} from "../lib/storefront-prices.js";
 import {signFlowParams} from "../lib/flow-utils.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
@@ -152,6 +153,19 @@ export async function admin(req,res){
  if(!((passOk&&allowed.has(session.user))||(googleOn&&emails.has(session.user)))||!Number.isFinite(session.exp)||session.exp<=Date.now())return res.status(401).json({error:"Sesión vencida"});
  const db=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,options);
  const url=new URL(req.originalUrl,"https://www.nutricionpura.cl");
+ if(url.searchParams.get("section")==="contact-links"){
+  if(req.method==="GET"){
+   try{return res.json({contacts:await readContacts(db)});}
+   catch{return res.status(503).json({error:"Falta habilitar la configuración de contactos en Supabase."});}
+  }
+  if(!origin)return res.status(403).json({error:"Origen no autorizado"});
+  let links;
+  try{links=normalizeContacts(typeof req.body==="string"?JSON.parse(req.body):req.body);}
+  catch(e){return res.status(400).json({error:e.message});}
+  const {error}=await db.from("np_contact_links").upsert({id:1,links});
+  if(error)return res.status(503).json({error:"No se pudo guardar la configuración de contactos."});
+  return res.json({contacts:links});
+ }
  if(url.searchParams.get("section")==="health"){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
   return res.json(await health(db));

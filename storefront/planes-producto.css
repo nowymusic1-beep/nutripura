@@ -1,0 +1,18 @@
+.detail-plan{max-width:730px;margin:28px auto;padding:20px 16px;color:#123328;background:#f5f7f2;border-radius:14px}
+.detail-plan h2{margin:0 0 10px}.detail-plan p{margin:0 0 12px}
+.detail-plan .slide-track{min-width:0;overflow:hidden}
+.detail-plan [hidden]{display:none!important}
+.detail-plan .store-week{border:1px solid #cbdacf;border-radius:12px;overflow:hidden;background:#fff}
+.detail-plan .store-week header{display:grid;position:static;grid-template-columns:1fr;justify-items:start;gap:5px;height:auto;padding:12px;background:#123328;color:#fff3d9}
+.detail-plan.magnesio-plan .store-week header{background:#142e68}
+.detail-plan .store-week-number{background:#ffd33f;color:#171519;padding:3px 8px;border-radius:20px;font-weight:800}
+.detail-plan .store-week figure{margin:0}
+.detail-plan .store-week figure img{width:100%;display:block;max-height:235px;object-fit:cover}
+.detail-plan .store-week figcaption{padding:4px 8px;font-size:12px;color:#4b6050}
+.detail-plan .store-week-inner>div,.detail-plan .magnesium-week .store-week-inner{padding:12px}
+.detail-plan .store-week-inner p{margin:0}
+.detail-plan .week-pages,.detail-plan .slide-controls{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0}
+.detail-plan button{width:40px;height:40px;border-radius:50%;border:1px solid #cbdacf;background:#fff;color:#123328;font:inherit;cursor:pointer}
+.detail-plan button[aria-pressed="true"]{background:#123328;color:#fff}
+.detail-plan button:disabled{opacity:.36;cursor:default}
+.detail-plan .store-guide-link{color:#174334;text-decoration:underline;font-weight:800}
