@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advertorial Animado Nutre Pure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&amp;family=Montserrat:wght@700;800;900&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+/* Layout: hero animado, escenas SVG vectoriales, tarjetas de evidencia, testimonios reales (inbox), ingredientes, botón fijo + cajón */
+:root{--green:#2f6b45;--green2:#4c9a67;--soft:#e8f1ea;--gold:#b8903a;--navy:#14274a;--ink:#1d2430;--bg:#fff;--muted:#5b6575;--line:#dfe5e0;--display:'Fraunces',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif}
+:root[data-theme="dark"]{--bg:#0f1713;--ink:#eaf0ec;--muted:#a3b0a8;--line:#27352d;--soft:#17261d;--green:#6fbf8a;--green2:#6fbf8a;--navy:#cfdcff;--gold:#d8b25c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body);padding-bottom:84px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+.ad{background:var(--navy);color:#fff;font-size:13px;text-align:center;padding:6px 12px}
+:root[data-theme="dark"] .ad,:root:not([data-theme="light"]) .ad{color:#0f1713}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:32px;color:var(--navy)}h2{font-size:25px;color:var(--navy);margin-top:1.7em}h3{font-size:19px}
+.sub{color:var(--muted)}
+.scene{display:block;width:100%;height:auto;border-radius:16px;background:var(--soft);margin:16px 0}
+.cap{font-size:14px;color:var(--muted);margin:-8px 0 14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-bottom:6px}
+.g{background:#dff1e4;color:#1f5a35}.y{background:#fff4d9;color:#7a5a10}.r{background:#e8ecf7;color:#2b3f73}
+.remember{border-left:4px solid var(--gold);padding:4px 12px;font-weight:600;margin-top:10px}
+.note{font-size:14px;color:var(--muted)}
+.cta{display:block;width:100%;background:var(--green);color:#fff;font:700 18px var(--body);border:0;border-radius:12px;padding:14px;min-height:50px;cursor:pointer;margin:14px 0;text-align:center;text-decoration:none}
+:root[data-theme="dark"] .cta{color:#0f1713}
+.alt{background:transparent;color:var(--green);border:2px solid var(--green)}
+.cta{transition:transform .15s}.cta:active{transform:scale(.98)}
+.pulse{animation:pl 2.4s ease-in-out infinite}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(47,107,69,.35)}50%{box-shadow:0 0 0 10px rgba(47,107,69,0)}}
+.slot{border:2px dashed var(--green);border-radius:14px;background:var(--soft);padding:16px;text-align:center;font-size:15px;min-height:150px;display:grid;place-items:center}
+.slot b{display:block;color:var(--green);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.inbox{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--bg)}
+.inbox .top{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--green)}
+.bub{background:var(--soft);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;background:var(--soft);color:var(--muted);border-radius:99px;padding:3px 9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.ing{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}.ing h3{font-size:17px;color:var(--green);margin-bottom:.2em}
+details{border-bottom:1px solid var(--line);padding:8px 0}summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.stock{display:none;font-weight:700;color:#9a3b1c}
+footer{font-size:13px;color:var(--muted);padding:24px 0}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.sticky .cta{margin:0 auto;max-width:680px}
+#buyMenu{position:fixed;inset:0;z-index:50;display:none}#buyMenu.open{display:block}
+#buyMenu .back{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#buyMenu .sheet{position:absolute;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.close{float:right;background:none;border:0;font-size:28px;color:var(--ink);min-width:44px;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}svg animate,svg animateMotion{display:none}}
+
+:root{color-scheme:light;--green:#174334;--green2:#246449;--soft:#edf2e9;--gold:#ab782d;--navy:#123328;--ink:#171519;--bg:#fffefd;--muted:#4d5f50;--line:#e7e4df;--display:"Montserrat",Arial,sans-serif;--body:"Nunito Sans",Arial,sans-serif;--berry:#752535}
+body{background:linear-gradient(#f6f8f4,#fffefd 24rem);font-size:17px}
+.wrap{max-width:780px;padding-inline:clamp(18px,4vw,34px)}
+.ad,:root:not([data-theme="light"]) .ad{background:#102d23;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:9px 16px}
+.brand-bar{display:grid;place-items:center;min-height:55px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand-bar a{font-size:clamp(24px,5vw,33px);font-weight:900;letter-spacing:-.075em;color:var(--ink);text-decoration:none}
+.brand-bar span{color:var(--green)}
+.scene{background:#edf2e9;border:1px solid #17433422;border-radius:16px}
+h2{font-size:clamp(26px,5vw,39px);letter-spacing:-.045em}
+h3{font-weight:800;letter-spacing:-.025em}
+.cta{width:min(100%,400px);margin:16px auto;border-radius:100px;background:var(--green);color:white;font-size:15px;position:relative;overflow:hidden;transition:background .22s,transform .22s,box-shadow .22s}
+.cta:hover{background:#246449;box-shadow:0 7px 18px #17433430;transform:translateY(-2px)}
+.cta:active{transform:scale(.98)}
+.alt{color:var(--green);background:transparent}.alt:hover{color:white}
+.pulse{animation:none}
+.cta::after{position:absolute;inset:0;content:"";background:linear-gradient(115deg,transparent 42%,#fff3 50%,transparent 58%);transform:translateX(-105%);pointer-events:none}
+.cta:hover::after{animation:shine .65s ease-out}
+@keyframes shine{to{transform:translateX(105%)}}
+.card,.ing,details{background:#fffefd;transition:box-shadow .25s,border-color .25s}
+.card,.ing{box-shadow:0 3px 12px #12332809}
+.card:hover,.ing:hover{border-color:#ab782d80;box-shadow:0 7px 20px #12332814}
+summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:var(--green);font-size:1.3em}details[open] summary::after{content:"−"}
+.product-scene{position:relative;overflow:hidden;display:grid;place-items:center;min-height:305px;margin:16px 0;border-radius:16px;background:radial-gradient(ellipse at 53% 38%,#fff5dd,#f4e5e3 60%,#d6b4aa)}
+.product-scene img{height:248px;width:auto;display:block;position:relative;filter:drop-shadow(12px 13px 8px #451a245a)}
+.product-scene::before{content:"";position:absolute;bottom:19px;width:150px;height:20px;border-radius:50%;background:#75253555;filter:blur(9px)}
+.sticky{background:#fffefdee;backdrop-filter:blur(12px)}
+#buyMenu .sheet{max-height:90dvh;overflow:auto;animation:up .4s cubic-bezier(.2,.75,.25,1)}
+@keyframes enter{from{opacity:.18;transform:translateY(var(--rise,16px))}to{opacity:1;transform:none}}
+[data-reveal].shown{animation:enter .72s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--delay,0ms)}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
+
+:root{--berry:#a41132;--blue:#173caf;--holiday-gold:#ffd33f;--cream:#fff0d7;--pine:#091811}
+.ad,:root:not([data-theme="light"]) .ad{background:var(--holiday-gold);color:#171519}
+.brand-bar a{font-family:"Barlow Condensed",sans-serif;letter-spacing:.012em;color:var(--berry)}.brand-bar span{color:var(--blue)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;position:relative;isolation:isolate;text-align:left;background:var(--pine);padding:0;min-height:clamp(470px,47vw,710px)}
+.hero .wrap{position:relative;z-index:2;width:100%;max-width:700px;padding:clamp(30px,5.5vw,94px);padding-right:0}
+.hero h1{text-wrap:initial;color:var(--cream);margin:0;max-width:13ch;font-size:clamp(37px,5.25vw,80px);line-height:.99}
+.hero h1 em{color:#ffd789;font-size:.87em;line-height:1;margin-top:.18em}
+.hero .sub{color:#f5e7d5;margin:20px 0;max-width:40ch}
+.hero .cta{width:fit-content;margin:0;padding-inline:24px}
+.cta{background:#98243c;border:1px solid #d3a967;color:#fff0d7}
+.cta:hover{background:#ac2c48}.cta.alt{color:#7d2034;background:transparent}.cta.alt:hover{background:#98243c;color:var(--cream)}
+.sticky{background:#fffdfaee}
+.hero-art{position:absolute;inset:0 0 0 40%;overflow:hidden;margin:0;z-index:0}
+.hero-art img,.hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-art img{object-fit:cover;object-position:center 52%;animation:photo-in 1.1s cubic-bezier(.2,.7,.3,1) both}
+.hero-art canvas{pointer-events:none}
+.hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--pine),#09181100 32%);pointer-events:none}
+@keyframes photo-in{from{transform:scale(1.035)}}
+@media(max-width:700px){
+  .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}
+  .hero .wrap{padding:32px 22px 16px}
+  .hero h1{font-size:clamp(38px,8vw,55px)}
+  .hero-art{position:relative;inset:auto;aspect-ratio:1.5;order:1}
+  .hero-art::after{background:linear-gradient(180deg,var(--pine),#09181100 18%)}
+}
+
+.grid{gap:14px;margin:18px 0}
+@media(max-width:570px){.grid{grid-template-columns:1fr}}
+.ing{display:flex;flex-direction:column;justify-content:flex-end;min-height:195px;padding:20px;border:1px solid #b69a64;border-radius:16px;color:#fff8e9;background:#123328;position:relative;isolation:isolate;overflow:hidden}
+.ing::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071610ed 0%,#071610cb 39%,#07161066 76%,#07161033),linear-gradient(0deg,#071610b0,transparent 74%),var(--photo) center right/cover no-repeat;transition:transform .45s ease}
+.ing:hover::before{transform:scale(1.045)}
+.ing h3{font-size:clamp(19px,4vw,25px);color:#ffdc92;margin:0 0 6px}
+.ing p{margin:0;max-width:30ch;line-height:1.45}
+.photo-credits{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.photo-credits ul{padding-left:22px}.photo-credits li+li{margin-top:5px}
+</style>
+</head>
+<body>
+<div class="ad">Información comercial patrocinada por Nutre Pure</div>
+
+<div class="brand-bar"><a href="./">NUTRICIÓN<span> PURA</span></a></div>
+<header class="hero">
+  <div class="wrap">
+    <h1>Berberina: lo que la ciencia sabe <em>y cómo decidir con calma</em></h1>
+    <p class="sub">Una guía clara sobre cómo tu cuerpo usa la energía de los alimentos y por qué este compuesto vegetal despierta tanto interés en la investigación.</p>
+    <button class="cta" data-buy>Ver disponibilidad</button>
+  </div>
+  <figure class="hero-art">
+    <img src="img/berberina-navidad.webp" alt="Frasco rojo de Berberina Nutre Pure sobre nieve, entre ramas de pino y luces doradas" width="1536" height="1024" fetchpriority="high">
+    <canvas aria-hidden="true"></canvas>
+  </figure>
+</header>
+
+<main class="wrap">
+  <h2>¿Qué pasa en tu cuerpo después de almorzar?</h2>
+  <p>Comes, y tu cuerpo convierte los carbohidratos en glucosa. La insulina la lleva a las células, que la usan como energía. Cuánto tarda eso varía de una persona a otra.</p>
+
+  <!-- Escena 2: glucosa, insulina, AMPK -->
+  <svg class="scene" viewBox="0 0 400 200" role="img" aria-label="Glucosa viaja por un vaso sanguíneo hacia las células mientras la AMPK actúa como semáforo">
+    <rect x="0" y="80" width="400" height="40" fill="#e9c9c4" opacity=".6"/>
+    <text x="8" y="74" font-size="11" fill="currentColor">Sangre</text>
+    <g fill="#b8903a">
+      <circle r="6"><animateMotion dur="6s" repeatCount="indefinite" path="M-10 100 L410 100"/></circle>
+      <circle r="6"><animateMotion dur="6s" begin="-2s" repeatCount="indefinite" path="M-10 100 L410 100"/></circle>
+      <circle r="6"><animateMotion dur="6s" begin="-4s" repeatCount="indefinite" path="M-10 100 L410 100"/></circle>
+    </g>
+    <g>
+      <circle cx="120" cy="165" r="26" fill="#4c9a67"/><text x="120" y="169" font-size="11" text-anchor="middle" fill="#fff">Célula</text>
+      <circle cx="280" cy="165" r="26" fill="#4c9a67"/><text x="280" y="169" font-size="11" text-anchor="middle" fill="#fff">Célula</text>
+      <path d="M120 121 L120 139" stroke="#14274a" stroke-width="3" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.2s" repeatCount="indefinite"/></path>
+      <path d="M280 121 L280 139" stroke="#14274a" stroke-width="3" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.2s" repeatCount="indefinite"/></path>
+    </g>
+    <g transform="translate(350 20)">
+      <rect width="34" height="62" rx="8" fill="#14274a"/>
+      <circle cx="17" cy="14" r="8" fill="#a33"><animate attributeName="fill" values="#a33;#442;#a33" dur="5s" repeatCount="indefinite"/></circle>
+      <circle cx="17" cy="31" r="8" fill="#cc9"><animate attributeName="fill" values="#442;#cc9;#442" dur="5s" repeatCount="indefinite"/></circle>
+      <circle cx="17" cy="48" r="8" fill="#3c8"><animate attributeName="fill" values="#133;#3c8;#133" dur="5s" repeatCount="indefinite"/></circle>
+    </g>
+    <text x="270" y="30" font-size="11" fill="currentColor" text-anchor="middle">AMPK: el "semáforo"</text>
+  </svg>
+  <p class="cap">Analogía visual: las gotas doradas son glucosa, las flechas son la insulina abriendo paso y el semáforo representa a la enzima AMPK, que ayuda a regular el uso de energía.</p>
+
+  <h2>Qué es la berberina</h2>
+  <p>Es un alcaloide natural presente en plantas como <em>Berberis</em>, usado desde hace siglos en medicinas tradicionales. La investigación moderna la estudia por su relación con la AMPK y el metabolismo.</p>
+  <svg class="scene" viewBox="0 0 400 160" role="img" aria-label="Representación esquemática de anillos moleculares">
+    <g fill="none" stroke="#2f6b45" stroke-width="3" stroke-linejoin="round">
+      <polygon points="90,80 110,46 150,46 170,80 150,114 110,114"><animate attributeName="stroke" values="#2f6b45;#b8903a;#2f6b45" dur="6s" repeatCount="indefinite"/></polygon>
+      <polygon points="170,80 190,46 230,46 250,80 230,114 190,114"><animate attributeName="stroke" values="#2f6b45;#b8903a;#2f6b45" dur="6s" begin="1s" repeatCount="indefinite"/></polygon>
+      <polygon points="250,80 270,46 310,46 330,80 310,114 270,114"><animate attributeName="stroke" values="#2f6b45;#b8903a;#2f6b45" dur="6s" begin="2s" repeatCount="indefinite"/></polygon>
+    </g>
+    <text x="200" y="146" font-size="11" text-anchor="middle" fill="currentColor">Representación esquemática, no es la estructura exacta</text>
+  </svg>
+  <p><b>Ojo:</b> un ingrediente con estudios no es lo mismo que un producto específico. Por eso te mostramos la evidencia con sus límites.</p>
+
+  <h2>El semáforo de la evidencia</h2>
+  <div class="card"><span class="tag g">Evidencia clínica disponible</span>
+    <h3>Glucosa en ayunas</h3><p>Hay ensayos y revisiones en humanos, sobre todo en personas con alteraciones glucémicas.</p>
+    <p class="note"><b>Límites:</b> dosis y poblaciones distintas; estudios con berberina sola en cápsulas.</p>
+    <div class="remember">Hay investigación, pero no es una promesa para todos.</div></div>
+  <div class="card"><span class="tag y">Evidencia limitada o preliminar</span>
+    <h3>Colesterol LDL, peso corporal y digestión</h3><p>Resultados modestos o mixtos, con muestras pequeñas.</p>
+    <p class="note"><b>Límites:</b> no es un quemador de grasa. Puede causar gases, náuseas, diarrea o estreñimiento.</p></div>
+  <div class="card"><span class="tag r">Evidencia insuficiente o preclínica</span>
+    <h3>Antioxidantes, inflamación, microbiota, tiroides</h3><p>Mucho viene de laboratorio o animales. No se traslada directo a personas, y no trata el hipotiroidismo ni reemplaza medicamentos.</p></div>
+  <button class="cta alt" data-buy>Conoce la fórmula completa</button>
+
+  <h2>Nutre Pure Blood Sugar Complex</h2>
+  <figure class="product-scene"><img src="img/berberina.png" alt="Gotario rojo de Berberina Nutre Pure" width="345" height="1034" loading="lazy"></figure>
+  <p class="note">Ingredientes a confirmar con la etiqueta oficial. No existen estudios sobre esta combinación exacta, así que no afirmamos que potencie nada.</p>
+  <div class="grid">
+    <article class="ing" style="--photo:url(img/ingredientes/agracejo.webp)"><h3>Berberina</h3><p>Alcaloide vegetal investigado en metabolismo de glucosa.</p></article>
+    <article class="ing" style="--photo:url(img/ingredientes/canela.webp)"><h3>Canela de Ceilán</h3><p>Corteza de <em>Cinnamomum verum</em>, rica en compuestos aromáticos.</p></article>
+    <article class="ing" style="--photo:url(img/ingredientes/cromo.webp)"><h3>Cromo</h3><p>Mineral traza con papel nutricional en el metabolismo de macronutrientes.</p></article>
+    <article class="ing" style="--photo:url(img/ingredientes/melon-amargo.webp)"><h3>Melón amargo</h3><p>Fruto vegetal usado en cocina y medicina tradicional asiática.</p></article>
+    <article class="ing" style="--photo:url(img/ingredientes/curcuma.webp)"><h3>Cúrcuma</h3><p>Raíz con curcuminoides, compuestos vegetales ampliamente estudiados.</p></article>
+    <article class="ing" style="--photo:url(img/ingredientes/ginseng.webp)"><h3>Panax ginseng</h3><p>Raíz de uso histórico en Asia oriental.</p></article>
+    <article class="ing" style="--photo:url(img/ingredientes/konjac.webp)"><h3>Glucomanano</h3><p>Fibra soluble; tomar con suficiente agua y seguir la etiqueta.</p></article>
+  </div>
+
+  <details class="photo-credits"><summary>Créditos de las fotos de ingredientes</summary><ul><li><a href="https://commons.wikimedia.org/wiki/File:Berberis_vulgaris_-_img_19287.jpg">Berberis vulgaris - img 19287.jpg</a> · Pmau · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Cinnamomum_verum_spices.jpg">Cinnamomum verum spices.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Chromium_crystals_and_1cm3_cube.jpg">Chromium crystals and 1cm3 cube.jpg</a> · Alchemist-hp · <a href="https://artlibre.org/licence/lal/en/">FAL</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Bittermelloncloseup.jpg">Bittermelloncloseup.jpg</a> · FlyingToaster · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg">Curcuma longa roots.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Insam_(ginseng).jpg">Insam (ginseng).jpg</a> · 국립국어원 · <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/">CC BY-SA 2.0 KR</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Amorphophallus_konjac_knolle.jpg">Amorphophallus konjac knolle.jpg</a> · Sebastian Stabinger · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li></ul></details>
+
+  <h2>Seguridad y preguntas frecuentes</h2>
+  <details><summary>¿Puede causar molestias?</summary><p>Sí: gases, náuseas, diarrea, dolor abdominal o estreñimiento.</p></details>
+  <details><summary>¿Y si uso medicamentos o tengo diabetes o hipotiroidismo?</summary><p>Consulta antes con tu médico. Puede haber interacciones y no reemplaza ningún tratamiento.</p></details>
+  <details><summary>¿Embarazo y lactancia?</summary><p>No se recomienda sin indicación médica.</p></details>
+  <details><summary>¿Cómo se usa el gotario?</summary><p>Según la etiqueta. No traspases dosis de estudios con cápsulas a un líquido.</p></details>
+  <details><summary>¿Cómo reconocer un suplemento de calidad?</summary><p>Etiqueta completa, registro sanitario, lote, fabricante y atención al cliente accesible.</p></details>
+
+  <p class="stock" id="stock"></p>
+  <button class="cta pulse" data-buy>Comprar en nuestra tienda oficial</button>
+  <footer>Información publicitaria y educativa. Referencias científicas pendientes de insertar con enlace y fecha (PubMed, NIH, NCCIH).</footer>
+</main>
+
+<div class="sticky"><button class="cta" data-buy>Comprar ahora</button></div>
+
+<div id="buyMenu" role="dialog" aria-modal="true" aria-labelledby="bt">
+  <div class="back" data-close></div>
+  <div class="sheet">
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h3 id="bt">¿Dónde quieres comprar?</h3>
+    <a class="cta" href="https://www.nutricionpura.cl/" target="_blank" rel="noopener">Tienda oficial Nutre Pure</a>
+    <a class="cta alt" href="https://meli.la/1xmrdwc" target="_blank" rel="noopener">Comprar por Mercado Libre</a>
+    <p class="note">Revisa en cada tienda las condiciones de despacho y los medios de pago.</p>
+  </div>
+</div>
+
+<script>
+var STOCK_REAL=null; /* solo inventario real; null = oculto */
+if(STOCK_REAL!==null){var s=document.getElementById('stock');s.textContent='Quedan '+STOCK_REAL+' unidades disponibles';s.style.display='block'}
+var menu=document.getElementById('buyMenu');
+var opener;
+function closeBuy(){if(!menu.classList.contains('open'))return;menu.classList.remove('open');document.body.style.overflow='';opener.focus()}
+document.addEventListener('click',function(e){
+  if(e.target.closest('[data-buy]')){opener=e.target.closest('[data-buy]');menu.classList.add('open');document.body.style.overflow='hidden';menu.querySelector('.close').focus()}
+  else if(e.target.closest('[data-close]'))closeBuy();
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuy()});
+
+var reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+var scenes=Array.from(document.querySelectorAll('svg.scene'));
+function syncMotion(){scenes.forEach(function(scene){
+  if(reducedMotion.matches || !scene.dataset.visible)scene.pauseAnimations();
+  else scene.unpauseAnimations();
+})}
+syncMotion();
+reducedMotion.addEventListener('change',syncMotion);
+if('IntersectionObserver' in window){
+  var sceneObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){entry.target.dataset.visible=entry.isIntersecting?'yes':''});
+    syncMotion();
+  });
+  scenes.forEach(function(scene){sceneObserver.observe(scene)});
+  var revealObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){if(entry.isIntersecting){
+      entry.target.classList.add('shown');
+      revealObserver.unobserve(entry.target);
+    }});
+  },{threshold:.12});
+  document.querySelectorAll('main > :not(.stock), .ing').forEach(function(el,index){
+    el.dataset.reveal='';
+    el.style.setProperty('--delay',String((index%3)*38)+'ms');
+    revealObserver.observe(el);
+  });
+}else{scenes.forEach(function(scene){scene.dataset.visible='yes'});syncMotion()}
+document.addEventListener('keydown',function(event){
+  if(event.key!=='Tab'||!menu.classList.contains('open'))return;
+  var controls=menu.querySelectorAll('button,a[href]');
+  var first=controls[0],last=controls[controls.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+});
+</script>
+<script src="advertorial-navidad.js" defer></script>
+</body>
+</html>
