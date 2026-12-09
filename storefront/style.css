@@ -616,3 +616,44 @@ body:has(.duo-dock) .marketing-consent{bottom:calc(68px + env(safe-area-inset-bo
 .store-guide-link{display:inline-block;padding-top:8px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:590px){.store-wellness .wellbeing-layout{grid-template-columns:1fr}.store-wellness .wellbeing-photos img{aspect-ratio:1.06}}
 @media(max-width:380px){.store-week-inner{grid-template-columns:1fr}.store-week summary strong{font-size:14px}}
+
+/* Product plans, ingredient cards and the duo shipping tag */
+.duo-dock [data-add-duo]{position:relative;overflow:visible}
+.duo-shipping{position:absolute;right:-2px;top:-9px;transform:rotate(7deg);padding:2px 5px;border-radius:3px;background:#8e1d38;color:#fff5d8;font:800 clamp(8px,2.6vw,11px)/1.15 "Nunito Sans",sans-serif;white-space:nowrap;box-shadow:0 2px 4px #17151930}
+.plan-chooser{border:0;margin:0;padding:0;min-inline-size:0}
+.plan-chooser legend{font-weight:800;margin-bottom:7px}
+.plan-chooser>input{position:absolute;opacity:0;width:1px;height:1px}
+.plan-chooser>label{display:inline-grid;place-items:center;min-height:44px;padding:5px 15px;border:1px solid #b8c9bc;border-radius:99px;font-weight:800;cursor:pointer;margin:0 4px 12px 0}
+.plan-chooser>input:focus-visible+label{outline:3px solid #508b60;outline-offset:2px}
+#elige-berberina:checked+label{background:#a41132;color:#fff;border-color:#a41132}
+#elige-magnesio:checked+label{background:#173caf;color:#fff;border-color:#173caf}
+#elige-berberina:not(:checked)~.plan-berberina,#elige-magnesio:not(:checked)~.plan-magnesio{display:none}
+.store-wellness .plan-panel h3{margin:0 0 5px}
+.np-carousel{--card-width:min(86cqi,410px);width:100%;min-width:0;container-type:inline-size}
+.np-carousel .slide-track{display:flex;align-items:stretch;gap:12px;overflow:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:4px calc((100% - var(--card-width))/2) 10px;margin:0;list-style:none}
+.np-carousel .slide-track>*{flex:0 0 var(--card-width);min-width:0;scroll-snap-align:center}
+.slide-controls{display:flex;gap:11px;justify-content:center;align-items:center;padding:4px}
+.slide-controls button{width:44px;height:44px;border-radius:50%;border:1px solid #cad6cc;background:#fff;color:#123328;font-size:25px;line-height:1}
+.slide-controls button:disabled{opacity:.38;cursor:default}.slide-controls span{min-width:44px;text-align:center;font-size:13px}
+.week-carousel .store-week{margin:0;background:#fff;border:1px solid #cbdacf;box-shadow:0 3px 11px #12332816}
+.week-carousel .store-week header{position:static;display:grid;grid-template-columns:1fr;justify-items:start;align-content:center;gap:6px;height:auto;min-height:80px;padding:12px;background:#123328;color:#fff3d9;border:0}
+.week-carousel .store-week-number{background:#ffd33f;color:#171519}
+.week-carousel .store-week-inner{display:grid;grid-template-columns:1fr;gap:0;padding:0}
+.week-carousel .store-week-inner figure{border-radius:0}
+.week-carousel .store-week-inner figure img{aspect-ratio:2.15;object-fit:cover}
+.week-carousel .store-week-inner>div,.week-carousel .magnesium-week .store-week-inner{padding:12px}
+.week-carousel .magnesium-week header{background:#152d67}
+.ingredient-heading{margin:18px 0 6px}
+
+.ingredient-picker{max-width:820px;margin:0 auto 22px}
+.ingredient-picker .ingredient-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.ingredient-options button{display:grid;justify-items:center;align-content:center;gap:5px;min-height:82px;padding:6px 3px;background:#f9fcf5;border:1px solid #d1dfd1;border-radius:10px;color:#123328;font:800 clamp(11px,2.9vw,15px)/1.18 "Nunito Sans",sans-serif;overflow-wrap:anywhere}
+.ingredient-options button[aria-pressed="true"]{background:#dcead8;border-color:#174334;box-shadow:inset 0 -2px #174334}
+.nb-benefits .ingredient-options button i{display:grid;place-items:center;margin:0;width:34px;height:34px;background:#e4f0df;color:#174334}.ingredient-options button svg{width:20px;height:20px}
+.ingredient-display{position:relative;isolation:isolate;display:grid;align-items:end;min-height:clamp(220px,40vw,345px);overflow:hidden;border-radius:15px;background:#123328;color:#fff5de;text-align:left}
+.ingredient-display::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#071811fa 0%,#0718119c 24%,#07181112 76%),var(--ingredient-photo) center 37%/cover no-repeat;animation:ingredient-arrival .4s ease-out both}
+.ingredient-display-copy{padding:16px 20px}.ingredient-display h4{margin:0 0 4px;font-size:clamp(20px,5vw,31px);line-height:1.1}.nb-benefits .ingredient-display small{color:#fff5de}
+.ingredient-display .ing-link{text-decoration-color:#ffd33f}.ingredient-display .ing-link:hover,.ingredient-display .ing-link:focus-visible{color:#123328}
+@keyframes ingredient-arrival{from{opacity:.5;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media(min-width:660px){.ingredient-picker:first-of-type .ingredient-options{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.ingredient-display::before{animation:none}}
