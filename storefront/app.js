@@ -70,8 +70,25 @@ function loadMetaPixel() {
   t.src=v;s=b.getElementsByTagName(e)[0];
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
-  window.fbq('init', META_PIXEL_ID);
+  window.fbq('init', META_PIXEL_ID, metaUserData());
   window.fbq('track', 'PageView');
+}
+// Coincidencias avanzadas manuales: el píxel aplica SHA-256 a em/ph antes de enviarlos.
+function metaUserData() {
+  let l = null;
+  try { l = lead(); } catch { /* lead aún no definido */ }
+  if (!l) return {};
+  const data = {};
+  const email = String(l.email || '').trim().toLowerCase();
+  const phone = String(l.phone || '').replace(/\D/g, '').replace(/^56/, '');
+  if (email) data.em = email;
+  if (phone) data.ph = '56' + phone;
+  return data;
+}
+function refreshMetaAdvancedMatching() {
+  if (marketingConsent !== 'granted' || typeof window.fbq !== 'function') return;
+  const data = metaUserData();
+  if (data.em || data.ph) window.fbq('init', META_PIXEL_ID, data);
 }
 const NP_EVENTOS = { ViewContent: 'ver_producto', AddToCart: 'agregar_carrito', InitiateCheckout: 'iniciar_pago', Purchase: 'compra' };
 function trackMeta(eventName, data, eventId) {
@@ -266,6 +283,7 @@ function leadForm(after) {
     if (error) { box.textContent = error; box.hidden = false; return; }
     memoryLead = { email, phone };
     save(LEAD_KEY, memoryLead);
+    refreshMetaAdvancedMatching();
     try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ lead: Object.assign({ email, phone, pagina: location.pathname }, window.npIds ? window.npIds() : {}) }) }).catch(() => {}); } catch {}
     after();
   });
@@ -1031,7 +1049,7 @@ fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {
     const err=form.querySelector('.wp-err');
     if(error){err.textContent=error;err.hidden=false;return;}
     err.hidden=true;
-    memoryLead={email,phone};save(LEAD_KEY,memoryLead);
+    memoryLead={email,phone};save(LEAD_KEY,memoryLead);refreshMetaAdvancedMatching();
     try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({lead:Object.assign({email,phone,pagina:location.pathname,origen:'popup'},window.npIds?window.npIds():{})})}).catch(()=>{});}catch{}
     done();
   });
