@@ -42,23 +42,21 @@
 .duo-dock-images img{width:40px;height:40px;object-fit:contain}
 .duo-dock .pill{position:relative;overflow:visible}
 .duo-dock-copy strong{font-size:clamp(11px,3.1vw,16px)}.duo-dock-copy span{font-size:clamp(9px,2.55vw,12px);line-height:1.16}
-.component-orbits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:13px;margin:15px auto 0;max-width:780px}
-.component-orbits .orbit-section{border-radius:16px;padding:16px 11px;color:var(--orbit-ink);min-width:0}
-.component-orbits .orbit-section>h3{color:inherit;margin:0;text-align:center;font-size:22px}
-.component-orbits .orbit{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-.component-orbits .orbit-stage{width:min(100%,275px)}
-.component-orbits .orbit-node{width:46px;height:46px}
-.component-orbits .orbit-node span{display:none}
-.component-orbits .orbit-node.is-active::after{inset:-4px;animation-iteration-count:2}
-.component-orbits .orbit-card{display:flex;align-items:center;justify-content:start;border-radius:11px;min-height:145px;box-shadow:none;text-align:left}
-.component-orbits .orbit-card figure{flex:0 0 clamp(70px,24%,112px);padding:7px;background:#f1f4ee;align-self:stretch;display:grid;align-content:center}
-.component-orbits .orbit-card figure img{height:86px;object-fit:contain;aspect-ratio:auto}
-.component-orbits .orbit-card figcaption{position:static;background:none;color:#455448;padding:4px 0 0;font-size:9px;line-height:1.15;overflow-wrap:anywhere}
-.component-orbits .orbit-card figcaption a{color:#455448}
-.component-orbits .orbit-copy{padding:10px;min-width:0}
-.component-orbits .orbit-copy h3{font-size:17px;color:#123328}
-.component-orbits .orbit-copy h3+p,.component-orbits .orbit-count,.component-orbits .orbit-benefit{font-size:11px;line-height:1.3}
-.component-orbits .orbit-icon{display:none}
+
+.component-orbits{display:grid;gap:16px;scroll-margin-top:70px}
+html[data-tema] .component-orbits .orbit-section{--orbit-bg:#0c3023;--orbit-glow:#1d644f;--orbit-accent:#319a58;--orbit-ink:#fffaf1;padding:clamp(27px,5vw,52px) 18px}
+.component-orbits .orbit-section>header{position:static;display:block;height:auto;padding:0;background:none;border:0;margin:0 auto 18px}
+.component-orbits .orbit-section h2{max-width:24ch;margin:0 auto;color:#fffaf1;text-wrap:balance}
+.component-orbits .orbit-section h2 em{margin-top:5px;color:#c7e5d5}
+.component-orbits .orbit{max-width:900px;gap:18px;justify-content:center}
+.component-orbits .orbit-stage{width:min(100%,360px)}
+.component-orbits .orbit-card{max-width:420px;text-align:left}
+.component-orbits .orbit-card figure img{height:clamp(145px,30vw,210px);aspect-ratio:auto}
+.component-orbits .orbit-copy h3{font-size:clamp(18px,4vw,26px)}
+.component-orbits .orbit-cta{margin-top:18px}
+html[data-tema] .component-orbits .orbit-cta .pill{background:linear-gradient(#ffdf58,#ffc420)!important;color:#211903;border:2px solid #fff1a6}
+html[data-tema] .component-orbits .orbit-cta .pill:hover{background:#ffe676!important}
+@media(max-width:560px){.component-orbits .orbit-stage{width:min(100%,285px)}}
 .store-wellness .duo-wellbeing .wellbeing-layout{grid-template-columns:1fr;gap:16px}
 .store-wellness .wellbeing-list{gap:10px}
 .store-wellness .wellbeing-list li{font-size:clamp(16px,4vw,20px);padding:13px 16px}

@@ -106,12 +106,10 @@ function renderOrbit(root) {
     current = index;
     const item = config.items[index];
     nodes.forEach((node, i) => { node.classList.toggle('is-active', i === index); node.setAttribute('aria-pressed', String(i === index)); });
-    const formulaImages = ['/img/guia/mg-glicinato.jpg','/img/guia/mg-citrato.jpg','/img/guia/mg-malato.jpg'];
-    const labelPhoto = compact && root.dataset.orbit === 'magnesio' ? formulaImages[index] : undefined;
-    const credit = item.file && !labelPhoto
+    const credit = item.file
       ? '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(item.file) + '" target="_blank" rel="noopener">Foto: ' + escapeHtml(item.author) + '</a>, <a href="' + item.licenseUrl + '" target="_blank" rel="noopener">' + item.license + '</a>'
       : '';
-    card.innerHTML = '<figure><img src="' + (labelPhoto || item.photo) + '" alt="' + escapeHtml(labelPhoto ? item.name : item.alt) + '"><figcaption>' + escapeHtml(labelPhoto ? 'Ficha del ingrediente' : item.caption) + (credit ? ' · ' + credit : '') + '</figcaption></figure>' +
+    card.innerHTML = '<figure><img src="' + item.photo + '" alt="' + escapeHtml(item.alt) + '"><figcaption>' + escapeHtml(item.caption) + (credit ? ' · ' + credit : '') + '</figcaption></figure>' +
       '<div class="orbit-copy"><p class="orbit-count"><b>' + (index + 1) + '</b> de ' + total + '</p><i class="orbit-icon">' + icon(item.icon, compact) + '</i>' +
       '<p class="orbit-benefit">' + escapeHtml(item.benefit) + '</p><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.text) + '</p></div>';
   }
