@@ -155,7 +155,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
         <div class="np-packs" data-packs="${product.id}" hidden></div><p class="product-gift">Incluye <b>2 libros digitales de regalo</b></p>
         <p class="views-note" data-views="${product.id}" hidden></p>
         <button class="pill buy-now" data-add="${product.id}">Comprar ahora</button>
-        <p class="shipping-price">Despacho a todo Chile: ${money(SHIPPING_FEE)} · <b>gratis llevando 2 unidades</b></p>
+        <p class="shipping-price shipping-columns"><span>Despacho a todo Chile <strong>${money(SHIPPING_FEE)}</strong></span><b>Envío gratis desde 2 unidades</b></p>
       </div>
       <div class="pay-methods" aria-label="Medios de pago">
         <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con <b>Flow</b></p>
@@ -1003,7 +1003,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 window.addEventListener('DOMContentLoaded',()=>{const requested=new URLSearchParams(location.search).get('producto');if(['berberina','magnesio'].includes(requested)){const buy=new URLSearchParams(location.search).get('comprar')==='1';selectProduct(requested,!buy);trackProductView(requested);if(buy){history.replaceState(null,'',location.pathname+'?producto='+requested+location.hash);addToCart(requested);}}});
 
-function applyStorePrices(prices,promotions={}){activePromotions=promotions;for(const p of products){if(p.id==='prueba')continue;const n=prices[p.id];if(!Number.isInteger(n)||n<1000||n>1000000)throw Error("Precio inválido");p.price=n;const box=byId(p.id)?.querySelector('.product-price');if(box){box.querySelector('del').textContent=money(n);box.querySelector('strong').textContent=money(webPrice(p));}}renderPackOffers();renderCart();}
+function applyStorePrices(prices,promotions={}){activePromotions=promotions;for(const p of products){if(p.id==='prueba')continue;const n=prices[p.id];if(!Number.isInteger(n)||n<1000||n>1000000)throw Error("Precio inválido");p.price=n;const box=byId(p.id)?.querySelector('.product-price');if(box){box.classList.remove('price-counting');box.querySelector('del').textContent=money(n);box.querySelector('strong').textContent=money(webPrice(p));}}renderPackOffers();renderCart();}
 fetch('/api/prices',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Precios no disponibles');return r.json()}).then(d=>{applyStorePrices(d.prices,d.promotions);const viewed=new URLSearchParams(location.search).get('producto');if(['berberina','magnesio'].includes(viewed))trackProductView(viewed);const q=Number(new URLSearchParams(location.search).get("pack"));const id=new URLSearchParams(location.search).get("producto");if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;save("np-nutre-pure-cart",cart);renderCart();openDialog("cart");}}).catch(()=>{});
 
 // Muestra OFERTA desde dos unidades mientras el pack ahorre frente a comprar unidades por separado.

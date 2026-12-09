@@ -19,7 +19,22 @@ const ICONS = {
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
   heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'
 };
-const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+const HOME_ICONS = {
+  activity:'<path d="m8 4 8 0 4 8-4 8H8l-4-8Z"/><path d="M8 12h8m-4-4v8"/>',
+  flame:'<path d="M5 17 16 6c1-1 4 1 3 3L8 20c-2 2-5-1-3-3Z"/><path d="M10 5 7 8m6 2 2 2"/>',
+  gauge:'<path d="m12 3 8 5v8l-8 5-8-5V8Zm0 0v9m8-4-8 4-8-4m8 4v9"/>',
+  leaf:'<path d="M7 17c-3-1-4-5-2-7 1-2 3-1 4-3 2-2 5-2 7-1 2 1 3 4 2 6-1 3-4 6-8 7"/><path d="m6 20 9-10"/>',
+  sparkles:'<path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="3"/>',
+  zap:'<path d="M4 16h16M7 15a5 5 0 0 1 10 0m-5-10v3M5 9l2 2m12-2-2 2M6 20h12"/>',
+  waves:'<path d="M6 5v14m4-14v14m4-14v14m4-14v14M4 8h16M4 16h16"/>',
+  gem:'<path d="m5 10 4-4 5 2 1 5-4 4-5-2Z"/><circle cx="18" cy="7" r="3"/><path d="m14 9 1-1m-4 9 1 3"/>',
+  citrus:'<path d="M4 16 16 4a8.5 8.5 0 0 1-12 12Z"/><path d="m9 11 5 5m-2-8 6 2m-12 4 2 5"/>',
+  apple:'<path d="M12 7c-4-4-9 0-8 5 1 5 4 9 8 7 4 2 7-2 8-7 1-5-4-9-8-5Zm0 0c0-2 1-4 4-4"/>',
+  brain:'<path d="M12 7V3m0 18v-4M7 12H3m18 0h-4M8 8 5 5m11 11 3 3m0-14-3 3m-8 8-3 3"/><circle cx="12" cy="12" r="4"/>',
+  shield:'<path d="M5 6h14v12H5zM2 9h3m14 0h3M2 15h3m14 0h3M9 3v3m6-3v3m-6 12v3m6-3v3"/><path d="m9 12 2 2 4-4"/>',
+  heart:'<path d="M3 16c5 0 4-9 9-9s4 9 9 9"/><path d="M4 19h16"/>'
+};
+const icon = (name, compact) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (compact ? HOME_ICONS[name] : ICONS[name]) + '</svg>';
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
 const ORBITS = {
@@ -75,12 +90,13 @@ const ORBITS = {
 function renderOrbit(root) {
   const config = ORBITS[root.dataset.orbit];
   if (!config) return;
+  const compact = Boolean(root.closest(".component-orbits"));
   const total = config.items.length;
   root.innerHTML = '<div class="orbit-stage"><i class="orbit-ring outer"></i><i class="orbit-ring inner"></i>' +
     '<img class="orbit-bottle" src="' + config.bottle + '" alt="' + config.bottleAlt + '" loading="lazy">' +
     config.items.map((item, i) => {
       const angle = (-90 + i * 360 / total) * Math.PI / 180;
-      return '<button class="orbit-node" style="--x:' + (50 + 42 * Math.cos(angle)).toFixed(2) + '%;--y:' + (50 + 42 * Math.sin(angle)).toFixed(2) + '%" data-index="' + i + '" aria-pressed="false" aria-label="Ver ' + escapeHtml(item.name) + '">' + icon(item.icon) + '<span>' + escapeHtml(item.name) + '</span></button>';
+      return '<button class="orbit-node" style="--x:' + (50 + 42 * Math.cos(angle)).toFixed(2) + '%;--y:' + (50 + 42 * Math.sin(angle)).toFixed(2) + '%" data-index="' + i + '" aria-pressed="false" aria-label="Ver ' + escapeHtml(item.name) + '">' + icon(item.icon, compact) + '<span>' + escapeHtml(item.name) + '</span></button>';
     }).join('') + '</div><article class="orbit-card" aria-live="polite"></article>';
   const card = root.querySelector('.orbit-card');
   const nodes = [...root.querySelectorAll('.orbit-node')];
@@ -90,11 +106,13 @@ function renderOrbit(root) {
     current = index;
     const item = config.items[index];
     nodes.forEach((node, i) => { node.classList.toggle('is-active', i === index); node.setAttribute('aria-pressed', String(i === index)); });
-    const credit = item.file
+    const formulaImages = ['/img/guia/mg-glicinato.jpg','/img/guia/mg-citrato.jpg','/img/guia/mg-malato.jpg'];
+    const labelPhoto = compact && root.dataset.orbit === 'magnesio' ? formulaImages[index] : undefined;
+    const credit = item.file && !labelPhoto
       ? '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(item.file) + '" target="_blank" rel="noopener">Foto: ' + escapeHtml(item.author) + '</a>, <a href="' + item.licenseUrl + '" target="_blank" rel="noopener">' + item.license + '</a>'
       : '';
-    card.innerHTML = '<figure><img src="' + item.photo + '" alt="' + escapeHtml(item.alt) + '"><figcaption>' + escapeHtml(item.caption) + (credit ? ' · ' + credit : '') + '</figcaption></figure>' +
-      '<div class="orbit-copy"><p class="orbit-count"><b>' + (index + 1) + '</b> de ' + total + '</p><i class="orbit-icon">' + icon(item.icon) + '</i>' +
+    card.innerHTML = '<figure><img src="' + (labelPhoto || item.photo) + '" alt="' + escapeHtml(labelPhoto ? item.name : item.alt) + '"><figcaption>' + escapeHtml(labelPhoto ? 'Ficha del ingrediente' : item.caption) + (credit ? ' · ' + credit : '') + '</figcaption></figure>' +
+      '<div class="orbit-copy"><p class="orbit-count"><b>' + (index + 1) + '</b> de ' + total + '</p><i class="orbit-icon">' + icon(item.icon, compact) + '</i>' +
       '<p class="orbit-benefit">' + escapeHtml(item.benefit) + '</p><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.text) + '</p></div>';
   }
   nodes.forEach((node, i) => {
@@ -114,7 +132,7 @@ function renderOrbit(root) {
   let timer = null, visible = false, touched = false;
   const sync = () => {
     clearInterval(timer); timer = null;
-    if (phone.matches && !still.matches && visible && !touched && !document.hidden) timer = setInterval(() => show((current + 1) % total), 3500);
+    if (!compact && phone.matches && !still.matches && visible && !touched && !document.hidden) timer = setInterval(() => show((current + 1) % total), 3500);
   };
   new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); sync(); }, { threshold:.35 }).observe(root);
   ['pointerdown', 'focusin', 'keydown'].forEach(type => root.addEventListener(type, () => { touched = true; sync(); }));
