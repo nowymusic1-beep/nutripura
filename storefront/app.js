@@ -247,6 +247,7 @@ const LEAD_KEY = 'np-lead';
 let memoryLead = null;
 function lead() { const v = memoryLead || read(LEAD_KEY, null); return v && v.email && v.phone ? v : null; }
 function leadForm(after) {
+  byId('cart-actions').hidden = true;
   byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Activa tu 10 % de descuento</h3>' +
     '<p class="np-lead-sub">Déjanos tu correo y celular para aplicar el descuento.</p>' +
     '<label>Correo electrónico<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@email.com" required></label>' +
@@ -300,7 +301,8 @@ function renderCart(focusControl) {
   const badge = byId('cart-count');
   badge.textContent = count;
   badge.hidden = !count;
-  byId('discount-label').textContent = '10 % de descuento · envío gratis desde 2 unidades';
+  byId('cart-actions').hidden = !count;
+  if (count) byId('cart-payment-logos').innerHTML = paymentLogos(mpEnabled);
   if (!count) {
     if (webDiscount) { webDiscount = false; save('np-web-discount', false); }
     byId('cart-body').innerHTML = '<p>Tu carrito está vacío.</p><a class="pill wide" href="#catalogo">VER CATÁLOGO</a>';
@@ -321,8 +323,7 @@ function renderCart(focusControl) {
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div><div class="line-right">${linePrice(item)}<button type="button" class="cart-remove" data-remove="${item.id}" aria-label="Eliminar ${item.title} del carrito"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>`).join('') +
-      crossSell() + giftSummary() + breakdown(amounts, animate) + shippingBar() + discountBox + conditionsNote() +
-      '<button class="pill wide pay-glow" id="continue-checkout">' + LOCK_GLOW + '<span>CONTINUAR CON EL PAGO</span></button>';
+      crossSell() + giftSummary() + breakdown(amounts, animate) + shippingBar() + discountBox + conditionsNote();
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
   if (focusControl) (byId('cart-body').querySelector(focusControl) || byId('cart').querySelector('[data-close]')).focus();
@@ -344,6 +345,21 @@ function addToCart(id) {
     content_ids: [product.id],
     content_type: 'product',
     value: webPrice(product),
+    currency: 'CLP'
+  }, newMetaEventId());
+  openDialog('cart');
+}
+function addDuoToCart() {
+  const added = products.filter(item =>
+    (item.id === 'berberina' || item.id === 'magnesio') && cart[item.id] < 99
+  );
+  for (const item of added) cart[item.id] += 1;
+  save('np-nutre-pure-cart', cart);
+  renderCart();
+  if (added.length) trackMeta('AddToCart', {
+    content_ids: added.map(item => item.id),
+    content_type: 'product',
+    value: added.reduce((total, item) => total + webPrice(item), 0),
     currency: 'CLP'
   }, newMetaEventId());
   openDialog('cart');
@@ -414,7 +430,7 @@ function fieldMarkup(name) {
     '<p class="field-msg" id="co-' + name + '-msg">' + (field.hint || '') + '</p></div>';
 }
 let mpEnabled = false;
-fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const option=byId('mp-option');if(option)option.hidden=!mpEnabled;document.querySelectorAll('[data-mp-logo]').forEach(logo=>{logo.hidden=!mpEnabled;});}).catch(()=>{});
+fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const logos=byId('cart-payment-logos');if(logos)logos.innerHTML=paymentLogos(mpEnabled);const option=byId('mp-option');if(option)option.hidden=!mpEnabled;document.querySelectorAll('[data-mp-logo]').forEach(logo=>{logo.hidden=!mpEnabled;});}).catch(()=>{});
 const ICON = {
   user: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
   pin: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -595,6 +611,7 @@ function choosePurchaseChannel(){
   if(!ids.length)return;
   const was=webDiscount; webDiscount=true; const deal=totals(); webDiscount=was;
   const short=p=>p.id==='magnesio'?'Magnesio':'Berberina';
+  byId('cart-actions').hidden = true;
   byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p>'+
     '<button type="button" class="np-web-choice" id="np-shop-direct"><span class="np-wordmark">NUTRICIÓN<b> PURA</b></span>'+
     '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Compra web</span></span>'+
@@ -651,6 +668,7 @@ document.addEventListener('click', event => {
   if ('close' in button.dataset) button.closest('dialog').close();
   if (button.dataset.open) openDialog(button.dataset.open);
   if(button.dataset.pack){const id=button.dataset.pack,q=Number(button.dataset.quantity);if(Object.hasOwn(cart,id)&&Number.isInteger(activePromotions[id]?.[q])){cart[id]=q;save('np-nutre-pure-cart',cart);renderCart();openDialog('cart');}return;}
+  if (button.hasAttribute('data-add-duo')) { addDuoToCart(); return; }
   if (button.dataset.add) addToCart(button.dataset.add);
   if (button.dataset.remove) { changeQuantity(button.dataset.remove, -99); return; }
   if (button.dataset.qty) changeQuantity(button.dataset.qty, Number(button.dataset.delta));
@@ -675,12 +693,6 @@ document.addEventListener('click', event => {
   }
   if (button.id === 'np-channel-back') {renderCart();byId('continue-checkout')?.focus();}
   if (button.id === 'back-cart') openDialog('cart');
-});
-byId('dismiss').addEventListener('click', () => { byId('dock').hidden = true; });
-byId('discount-label').addEventListener('click', () => {
-  const dock = byId('dock');
-  dock.classList.add('leaving');
-  setTimeout(() => { dock.hidden = true; dock.classList.remove('leaving'); }, 350);
 });
 onCheckoutHosts('submit', async event => {
   if (event.target.id !== 'flow-checkout-form') return;
@@ -982,6 +994,13 @@ const observer = new IntersectionObserver(entries => entries.forEach(entry => {
 }), { threshold:.7 });
 document.querySelectorAll('[data-count]').forEach(element => observer.observe(element));
 
+window.addEventListener('DOMContentLoaded', () => {
+  const request = new URL(location.href);
+  if (request.searchParams.get('comprar') !== 'duo') return;
+  request.searchParams.delete('comprar');
+  history.replaceState(null, '', request.pathname + request.search + request.hash);
+  addDuoToCart();
+});
 window.addEventListener('DOMContentLoaded',()=>{const requested=new URLSearchParams(location.search).get('producto');if(['berberina','magnesio'].includes(requested)){const buy=new URLSearchParams(location.search).get('comprar')==='1';selectProduct(requested,!buy);trackProductView(requested);if(buy){history.replaceState(null,'',location.pathname+'?producto='+requested+location.hash);addToCart(requested);}}});
 
 function applyStorePrices(prices,promotions={}){activePromotions=promotions;for(const p of products){if(p.id==='prueba')continue;const n=prices[p.id];if(!Number.isInteger(n)||n<1000||n>1000000)throw Error("Precio inválido");p.price=n;const box=byId(p.id)?.querySelector('.product-price');if(box){box.querySelector('del').textContent=money(n);box.querySelector('strong').textContent=money(webPrice(p));}}renderPackOffers();renderCart();}

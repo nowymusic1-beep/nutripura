@@ -568,3 +568,26 @@ a.product-rating:hover{text-decoration:underline}
 .np-ship-later .ship-icon{flex:0 0 auto}
 .np-after-pay .pay-glow .ship-icon{margin-right:6px}
 .np-ship-summary{font-weight:700;color:#163e30;overflow-wrap:anywhere}
+
+/* Duo purchase bar and independently scrolling cart contents */
+.duo-dock{position:fixed;inset:auto 0 0;z-index:19;background:#fffefd;border-top:1px solid #dbe4dd;box-shadow:0 -5px 24px #0e2e2118;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.duo-dock-inner{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;max-width:740px;margin:auto}
+.duo-dock-images{display:flex;height:43px;justify-content:center;gap:2px}.duo-dock-images img{height:100%;width:16px;object-fit:contain}
+.duo-dock-copy{display:grid;line-height:1.15;gap:3px;color:#123328}.duo-dock-copy strong{font-size:clamp(12px,3.5vw,17px)}.duo-dock-copy span{font-size:clamp(10px,2.9vw,13px)}
+.duo-dock .pill{min-height:44px;white-space:nowrap;margin:0;padding:8px clamp(10px,3.5vw,29px);background:#ffd33f;color:#171519}
+body:has(.duo-dock){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+body:has(.duo-dock) .wa-float{bottom:calc(76px + env(safe-area-inset-bottom))}
+body:has(.duo-dock) .marketing-consent{bottom:calc(68px + env(safe-area-inset-bottom))}
+#cart[open]{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;width:min(100%,475px);padding:0;overflow:hidden}
+#cart>.panel-head{flex:none;margin:0;padding:10px 16px;border-bottom:1px solid #e7e4df}
+#cart-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 10px}
+#cart .cart-actions{flex:none;padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #dbe4dd;background:#fffefd;box-shadow:0 -4px 14px #1233280d}
+#cart .cart-actions .pill{margin:0 0 6px;min-height:44px;padding:8px 14px;border:0;background:#ffd33f;color:#171519}
+#cart .cart-actions .np-pay-logos{margin:0;padding:0;justify-content:center;display:flex;flex-wrap:wrap;gap:3px}
+#cart .cart-actions .np-pay-logos li{width:auto;height:22px;min-width:0;padding:2px 4px}
+#cart .cart-actions .np-pay-logos img{width:auto;max-width:46px;height:100%;object-fit:contain}
+#cart .cart-line{grid-template-columns:clamp(36px,12vw,60px) minmax(0,1fr) auto;gap:8px}
+#cart .line-price .amt{font-size:clamp(14px,4.3vw,18px);white-space:nowrap}
+#cart .line-old{font-size:clamp(10px,3vw,12px);white-space:nowrap}
+#cart .total strong{font-size:clamp(16px,4.4vw,20px)}
+@media(max-width:355px){.duo-dock-inner{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}.duo-dock-images img{width:12px}#cart-body{padding-inline:10px}#cart .cart-actions{padding-inline:10px}}

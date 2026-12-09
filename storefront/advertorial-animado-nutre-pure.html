@@ -121,6 +121,47 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 .ing p{margin:0;max-width:30ch;line-height:1.45}
 .photo-credits{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .photo-credits ul{padding-left:22px}.photo-credits li+li{margin-top:5px}
+
+.berberine-ink{color:#a41132}.magnesium-ink{color:#173caf}
+.duo-wellbeing,.duo-weeks{margin:45px 0}
+.wellbeing-layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px}
+.wellbeing-list,.routine-timeline{padding:0;margin:0;list-style:none}
+.wellbeing-list{display:grid;gap:8px}.wellbeing-list li{display:grid;gap:4px;padding:11px 13px;border-left:3px solid #a41132;background:#f9f2ef;border-radius:0 8px 8px 0}.wellbeing-list li:nth-child(n+2){border-color:#173caf;background:#f0f4fa}
+.wellbeing-list span,.routine-timeline p{font-size:15px;line-height:1.45}
+.lifestyle-photo{margin:0;position:relative;border-radius:17px;overflow:hidden;background:#e7e4df}
+.lifestyle-photo img{width:100%;display:block;height:auto;aspect-ratio:1.14;object-fit:cover}
+.lifestyle-photo figcaption{position:absolute;right:8px;bottom:8px;background:#091811e8;color:white;border-radius:4px;padding:2px 6px;font-size:11px}
+.routine-timeline li{border-left:2px solid #a68d54;padding:0 0 15px 13px}.routine-timeline li:last-child{padding-bottom:0}
+.routine-timeline li>span{font-size:12px;color:#174334;font-weight:800}.routine-timeline h3,.routine-timeline p{margin:4px 0}
+.trial-guarantee{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px;background:linear-gradient(125deg,#102d23,#205440);border-radius:18px;color:#fff8e9;padding:clamp(18px,5vw,36px);margin:24px 0}
+.trial-guarantee h2{color:#fff8e9;margin:0;font-size:clamp(23px,5vw,34px)}.trial-guarantee p{margin:8px 0}.trial-guarantee .cta{margin:12px 0 0}
+.trial-days{display:grid;place-items:center;min-width:90px;color:#ffd789;font:900 58px/.9 var(--display)}.trial-days small{font:800 13px var(--display);letter-spacing:.13em;margin-top:6px}
+.duo-sticky{display:flex;align-items:center;justify-content:center;gap:12px}.duo-sticky div{display:grid;line-height:1.2}.duo-sticky small{color:var(--muted);font-size:12px}.duo-sticky .cta{margin:0;width:auto;min-width:130px;white-space:nowrap}
+@media(max-width:560px){.wellbeing-layout{grid-template-columns:1fr}.trial-guarantee{grid-template-columns:1fr;gap:12px}.trial-days{place-items:start}.duo-sticky{font-size:14px}}
+
+.guide-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:28px 0}
+.guide-nav a{padding:7px 12px;border:1px solid #cfdacf;border-radius:99px;color:var(--green);text-decoration:none;font-size:14px;font-weight:800;transition:background .2s,color .2s}
+.guide-nav a:hover,.guide-nav a:focus-visible{background:#174334;color:#fff8e6}
+.guide-week{margin:0 0 26px;scroll-margin-top:12px;border:1px solid #e0e5dc;border-radius:20px;overflow:hidden;background:#fffefd;box-shadow:0 8px 26px #0f2d2010}
+.guide-week-head{padding:clamp(16px,4.5vw,30px);color:#fff8e6;background:linear-gradient(110deg,#091811,#174334)}
+.guide-week-head p{margin:0 0 7px;color:#ffd789;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.055em}
+.guide-week-head span{padding:0 4px}.guide-week-head h2{margin:0;color:inherit}
+.guide-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:15px}
+.guide-steps i{height:3px;background:#688576;border-radius:3px}.guide-steps .reached{background:#ffd33f}
+.guide-figure{margin:0}.guide-frame{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1272/810;background:#0b2117}
+.guide-frame img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:var(--focus,50% 52%)}
+.guide-week:nth-of-type(even) .guide-frame img{--focus:63% 55%}
+.guide-week.motion-active .guide-frame img{animation:guide-pan 10s ease-in-out infinite alternate}
+@keyframes guide-pan{from{transform:scale(1)}to{transform:scale(1.075)}}
+.guide-figure figcaption{font-size:12px;color:var(--muted);padding:7px clamp(15px,4vw,28px) 0}
+.guide-body{padding:16px clamp(15px,4vw,28px) 22px}.guide-body h3,.guide-summary h3{color:var(--green)}
+.guide-body p{margin:8px 0}.guide-routine{background:#edf2e9;border-left:3px solid #ad823c;border-radius:0 10px 10px 0;padding:12px 15px;margin-top:15px}
+.guide-routine strong{color:var(--green);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.guide-routine p{margin:2px 0 0}
+.guide-summary{padding:clamp(17px,4vw,30px);background:#f4f6ef;border-radius:16px}.guide-summary h2{margin:0}
+.guide-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.guide-topics div{padding:10px 12px;border-radius:8px;background:#e7eee3}
+.guide-topics dt{font-weight:800;color:var(--green)}.guide-topics dd{font-size:14px;line-height:1.35;margin:2px 0 0}
+.guide-sources{padding-left:20px}.guide-sources a{color:var(--green);text-underline-offset:2px}
+.magnesium-photo{max-width:390px;margin:0 auto 28px}
 </style>
 </head>
 <body>
@@ -129,9 +170,9 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 <div class="brand-bar"><a href="./">NUTRICIÓN<span> PURA</span></a></div>
 <header class="hero">
   <div class="wrap">
-    <h1>Berberina: lo que la ciencia sabe <em>y cómo decidir con calma</em></h1>
-    <p class="sub">Una guía clara sobre cómo tu cuerpo usa la energía de los alimentos y por qué este compuesto vegetal despierta tanto interés en la investigación.</p>
-    <button class="cta" data-buy>Ver disponibilidad</button>
+    <h1>35 días para conocer <em>tu metabolismo</em></h1>
+    <p class="sub">Naturaleza / Ciencia / Bienestar</p>
+    <a class="cta" href="#semana-1">Comenzar la guía</a>
   </div>
   <figure class="hero-art">
     <img src="img/berberina-navidad.webp" alt="Frasco rojo de Berberina Nutre Pure sobre nieve, entre ramas de pino y luces doradas" width="1536" height="1024" fetchpriority="high">
@@ -140,59 +181,86 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 </header>
 
 <main class="wrap">
-  <h2>¿Qué pasa en tu cuerpo después de almorzar?</h2>
-  <p>Comes, y tu cuerpo convierte los carbohidratos en glucosa. La insulina la lleva a las células, que la usan como energía. Cuánto tarda eso varía de una persona a otra.</p>
+<nav class="guide-nav" aria-label="Semanas de la guía"><a href="#semana-1">Semana 1</a><a href="#semana-2">Semana 2</a><a href="#semana-3">Semana 3</a><a href="#semana-4">Semana 4</a><a href="#semana-5">Semana 5</a></nav>
+<section class="guide-week" id="semana-1" aria-labelledby="week-title-1">
+  <div class="guide-week-head"><p>Semana 01 <span>·</span> Días 01 al 07</p><h2 id="week-title-1">El comienzo desde tu interior</h2>
+    <div class="guide-steps" aria-hidden="true"><i class="reached"></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <figure class="guide-figure"><div class="guide-frame"><img src="img/metabolismo/semana-1.webp" alt="Ilustración del torso con hígado, páncreas y haces de luz" width="1272" height="810" fetchpriority="high" decoding="async"></div><figcaption>Ilustración conceptual 3D generada por IA; no es una imagen clínica.</figcaption></figure>
+  <div class="guide-body"><h3>Regulación energética celular</h3><p>Descubre cómo tu organismo transforma los alimentos en energía y cómo la berberina interactúa con los mecanismos de regulación de la glucosa y la energía celular.</p><p>La vía AMPK participa en la regulación del uso y almacenamiento de energía. Se investiga su relación con la captación de glucosa y la producción hepática de glucosa.</p>
+    <aside class="guide-routine"><strong>Tu rutina de bienestar</strong><p>Establece tu nueva rutina y observa cómo responde tu cuerpo.</p></aside>
+    <p class="note">Recorrido educativo: las etapas no representan cambios biológicos garantizados en esas semanas.</p>
+  </div>
+</section>
 
-  <!-- Escena 2: glucosa, insulina, AMPK -->
-  <svg class="scene" viewBox="0 0 400 200" role="img" aria-label="Glucosa viaja por un vaso sanguíneo hacia las células mientras la AMPK actúa como semáforo">
-    <rect x="0" y="80" width="400" height="40" fill="#e9c9c4" opacity=".6"/>
-    <text x="8" y="74" font-size="11" fill="currentColor">Sangre</text>
-    <g fill="#b8903a">
-      <circle r="6"><animateMotion dur="6s" repeatCount="indefinite" path="M-10 100 L410 100"/></circle>
-      <circle r="6"><animateMotion dur="6s" begin="-2s" repeatCount="indefinite" path="M-10 100 L410 100"/></circle>
-      <circle r="6"><animateMotion dur="6s" begin="-4s" repeatCount="indefinite" path="M-10 100 L410 100"/></circle>
-    </g>
-    <g>
-      <circle cx="120" cy="165" r="26" fill="#4c9a67"/><text x="120" y="169" font-size="11" text-anchor="middle" fill="#fff">Célula</text>
-      <circle cx="280" cy="165" r="26" fill="#4c9a67"/><text x="280" y="169" font-size="11" text-anchor="middle" fill="#fff">Célula</text>
-      <path d="M120 121 L120 139" stroke="#14274a" stroke-width="3" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.2s" repeatCount="indefinite"/></path>
-      <path d="M280 121 L280 139" stroke="#14274a" stroke-width="3" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.2s" repeatCount="indefinite"/></path>
-    </g>
-    <g transform="translate(350 20)">
-      <rect width="34" height="62" rx="8" fill="#14274a"/>
-      <circle cx="17" cy="14" r="8" fill="#a33"><animate attributeName="fill" values="#a33;#442;#a33" dur="5s" repeatCount="indefinite"/></circle>
-      <circle cx="17" cy="31" r="8" fill="#cc9"><animate attributeName="fill" values="#442;#cc9;#442" dur="5s" repeatCount="indefinite"/></circle>
-      <circle cx="17" cy="48" r="8" fill="#3c8"><animate attributeName="fill" values="#133;#3c8;#133" dur="5s" repeatCount="indefinite"/></circle>
-    </g>
-    <text x="270" y="30" font-size="11" fill="currentColor" text-anchor="middle">AMPK: el "semáforo"</text>
-  </svg>
-  <p class="cap">Analogía visual: las gotas doradas son glucosa, las flechas son la insulina abriendo paso y el semáforo representa a la enzima AMPK, que ayuda a regular el uso de energía.</p>
+<section class="guide-week" id="semana-2" aria-labelledby="week-title-2">
+  <div class="guide-week-head"><p>Semana 02 <span>·</span> Días 08 al 14</p><h2 id="week-title-2">Conecta con tu metabolismo</h2>
+    <div class="guide-steps" aria-hidden="true"><i class="reached"></i><i class="reached"></i><i></i><i></i><i></i></div>
+  </div>
+  <figure class="guide-figure"><div class="guide-frame"><img src="img/metabolismo/semana-2.webp" alt="Ilustración de una membrana celular con receptores y moléculas" width="1272" height="810" loading="lazy" decoding="async"></div><figcaption>Ilustración conceptual 3D generada por IA; no es una imagen clínica.</figcaption></figure>
+  <div class="guide-body"><h3>Glucosa y sensibilidad a la insulina</h3><p>La sensibilidad a la insulina y la utilización de los carbohidratos son procesos fundamentales para el equilibrio metabólico.</p><p>La insulina ayuda a que los tejidos utilicen la glucosa. La berberina se investiga por su posible influencia sobre estos mecanismos, especialmente en personas con alteraciones metabólicas.</p>
+    <aside class="guide-routine"><strong>Tu rutina de bienestar</strong><p>Observa tus hábitos de alimentación, apetito y niveles de energía.</p></aside>
 
-  <h2>Qué es la berberina</h2>
-  <p>Es un alcaloide natural presente en plantas como <em>Berberis</em>, usado desde hace siglos en medicinas tradicionales. La investigación moderna la estudia por su relación con la AMPK y el metabolismo.</p>
-  <svg class="scene" viewBox="0 0 400 160" role="img" aria-label="Representación esquemática de anillos moleculares">
-    <g fill="none" stroke="#2f6b45" stroke-width="3" stroke-linejoin="round">
-      <polygon points="90,80 110,46 150,46 170,80 150,114 110,114"><animate attributeName="stroke" values="#2f6b45;#b8903a;#2f6b45" dur="6s" repeatCount="indefinite"/></polygon>
-      <polygon points="170,80 190,46 230,46 250,80 230,114 190,114"><animate attributeName="stroke" values="#2f6b45;#b8903a;#2f6b45" dur="6s" begin="1s" repeatCount="indefinite"/></polygon>
-      <polygon points="250,80 270,46 310,46 330,80 310,114 270,114"><animate attributeName="stroke" values="#2f6b45;#b8903a;#2f6b45" dur="6s" begin="2s" repeatCount="indefinite"/></polygon>
-    </g>
-    <text x="200" y="146" font-size="11" text-anchor="middle" fill="currentColor">Representación esquemática, no es la estructura exacta</text>
-  </svg>
-  <p><b>Ojo:</b> un ingrediente con estudios no es lo mismo que un producto específico. Por eso te mostramos la evidencia con sus límites.</p>
+  </div>
+</section>
 
-  <h2>El semáforo de la evidencia</h2>
-  <div class="card"><span class="tag g">Evidencia clínica disponible</span>
-    <h3>Glucosa en ayunas</h3><p>Hay ensayos y revisiones en humanos, sobre todo en personas con alteraciones glucémicas.</p>
-    <p class="note"><b>Límites:</b> dosis y poblaciones distintas; estudios con berberina sola en cápsulas.</p>
-    <div class="remember">Hay investigación, pero no es una promesa para todos.</div></div>
-  <div class="card"><span class="tag y">Evidencia limitada o preliminar</span>
-    <h3>Colesterol LDL, peso corporal y digestión</h3><p>Resultados modestos o mixtos, con muestras pequeñas.</p>
-    <p class="note"><b>Límites:</b> no es un quemador de grasa. Puede causar gases, náuseas, diarrea o estreñimiento.</p></div>
-  <div class="card"><span class="tag r">Evidencia insuficiente o preclínica</span>
-    <h3>Antioxidantes, inflamación, microbiota, tiroides</h3><p>Mucho viene de laboratorio o animales. No se traslada directo a personas, y no trata el hipotiroidismo ni reemplaza medicamentos.</p></div>
-  <button class="cta alt" data-buy>Conoce la fórmula completa</button>
+<section class="guide-week" id="semana-3" aria-labelledby="week-title-3">
+  <div class="guide-week-head"><p>Semana 03 <span>·</span> Días 15 al 21</p><h2 id="week-title-3">El equilibrio comienza en tu intestino</h2>
+    <div class="guide-steps" aria-hidden="true"><i class="reached"></i><i class="reached"></i><i class="reached"></i><i></i><i></i></div>
+  </div>
+  <figure class="guide-figure"><div class="guide-frame"><img src="img/metabolismo/semana-3.webp" alt="Ilustración del intestino con un detalle ampliado de su microbiota" width="1272" height="810" loading="lazy" decoding="async"></div><figcaption>Ilustración conceptual 3D generada por IA; no es una imagen clínica.</figcaption></figure>
+  <div class="guide-body"><h3>Microbiota y bienestar digestivo</h3><p>Tu microbiota intestinal desempeña un papel importante en la digestión y el metabolismo.</p><p>La interacción de la berberina con los microorganismos intestinales y los ácidos biliares es objeto de investigación. No está demostrado que reduzca la hinchazón o el estreñimiento en un plazo concreto.</p>
+    <aside class="guide-routine"><strong>Tu rutina de bienestar</strong><p>Presta atención a tu bienestar digestivo y a tu tolerancia.</p></aside>
 
-  <h2>Nutre Pure Blood Sugar Complex</h2>
+  </div>
+</section>
+
+<section class="guide-week" id="semana-4" aria-labelledby="week-title-4">
+  <div class="guide-week-head"><p>Semana 04 <span>·</span> Días 22 al 28</p><h2 id="week-title-4">Una nueva relación con tu energía</h2>
+    <div class="guide-steps" aria-hidden="true"><i class="reached"></i><i class="reached"></i><i class="reached"></i><i class="reached"></i><i></i></div>
+  </div>
+  <figure class="guide-figure"><div class="guide-frame"><img src="img/metabolismo/semana-4.webp" alt="Ilustración del hígado con un detalle ampliado de lípidos" width="1272" height="810" loading="lazy" decoding="async"></div><figcaption>Ilustración conceptual 3D generada por IA; no es una imagen clínica.</figcaption></figure>
+  <div class="guide-body"><h3>Hígado y metabolismo de las grasas</h3><p>El hígado desempeña un papel esencial en el procesamiento de las grasas, el colesterol y los nutrientes.</p><p>Se estudia la influencia de la berberina sobre el metabolismo lipídico, el colesterol LDL y los triglicéridos. Esto no garantiza pérdida de grasa corporal.</p>
+    <aside class="guide-routine"><strong>Tu rutina de bienestar</strong><p>Acompaña tu rutina con movimiento, hidratación y alimentación equilibrada.</p></aside>
+
+  </div>
+</section>
+
+<section class="guide-week" id="semana-5" aria-labelledby="week-title-5">
+  <div class="guide-week-head"><p>Semana 05 <span>·</span> Días 29 al 35</p><h2 id="week-title-5">Construye tu mejor versión</h2>
+    <div class="guide-steps" aria-hidden="true"><i class="reached"></i><i class="reached"></i><i class="reached"></i><i class="reached"></i><i class="reached"></i></div>
+  </div>
+  <figure class="guide-figure"><div class="guide-frame"><img src="img/metabolismo/semana-5.webp" alt="Ilustración del torso con sus órganos digestivos" width="1272" height="810" loading="lazy" decoding="async"></div><figcaption>Ilustración conceptual 3D generada por IA; no es una imagen clínica.</figcaption></figure>
+  <div class="guide-body"><h3>Evaluación y hábitos sostenibles</h3><p>Es momento de reconocer tus hábitos y observar cómo te has sentido durante este recorrido.</p><p>La glucosa y el perfil lipídico se pueden evaluar con orientación profesional. La hemoglobina glucosilada refleja un período más largo, de unos tres meses.</p>
+    <aside class="guide-routine"><strong>Tu rutina de bienestar</strong><p>El bienestar no se trata de cambios instantáneos, sino de construir hábitos sostenibles.</p></aside>
+
+  </div>
+</section>
+<section class="guide-summary" aria-labelledby="guia-cierre">
+  <h2 id="guia-cierre">Todo comienza desde adentro</h2>
+  <p>Seis temas para entender la relación entre la berberina y el organismo:</p>
+  <dl class="guide-topics"><div><dt>Glucosa</dt><dd>Utilización de los carbohidratos.</dd></div><div><dt>Grasas</dt><dd>Metabolismo de lípidos.</dd></div><div><dt>Microbiota</dt><dd>Comunicación intestino-hígado.</dd></div><div><dt>Energía celular</dt><dd>Regulación del uso de energía.</dd></div><div><dt>Estrés oxidativo</dt><dd>Vías investigadas, principalmente en modelos experimentales.</dd></div><div><dt>Naturaleza y ciencia</dt><dd>Alcaloide vegetal estudiado en humanos.</dd></div></dl>
+  <h3>Qué debes saber antes de consumirla</h3>
+  <p>Puede provocar náuseas, diarrea, estreñimiento y dolor abdominal, e interactuar con medicamentos. Evita durante el embarazo y la lactancia. Si utilizas medicamentos, especialmente para la diabetes, consulta a un profesional. No sustituye tratamientos médicos.</p>
+  <h3>Evidencia y referencias</h3>
+  <p>Un estudio piloto en diabetes tipo 2 observó cambios en glucosa desde la primera semana. Esto no demuestra una evolución universal de cinco semanas ni valida la fórmula comercial de Nutre Pure.</p>
+  <ul class="guide-sources"><li><a href="https://pubmed.ncbi.nlm.nih.gov/18442638/">Yin et al. (2008) · Estudio clínico</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/33024120/">PREMOTE (2020) · Microbiota intestinal</a></li><li><a href="https://www.nccih.nih.gov/health/berberine-and-weight-loss-what-you-need-to-know">NCCIH · Evidencia y seguridad</a></li></ul>
+  <p class="note">Información educativa / No sustituye atención médica</p>
+</section>
+<section class="duo-wellbeing">
+  <h2>Tu bienestar con <span class="berberine-ink">Berberina</span> y <span class="magnesium-ink">Magnesio</span></h2>
+  <div class="wellbeing-layout">
+    <ul class="wellbeing-list">
+      <li><strong>Metabolismo de la glucosa</strong><span>Investigado en estudios sobre este compuesto. (<b class="berberine-ink">gracias a la berberina</b>)</span></li>
+      <li><strong>Función muscular y nerviosa</strong><span>El magnesio contribuye a su funcionamiento normal. (<b class="magnesium-ink">gracias al magnesio</b>)</span></li>
+      <li><strong>Producción normal de energía</strong><span>El magnesio participa en la forma en que el cuerpo obtiene energía de los alimentos. (<b class="magnesium-ink">gracias al magnesio</b>)</span></li>
+    </ul>
+    <figure class="lifestyle-photo"><img src="img/berberina-rutina.webp" alt="Mujer sosteniendo un frasco de Berberina Nutre Pure" width="900" height="675" loading="lazy"><figcaption>Imagen ilustrativa</figcaption></figure>
+  </div>
+  <p class="note">Los estudios sobre berberina evalúan preparaciones y dosis distintas. La experiencia con un suplemento puede variar.</p>
+</section>
+<figure class="lifestyle-photo magnesium-photo"><img src="img/magnesio-rutina.webp" alt="Hombre sosteniendo un frasco de Magnesium Complex Nutre Pure" width="900" height="675" loading="lazy"><figcaption>Imagen ilustrativa</figcaption></figure>
+<h2>Nutre Pure Blood Sugar Complex</h2>
   <figure class="product-scene"><img src="img/berberina.png" alt="Gotario rojo de Berberina Nutre Pure" width="345" height="1034" loading="lazy"></figure>
   <p class="note">Ingredientes a confirmar con la etiqueta oficial. No existen estudios sobre esta combinación exacta, así que no afirmamos que potencie nada.</p>
   <div class="grid">
@@ -205,7 +273,13 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
     <article class="ing" style="--photo:url(img/ingredientes/konjac.webp)"><h3>Glucomanano</h3><p>Fibra soluble; tomar con suficiente agua y seguir la etiqueta.</p></article>
   </div>
 
-  <details class="photo-credits"><summary>Créditos de las fotos de ingredientes</summary><ul><li><a href="https://commons.wikimedia.org/wiki/File:Berberis_vulgaris_-_img_19287.jpg">Berberis vulgaris - img 19287.jpg</a> · Pmau · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Cinnamomum_verum_spices.jpg">Cinnamomum verum spices.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Chromium_crystals_and_1cm3_cube.jpg">Chromium crystals and 1cm3 cube.jpg</a> · Alchemist-hp · <a href="https://artlibre.org/licence/lal/en/">FAL</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Bittermelloncloseup.jpg">Bittermelloncloseup.jpg</a> · FlyingToaster · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg">Curcuma longa roots.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Insam_(ginseng).jpg">Insam (ginseng).jpg</a> · 국립국어원 · <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/">CC BY-SA 2.0 KR</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Amorphophallus_konjac_knolle.jpg">Amorphophallus konjac knolle.jpg</a> · Sebastian Stabinger · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li></ul></details>
+  <section class="trial-guarantee" aria-labelledby="trial-title">
+  <span class="trial-days" aria-hidden="true">45<small>DÍAS</small></span>
+  <div><h2 id="trial-title">Garantía de prueba de 45 días</h2>
+  <p>Si el producto no te deja conforme durante el período de prueba, contáctanos con tu número de pedido para solicitar la devolución.</p>
+  <a class="cta" href="./?comprar=duo">Comprar el dúo</a></div>
+</section>
+<details class="photo-credits"><summary>Créditos de las fotos de ingredientes</summary><ul><li><a href="https://commons.wikimedia.org/wiki/File:Berberis_vulgaris_-_img_19287.jpg">Berberis vulgaris - img 19287.jpg</a> · Pmau · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Cinnamomum_verum_spices.jpg">Cinnamomum verum spices.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Chromium_crystals_and_1cm3_cube.jpg">Chromium crystals and 1cm3 cube.jpg</a> · Alchemist-hp · <a href="https://artlibre.org/licence/lal/en/">FAL</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Bittermelloncloseup.jpg">Bittermelloncloseup.jpg</a> · FlyingToaster · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg">Curcuma longa roots.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Insam_(ginseng).jpg">Insam (ginseng).jpg</a> · 국립국어원 · <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/">CC BY-SA 2.0 KR</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Amorphophallus_konjac_knolle.jpg">Amorphophallus konjac knolle.jpg</a> · Sebastian Stabinger · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li></ul></details>
 
   <h2>Seguridad y preguntas frecuentes</h2>
   <details><summary>¿Puede causar molestias?</summary><p>Sí: gases, náuseas, diarrea, dolor abdominal o estreñimiento.</p></details>
@@ -216,10 +290,10 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 
   <p class="stock" id="stock"></p>
   <button class="cta pulse" data-buy>Comprar en nuestra tienda oficial</button>
-  <footer>Información publicitaria y educativa. Referencias científicas pendientes de insertar con enlace y fecha (PubMed, NIH, NCCIH).</footer>
+  <footer>Información publicitaria y educativa. Fuentes: <a href="https://www.nccih.nih.gov/health/berberine-and-weight-loss-what-you-need-to-know">NCCIH · Berberina</a> y <a href="https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/">NIH · Magnesio</a>.</footer>
 </main>
 
-<div class="sticky"><button class="cta" data-buy>Comprar ahora</button></div>
+<div class="sticky duo-sticky"><div><strong>Dúo Nutrición Pura</strong><small>1 Berberina + 1 Magnesio</small></div><a class="cta" href="./?comprar=duo">Comprar ahora</a></div>
 
 <div id="buyMenu" role="dialog" aria-modal="true" aria-labelledby="bt">
   <div class="back" data-close></div>
@@ -245,6 +319,12 @@ document.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuy()});
 
 var reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window) {
+  var weekObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){entry.target.classList.toggle('motion-active',entry.isIntersecting)});
+  },{threshold:.18});
+  document.querySelectorAll('.guide-week').forEach(function(week){weekObserver.observe(week)});
+}
 var scenes=Array.from(document.querySelectorAll('svg.scene'));
 function syncMotion(){scenes.forEach(function(scene){
   if(reducedMotion.matches || !scene.dataset.visible)scene.pauseAnimations();
