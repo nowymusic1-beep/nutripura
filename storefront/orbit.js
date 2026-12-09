@@ -102,7 +102,8 @@ function renderOrbit(root) {
   const card = root.querySelector('.orbit-card');
   const nodes = [...root.querySelectorAll('.orbit-node')];
   let current = -1;
-  function show(index) {
+  let rotation = 0;
+  function show(index, movement) {
     if (index === current) return;
     if (compact) {
       if (current !== -1) {
