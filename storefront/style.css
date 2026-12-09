@@ -591,3 +591,28 @@ body:has(.duo-dock) .marketing-consent{bottom:calc(68px + env(safe-area-inset-bo
 #cart .line-old{font-size:clamp(10px,3vw,12px);white-space:nowrap}
 #cart .total strong{font-size:clamp(16px,4.4vw,20px)}
 @media(max-width:355px){.duo-dock-inner{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}.duo-dock-images img{width:12px}#cart-body{padding-inline:10px}#cart .cart-actions{padding-inline:10px}}
+
+/* Wellness and the five-week guide on the storefront */
+.store-wellness{max-width:1050px;margin:0 auto;padding:clamp(34px,6vw,64px) clamp(16px,4vw,34px);color:#123328}
+.store-wellness h2{max-width:22ch;margin:0 0 12px;text-wrap:balance}
+.store-wellness p{margin:0 0 14px;line-height:1.55}
+.store-wellness .berberine-ink{color:#a41132}.store-wellness .magnesium-ink{color:#173caf}
+.store-wellness .wellbeing-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:center;margin:18px 0 12px}
+.store-wellness .wellbeing-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.store-wellness .wellbeing-list li{display:grid;gap:3px;border-inline-start:3px solid #a41132;border-radius:0 9px 9px 0;padding:9px 12px;background:#f8eeed;font-size:15px}
+.store-wellness .wellbeing-list li:nth-child(n+2){border-color:#173caf;background:#edf2fb}
+.store-wellness .wellbeing-photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.store-wellness figure{margin:0;overflow:hidden;border-radius:10px;background:#edf2e9}
+.store-wellness .wellbeing-photos img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.store-wellness figcaption{font-size:11px;padding:4px 7px;color:#405649}
+.store-wellness .note{color:#405649;font-size:13px}
+.store-plan{margin-top:32px}
+.store-week{background:#f4f7f1;border:1px solid #dbe5d9;border-radius:12px;margin:7px 0;overflow:hidden}
+.store-week summary{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;list-style:none}
+.store-week summary::-webkit-details-marker{display:none}.store-week summary::after{content:"+";margin-inline-start:auto;font-size:20px}.store-week[open] summary::after{content:"−"}
+.store-week-number{padding:3px 7px;background:#174334;color:white;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.store-week-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;padding:0 10px 10px;gap:12px}
+.store-week-inner img{width:100%;height:auto;aspect-ratio:1272/810;object-fit:cover}.store-week-inner h3{font-size:17px;margin-bottom:4px}.store-week-inner p{font-size:15px;margin:0}
+.store-guide-link{display:inline-block;padding-top:8px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:590px){.store-wellness .wellbeing-layout{grid-template-columns:1fr}.store-wellness .wellbeing-photos img{aspect-ratio:1.06}}
+@media(max-width:380px){.store-week-inner{grid-template-columns:1fr}.store-week summary strong{font-size:14px}}
