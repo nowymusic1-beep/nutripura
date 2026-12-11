@@ -129,3 +129,26 @@ html[data-tema] .component-orbits .magnesio-orbit{--orbit-bg:#102655;--orbit-glo
 .component-orbits .orbit-icon{display:none}
 .component-orbits .orbit-card figcaption{font-size:9px;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){#menu[open] nav a,.component-orbits .orbit-node{animation:none;transition:none}}
+
+/* Carrito: logos de medios de pago en una grilla ordenada (antes se pegaban y cortaban en Safari iOS) */
+#cart .cart-actions .np-pay-logos{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 0!important;padding:0;list-style:none;justify-content:stretch}
+#cart .cart-actions .np-pay-logos li{display:flex;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:30px!important;min-height:0!important;padding:3px 6px!important;border:1px solid #e2e8e3;border-radius:7px;background:#fff;box-sizing:border-box;overflow:hidden}
+#cart .cart-actions .np-pay-logos li[hidden]{display:none}
+#cart .cart-actions .np-pay-logos img{display:block;width:100%!important;max-width:none!important;height:100%!important;object-fit:contain}
+@media(max-width:340px){#cart .cart-actions .np-pay-logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Catálogo en móvil: precio y botón Comprar ahora arriba, antes de la foto */
+@media(max-width:759px){
+  #products .product-body{display:contents}
+  #products .product-body>*{margin-left:18px;margin-right:18px}
+  #products .product-body .tag{order:1;margin-top:16px}
+  #products .product-body h3{order:2;margin-top:8px}
+  #products .product-body .product-rating{order:3}
+  #products .product-body .product-buy{order:4;margin-top:12px;margin-bottom:14px;padding-top:12px}
+  #products .product .gallery{order:5}
+  #products .product .gallery img{aspect-ratio:1.35}
+  #products .product-body .product-pitch{order:6;margin-top:14px}
+  #products .product-body>ul{order:7}
+  #products .product-body .pay-methods{order:8;margin-bottom:18px}
+  #products .product-body .product-gift{margin:4px 0 10px}
+}
