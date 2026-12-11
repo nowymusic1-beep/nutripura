@@ -368,7 +368,7 @@ a.product-rating:hover{text-decoration:underline}
 .np-pay-logos b{color:var(--c);font-size:.78rem;font-weight:900;letter-spacing:-.01em}
 .np-pay-logos small{font-size:.58rem;color:#5b6b62}
 .ml-logo{width:34px;height:auto;flex:none;object-fit:contain}
-.wa-float{position:fixed;right:14px;bottom:150px;z-index:40;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 18px #0004}.wa-float[hidden],.wa-link[hidden]{display:none}
+.wa-float{position:fixed;left:14px;bottom:150px;z-index:40;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 18px #0004}.wa-float[hidden],.wa-link[hidden]{display:none}
 .np-footer h4{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;opacity:.8}
 .np-foot-cols{display:grid;gap:22px;margin-top:18px}.np-foot-cols nav{margin:0}
 .np-foot-pay{display:flex;flex-wrap:wrap;gap:6px}.np-foot-pay span{background:#ffffff1c;border:1px solid #ffffff30;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700}
