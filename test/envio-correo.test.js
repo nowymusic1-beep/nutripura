@@ -20,3 +20,12 @@ test("shipping email links to the signed reference and escapes product ids", () 
   assert.ok(html.includes("$39.980"));
   assert.ok(!html.includes("<x>"));
 });
+
+test("campaign test email goes only to the admin and carries an unsubscribe link", async () => {
+  const { correoCampana, destinoPrueba } = await import("../lib/campana-leads.js");
+  const { subject, html, baja } = correoCampana("a@b.cl", { prueba: true });
+  assert.match(subject, /^\[PRUEBA\]/);
+  assert.ok(html.includes(baja) && baja.includes("baja=a%40b.cl"));
+  assert.equal(destinoPrueba("Yo@Correo.cl"), "yo@correo.cl");
+  assert.equal(destinoPrueba("ramonadmin"), "nowymusic2@gmail.com");
+});

@@ -4,6 +4,7 @@ import {signFlowParams} from "../lib/flow-utils.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {adapt} from "../lib/vercel-adapter.js";
+import {enviarPruebaCampana} from "../lib/campana-leads.js";
 
 const TZ="America/Santiago";
 const YMD=/^\d{4}-\d{2}-\d{2}$/;
@@ -179,6 +180,15 @@ export async function admin(req,res){
   const [{data,error},ub]=await Promise.all([db.rpc("np_resumen",{p_dias:d}),db.rpc("np_ubicaciones",{p_dias:d})]);
   if(error)return res.status(503).json({error:"Falta ejecutar la migración de seguimiento en Supabase."});
   return res.json({...data,ubicaciones:ub.data||[]});
+ }
+ if(url.searchParams.get("section")==="leads-email"){
+  // Modo prueba: el correo se envía solo a quien administra; la lista de contactos no se toca.
+  if(req.method!=="PATCH")return res.status(405).json({error:"Método no permitido"});
+  if(!origin)return res.status(403).json({error:"Origen no autorizado"});
+  const {count}=await db.from("np_leads").select("id",{count:"exact",head:true}).eq("baja",false);
+  const r=await enviarPruebaCampana(session.user);
+  if(!r.ok)return res.status(503).json({error:r.motivo});
+  return res.json({modo:"prueba",enviadoA:r.to,contactosActivos:count??null});
  }
  if(url.searchParams.get("section")==="leads"){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
