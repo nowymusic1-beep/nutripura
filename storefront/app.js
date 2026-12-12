@@ -262,29 +262,28 @@ function runDiscountAnimation(root) {
 }
 const LEAD_KEY = 'np-lead';
 let memoryLead = null;
-function lead() { const v = memoryLead || read(LEAD_KEY, null); return v && v.email && v.phone ? v : null; }
+function lead() { const v = memoryLead || read(LEAD_KEY, null); return v && v.email ? v : null; }
 function leadForm(after) {
   byId('cart-actions').hidden = true;
   byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Activa tu 10 % de descuento</h3>' +
-    '<p class="np-lead-sub">Déjanos tu correo y celular para aplicar el descuento.</p>' +
+    '<p class="np-lead-sub">Déjanos tu correo para aplicar el descuento.</p>' +
     '<label>Correo electrónico<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@email.com" required></label>' +
-    '<label>Celular<input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="9 1234 5678" required></label>' +
     '<p class="np-lead-error" role="alert" hidden></p>' +
     '<button class="pill wide" type="submit">APLICAR DESCUENTO</button>' +
-    '<small>Usaremos tus datos para tu pedido y para contactarte sobre tu compra y ofertas de Nutrición Pura.</small>' +
+    '<small>Usaremos tu correo para tu pedido y para contactarte sobre tu compra y ofertas de Nutrición Pura.</small>' +
     '<button type="button" class="back-cart" id="np-lead-back">← Volver al carrito</button></form>';
   const form = byId('np-lead-form');
   form.elements.email.focus();
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const email = form.elements.email.value.trim(), phone = form.elements.phone.value.trim();
-    const error = !fieldError.email(email) ? (!fieldError.phone(phone) ? '' : fieldError.phone(phone)) : fieldError.email(email);
+    const email = form.elements.email.value.trim();
+    const error = fieldError.email(email);
     const box = form.querySelector('.np-lead-error');
     if (error) { box.textContent = error; box.hidden = false; return; }
-    memoryLead = { email, phone };
+    memoryLead = { email };
     save(LEAD_KEY, memoryLead);
     refreshMetaAdvancedMatching();
-    try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ lead: Object.assign({ email, phone, pagina: location.pathname }, window.npIds ? window.npIds() : {}) }) }).catch(() => {}); } catch {}
+    try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ lead: Object.assign({ email, pagina: location.pathname }, window.npIds ? window.npIds() : {}) }) }).catch(() => {}); } catch {}
     after();
   });
   byId('np-lead-back').addEventListener('click', () => renderCart());
@@ -1044,13 +1043,13 @@ fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {
   if(lead())done();
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const email=form.elements.email.value.trim(),phone=form.elements.phone.value.trim();
-    const error=fieldError.email(email)||fieldError.phone(phone);
+    const email=form.elements.email.value.trim();
+    const error=fieldError.email(email);
     const err=form.querySelector('.wp-err');
     if(error){err.textContent=error;err.hidden=false;return;}
     err.hidden=true;
-    memoryLead={email,phone};save(LEAD_KEY,memoryLead);refreshMetaAdvancedMatching();
-    try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({lead:Object.assign({email,phone,pagina:location.pathname,origen:'popup'},window.npIds?window.npIds():{})})}).catch(()=>{});}catch{}
+    memoryLead={email};save(LEAD_KEY,memoryLead);refreshMetaAdvancedMatching();
+    try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({lead:Object.assign({email,pagina:location.pathname,origen:'popup'},window.npIds?window.npIds():{})})}).catch(()=>{});}catch{}
     done();
   });
   const params=new URLSearchParams(location.search);
