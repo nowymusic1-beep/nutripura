@@ -127,6 +127,21 @@ let webDiscount = read('np-web-discount', false) === true;
 // Cupón canjeado en el carrito ({codigo, porcentaje}); reemplaza al 10 % web y se valida de nuevo al pagar.
 let coupon = (c => c && typeof c.codigo === 'string' && Number.isInteger(c.porcentaje) ? c : null)(read('np-coupon', null));
 function setCoupon(c) { coupon = c; save('np-coupon', c); }
+// Al cargar (y si el pago avisa que el total cambió) se vuelve a consultar el cupón guardado: puede haber cambiado de % o estar inactivo.
+function revalidateCoupon() {
+  if (!coupon) return;
+  const code = coupon.codigo;
+  fetch('/api/prices?cupon=' + encodeURIComponent(code), { cache: 'no-store' })
+    .then(r => r.json().then(d => ({ status: r.status, d })))
+    .then(({ status, d }) => {
+      if (!coupon || coupon.codigo !== code) return;
+      if (status === 404) setCoupon(null);
+      else if (status === 200 && d.codigo === code && Number.isInteger(d.porcentaje)) { if (d.porcentaje === coupon.porcentaje) return; setCoupon({ codigo: code, porcentaje: d.porcentaje }); }
+      else return;
+      if (typeof renderCart === 'function') renderCart();
+    }).catch(() => {});
+}
+revalidateCoupon();
 let animateDiscount = false;
 let cart = Object.fromEntries(products.map(({id}) => [id, Math.min(99, Math.max(0, Math.trunc(Number(storedCart?.[id])) || 0))]));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -813,7 +828,16 @@ onCheckoutHosts('submit', async event => {
   }).then(async response => {
     const result = await response.json();
     if (!response.ok) {
-      if (result.code === 'COUPON_INVALID') { setCoupon(null); renderCart(); }
+      // Cupón desactivado o cambiado: se quita y se vuelve al carrito con el total nuevo antes de reintentar.
+      if (result.code === 'PRICE_CHANGED') revalidateCoupon();
+      if (result.code === 'COUPON_INVALID') {
+        setCoupon(null); renderCart(); openDialog('cart');
+        const note = document.createElement('p'); note.className = 'coupon-error'; note.setAttribute('role', 'alert');
+        note.textContent = 'Tu cupón ya no está activo; revisa el nuevo total.';
+        byId('cart-body').prepend(note);
+        submitButton.disabled = false; submitButton.textContent = 'PAGAR CON ' + providerName;
+        return;
+      }
       if (result.field) { setCheckoutStage(false); showFieldError(form, result.field, result.error); }
       throw new Error(result.error || 'No pudimos iniciar el pago.');
     }
