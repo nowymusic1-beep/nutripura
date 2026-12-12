@@ -592,7 +592,7 @@ function openShipping(provider) {
   if (!useSavedCustomer(form, false)) {
     const l = lead();
     if (l && !form.elements.firstName) { form.elements.email.value = l.email; form.querySelector('button[type=submit]').focus(); }
-    else if (l) { form.elements.email.value = l.email; form.elements.phone.value = l.phone; useSavedCustomer(form, false); form.elements.firstName.focus(); }
+    else if (l) { form.elements.email.value = l.email; form.elements.phone.value = l.phone || ''; useSavedCustomer(form, false); form.elements.firstName.focus(); }
     else form.elements.email.focus();
   }
 }
