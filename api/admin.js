@@ -1,5 +1,6 @@
 import { normalizeContacts, readContacts } from "../lib/contact-links.js";
 import {readPrices,validPrice,DEFAULT_PRICES,validPromotions,baseFromWeb,webOf} from "../lib/storefront-prices.js";
+import {normalizarCupon,codigoValido,porcentajeValido} from "../lib/cupones.js";
 import {signFlowParams} from "../lib/flow-utils.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
@@ -185,6 +186,19 @@ export async function admin(req,res){
   const {data,error}=await db.from("np_leads").select("created_at,email,telefono").order("created_at",{ascending:false}).limit(1000);
   if(error)return res.status(503).json({error:"Falta crear la tabla de contactos en Supabase."});
   return res.json({leads:data||[]});
+ }
+ if(url.searchParams.get("section")==="coupons"){
+  const list=async()=>{const {data,error}=await db.from("np_cupones").select("codigo,porcentaje,activo,created_at").order("created_at",{ascending:false});if(error)return null;return data||[];};
+  if(req.method==="GET"){const c=await list();return c?res.json({coupons:c}):res.status(503).json({error:"Falta crear la tabla de cupones en Supabase (migración 20261212_np_cupones.sql)."});}
+  if(!origin)return res.status(403).json({error:"Origen no autorizado"});
+  const body=typeof req.body==="string"?JSON.parse(req.body):req.body;const codigo=normalizarCupon(body?.codigo);
+  if(!codigoValido(codigo))return res.status(400).json({error:"El código debe tener de 3 a 30 letras, números, - o _."});
+  if(req.method!=="PATCH")return res.status(405).json({error:"Método no permitido"});
+  if(body?.borrar===true){const {error}=await db.from("np_cupones").delete().eq("codigo",codigo);if(error)throw new Error("No se pudo borrar el cupón");return res.json({coupons:await list()});}
+  if(!porcentajeValido(body?.porcentaje))return res.status(400).json({error:"El descuento debe ser un número entero entre 1 y 90 %."});
+  const {error}=await db.from("np_cupones").upsert({codigo,porcentaje:body.porcentaje,activo:body.activo!==false,updated_at:new Date().toISOString()},{onConflict:"codigo"});
+  if(error)return res.status(503).json({error:"No se pudo guardar el cupón. ¿Está creada la tabla de cupones en Supabase?"});
+  return res.json({coupons:await list()});
  }
  if(url.searchParams.get("section")==="promotions"){
   if(req.method==="GET")return res.json(await readPrices(db));

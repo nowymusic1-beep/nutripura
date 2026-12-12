@@ -640,3 +640,14 @@ body:has(.duo-dock) .marketing-consent{bottom:calc(68px + env(safe-area-inset-bo
 .week-carousel .store-week-inner figure img{aspect-ratio:2.15;object-fit:cover}
 .week-carousel .store-week-inner>div,.week-carousel .magnesium-week .store-week-inner{padding:12px}
 .week-carousel .magnesium-week header{background:#152d67}
+/* Cupón en el carrito (antes del botón del 10 %) */
+.coupon-form{margin:14px 0 4px}
+.coupon-form label{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#123328}
+.coupon-form>div{display:flex;gap:8px}
+.coupon-form input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #b9c9bf;border-radius:10px;font:inherit;font-size:16px;text-transform:uppercase;letter-spacing:.04em;background:#fff}
+.coupon-form input::placeholder{text-transform:none;letter-spacing:0}
+.coupon-form button{height:44px;padding:0 18px;border:0;border-radius:999px;background:#174334;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.coupon-form button:disabled{opacity:.6;cursor:wait}
+.coupon-error{margin:6px 0 0;color:#b42318;font-size:13px}
+.coupon-applied{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:10px 12px;border-radius:10px;background:#e7f3ea;color:#1f6b45;font-size:14px;font-weight:700}
+.coupon-remove{border:0;background:none;color:#1f6b45;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px}

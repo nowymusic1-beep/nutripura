@@ -117,10 +117,12 @@ export async function track(req, res) {
   if (body?.lead) {
     const email = txt(body.lead.email, 120)?.toLowerCase();
     const digits = String(body.lead.phone || "").replace(/\D/g, "").replace(/^56/, "");
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^9\d{8}$/.test(digits)) return res.status(400).json({ error: "Datos inválidos" });
+    // Desde el 12 dic 2026 el descuento pide solo correo; el celular es opcional.
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (digits && !/^9\d{8}$/.test(digits))) return res.status(400).json({ error: "Datos inválidos" });
     const sb = client();
     if (!sb) return res.status(204).end();
-    const { error } = await sb.from("np_leads").upsert({ email, telefono: "+56" + digits, pagina: cleanPage(body.lead.pagina), session_id: txt(body.lead.session_id, 64), visitor_id: txt(body.lead.visitor_id, 64) }, { onConflict: "email", ignoreDuplicates: false });
+    // Sin celular se guarda vacío y no se pisa el celular de un contacto que ya existe.
+    const { error } = await sb.from("np_leads").upsert({ email, telefono: digits ? "+56" + digits : "", pagina: cleanPage(body.lead.pagina), session_id: txt(body.lead.session_id, 64), visitor_id: txt(body.lead.visitor_id, 64) }, { onConflict: "email", ignoreDuplicates: !digits });
     if (error) console.error("Lead upsert failed", { code: error.code });
     return res.status(204).end();
   }
