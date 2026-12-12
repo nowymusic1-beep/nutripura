@@ -138,7 +138,15 @@ function revalidateCoupon() {
       if (status === 404) setCoupon(null);
       else if (status === 200 && d.codigo === code && Number.isInteger(d.porcentaje)) { if (d.porcentaje === coupon.porcentaje) return; setCoupon({ codigo: code, porcentaje: d.porcentaje }); }
       else return;
-      if (typeof renderCart === 'function') renderCart();
+      if (typeof renderCart !== 'function') return;
+      renderCart();
+      // Si el pago estaba abierto, se vuelve al carrito para que vea el total nuevo antes de pagar.
+      if (byId('checkout')?.open) {
+        openDialog('cart');
+        const note = document.createElement('p'); note.className = 'coupon-error'; note.setAttribute('role', 'alert');
+        note.textContent = coupon ? 'El descuento de tu cupón cambió; revisa el nuevo total.' : 'Tu cupón ya no está activo; revisa el nuevo total.';
+        byId('cart-body').prepend(note);
+      }
     }).catch(() => {});
 }
 revalidateCoupon();
