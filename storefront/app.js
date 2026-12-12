@@ -124,6 +124,9 @@ function setMarketingConsent(accepted) {
 }
 const storedCart = read('np-nutre-pure-cart', {});
 let webDiscount = read('np-web-discount', false) === true;
+// Cupón canjeado en el carrito ({codigo, porcentaje}); reemplaza al 10 % web y se valida de nuevo al pagar.
+let coupon = (c => c && typeof c.codigo === 'string' && Number.isInteger(c.porcentaje) ? c : null)(read('np-coupon', null));
+function setCoupon(c) { coupon = c; save('np-coupon', c); }
 let animateDiscount = false;
 let cart = Object.fromEntries(products.map(({id}) => [id, Math.min(99, Math.max(0, Math.trunc(Number(storedCart?.[id])) || 0))]));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -219,8 +222,18 @@ function totals() {
   const promoOf = p => packReady ? Math.round(activePromotions[p.id][units] * cart[p.id] / units) : activePromotions[p.id]?.[cart[p.id]];
   const packUnits = p => packReady ? units : cart[p.id];
   // Los packs desde 2 unidades valen siempre el precio del admin; el 10 % (y el precio de 1 unidad) se activa con el botón.
-  const packOn = p => Number.isInteger(promoOf(p)) && (packUnits(p) >= 2 || webDiscount);
+  const packOn = p => Number.isInteger(promoOf(p)) && (packUnits(p) >= 2 || (webDiscount && !coupon));
   const regular = active.filter(p => !Number.isInteger(promoOf(p))).reduce((s, p) => s + p.price * cart[p.id], 0);
+  if (coupon) {
+    // Con cupón: packs desde 2 unidades y luego el % del cupón sobre el total de productos. Igual que lib/flow-utils.js.
+    const after = p => packOn(p) ? promoOf(p) : p.price * cart[p.id];
+    const base = active.reduce((s, p) => s + after(p), 0);
+    let off = Math.round(base * coupon.porcentaje / 100);
+    const savings = subtotal - base + off, lines = {};
+    active.forEach((p, i) => { const cut = i === active.length - 1 ? off : Math.min(off, Math.round(after(p) * coupon.porcentaje / 100)); off -= cut; lines[p.id] = { from: p.price * cart[p.id], to: after(p) - cut }; });
+    const shipping = shippingFor(cartUnits());
+    return { subtotal, savings, shipping, total: subtotal - savings + shipping, lines };
+  }
   const savings = (webDiscount ? Math.round(regular * .1) : 0) + active.filter(packOn).reduce((s, p) => s + p.price * cart[p.id] - promoOf(p), 0);
   // Valor de cada línea (cuadra con el total aunque el 10 % se redondee en conjunto).
   const lines = {};
@@ -244,7 +257,7 @@ function breakdown(amounts, animate) {
   return '<div class="cart-breakdown">' +
     '<p class="total"><span>Subtotal</span>' + num(amounts.subtotal, amounts.subtotal) + '</p>' +
     (isTestOrder() ? '' : '<p class="total ship-row"><span>' + TRUCK_ICON + 'Envío a todo Chile</span><span>' + (amounts.shipping ? money(amounts.shipping) : '<b class="free-ship">¡Gratis!</b>') + '</span></p>') +
-    (amounts.savings > 0 && !isTestOrder() ? '<p class="total discount-row"><span>' + (webDiscount ? 'Descuento compra web ' : 'Descuento pack ') + offBadge(amounts.subtotal, amounts.subtotal - amounts.savings) + '</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
+    (amounts.savings > 0 && !isTestOrder() ? '<p class="total discount-row"><span>' + (coupon ? 'Cupón ' + coupon.codigo + ' ' : webDiscount ? 'Descuento compra web ' : 'Descuento pack ') + offBadge(amounts.subtotal, amounts.subtotal - amounts.savings) + '</span>' + num(amounts.savings, 0, '−') + '</p>' : '') +
     '<p class="total grand"><strong>Total a pagar</strong><strong class="amt"' + (animate ? ' data-anim-from="' + (amounts.total + amounts.savings) + '" data-anim-to="' + amounts.total + '"' : '') + '>' + money(animate ? amounts.total + amounts.savings : amounts.total) + '</strong></p></div>';
 }
 function runDiscountAnimation(root) {
@@ -288,6 +301,24 @@ function leadForm(after) {
   });
   byId('np-lead-back').addEventListener('click', () => renderCart());
 }
+// Canjear cupón: se valida con /api/prices?cupon= y queda guardado en este dispositivo.
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (form.id !== 'coupon-form') return;
+  event.preventDefault();
+  const code = form.elements.coupon.value.trim().toUpperCase(), box = form.querySelector('.coupon-error'), btn = form.querySelector('button');
+  const fail = msg => { box.textContent = msg; box.hidden = false; btn.disabled = false; btn.textContent = 'Canjear'; form.elements.coupon.focus(); };
+  if (!/^[A-Z0-9_-]{3,30}$/.test(code)) { fail('Ingresa un código de cupón válido.'); return; }
+  btn.disabled = true; btn.textContent = 'Revisando…'; box.hidden = true;
+  fetch('/api/prices?cupon=' + encodeURIComponent(code), { cache: 'no-store' })
+    .then(r => r.json().then(d => ({ ok: r.ok, d })))
+    .then(({ ok, d }) => {
+      if (!ok || !d.codigo || !Number.isInteger(d.porcentaje)) { fail(d.error || 'El cupón no es válido.'); return; }
+      setCoupon({ codigo: d.codigo, porcentaje: d.porcentaje });
+      animateDiscount = true; renderCart('#continue-checkout');
+    })
+    .catch(() => fail('No pudimos revisar el cupón. Inténtalo de nuevo.'));
+});
 function applyWebDiscount() {
   if (webDiscount) return;
   if (!lead()) { leadForm(applyWebDiscount); return; }
@@ -326,7 +357,7 @@ function renderCart(focusControl) {
     byId('cart-body').innerHTML = '<p>Tu carrito está vacío.</p><a class="pill wide" href="#catalogo">VER CATÁLOGO</a>';
   } else {
     const amounts = totals();
-    const animate = animateDiscount && webDiscount;
+    const animate = animateDiscount && (webDiscount || !!coupon);
     animateDiscount = false;
     const linePrice = item => {
       const l = amounts.lines[item.id] || { from: cart[item.id] * item.price, to: cart[item.id] * item.price };
@@ -334,14 +365,17 @@ function renderCart(focusControl) {
       return '<span class="line-price"><span class="line-old">' + offBadge(l.from, l.to) + '<s>' + money(l.from) + '</s></span><span class="amt"' + (animate ? ' data-anim-from="' + l.from + '" data-anim-to="' + l.to + '"' : '') + '>' + money(animate ? l.from : l.to) + '</span></span>';
     };
     const extra = (() => { if (webDiscount) return 0; webDiscount = true; const t = totals().savings; webDiscount = false; return t - amounts.savings; })();
-    const discountBox = isTestOrder() || (!webDiscount && extra <= 0) ? '' : webDiscount
+    const couponBox = isTestOrder() ? '' : coupon
+      ? '<div class="coupon-applied"><span>✓ Cupón <b>' + coupon.codigo + '</b> aplicado (−' + coupon.porcentaje + ' %)</span><button type="button" class="coupon-remove" id="coupon-remove">Quitar</button></div>'
+      : '<form class="coupon-form" id="coupon-form" novalidate><label for="coupon-code">¿Tienes un cupón?</label><div><input id="coupon-code" name="coupon" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Código del cupón"><button type="submit">Canjear</button></div><p class="coupon-error" role="alert" hidden></p></form>';
+    const discountBox = isTestOrder() || coupon || (!webDiscount && extra <= 0) ? '' : webDiscount
       ? '<p class="web-discount-applied">✓ Descuento compra web aplicado</p>'
       : '<button type="button" class="pill wide web-discount-btn" id="apply-web-discount">' + SALE_ICON + '<span>Aplicar 10% dcto.*</span></button>';
     const topActions = '';
     byId('cart-body').innerHTML = topActions + products.filter(item => cart[item.id]).map(item => `
       <div class="cart-line"><a class="cart-photo" href="/producto/${item.id}" aria-label="Ver ${item.title}">${photoMarkup(item.main)}</a><div><strong>${item.title}</strong>
       <div class="qty"><button data-qty="${item.id}" data-delta="-1" aria-label="Quitar una unidad de ${item.title}">−</button><span>${cart[item.id]}</span><button data-qty="${item.id}" data-delta="1" ${cart[item.id] >= 99 ? "disabled" : ""} aria-label="Agregar una unidad de ${item.title}">+</button></div></div><div class="line-right">${linePrice(item)}<button type="button" class="cart-remove" data-remove="${item.id}" aria-label="Eliminar ${item.title} del carrito"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>`).join('') +
-      crossSell() + giftSummary() + breakdown(amounts, animate) + shippingBar() + discountBox + conditionsNote();
+      crossSell() + giftSummary() + breakdown(amounts, animate) + shippingBar() + couponBox + discountBox + conditionsNote();
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
   if (focusControl) (byId('cart-body').querySelector(focusControl) || byId('cart').querySelector('[data-close]')).focus();
@@ -627,13 +661,14 @@ function choosePurchaseChannel(){
   if(isTestOrder()){checkout();return;}
   const ids=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]);
   if(!ids.length)return;
-  const was=webDiscount; webDiscount=true; const deal=totals(); webDiscount=was;
+  const was=webDiscount; if(!coupon)webDiscount=true; const deal=totals(); webDiscount=was;
+  const dealOff=coupon?'−'+coupon.porcentaje+' %':'−10 %', dealName=coupon?'Cupón '+coupon.codigo:'Compra web';
   const short=p=>p.id==='magnesio'?'Magnesio':'Berberina';
   byId('cart-actions').hidden = true;
   byId('cart-body').innerHTML='<div class="np-channel"><p class="eyebrow">ELIGE DÓNDE COMPRAR</p>'+
     '<button type="button" class="np-web-choice" id="np-shop-direct"><span class="np-wordmark">NUTRICIÓN<b> PURA</b></span>'+
-    '<span class="np-web-deal"><em class="off-badge big">−10 %</em><span>Compra web</span></span>'+
-    '<span class="np-perks np-perks-yes"><span>10 % de descuento web</span><span>Envío gratis desde 2 unidades</span><span>Tu carrito actual, listo para pagar</span><span>2 libros digitales de regalo</span></span>'+
+    '<span class="np-web-deal"><em class="off-badge big">'+dealOff+'</em><span>'+dealName+'</span></span>'+
+    '<span class="np-perks np-perks-yes"><span>'+(coupon?coupon.porcentaje+' % con tu cupón':'10 % de descuento web')+'</span><span>Envío gratis desde 2 unidades</span><span>Tu carrito actual, listo para pagar</span><span>2 libros digitales de regalo</span></span>'+
     '<span class="np-web-total"><span>Pagas</span><b>'+money(deal.total)+'</b><small>Ahorras '+money(deal.savings)+'</small></span>'+
     '<span class="np-web-go pay-glow">'+LOCK_GLOW+'<span>COMPRAR ACÁ →</span></span></button>'+
     '<section class="np-marketplace" aria-labelledby="np-ml-title"><h3 id="np-ml-title">Compra en Mercado Libre</h3><img src="/img/pagos/mercado-libre.webp" alt="Mercado Libre"><ul class="np-perks np-perks-no" aria-label="Lo que no incluye"><li>Sin 10 % de descuento web</li><li>Sin envío gratis de la web</li><li>No lleva tu carrito actual: lo armas de nuevo allá</li><li>Sin los 2 libros de regalo</li></ul><button type="button" class="np-ml-choice np-ml-single" id="np-ml-buy">Comprar usando link de referido ↗</button>' +
@@ -700,7 +735,8 @@ document.addEventListener('click', event => {
   }
   if (button.id === 'apply-web-discount') applyWebDiscount();
   if (button.id === 'continue-checkout') choosePurchaseChannel();
-  if (button.id === 'np-shop-direct') {if(!webDiscount&&!lead()){leadForm(()=>{webDiscount=true;save('np-web-discount',true);animateDiscount=false;renderCart();checkout();});return;}if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
+  if (button.id === 'coupon-remove') { setCoupon(null); renderCart('#coupon-code'); }
+  if (button.id === 'np-shop-direct') {if(coupon){renderCart();checkout();return;}if(!webDiscount&&!lead()){leadForm(()=>{webDiscount=true;save('np-web-discount',true);animateDiscount=false;renderCart();checkout();});return;}if(!webDiscount){webDiscount=true;save('np-web-discount',true);}renderCart();checkout();}
   if (button.id === 'np-ml-buy') {byId('np-ml-warn').hidden=false;button.hidden=true;byId('np-ml-go').focus();return;}
   if (button.id === 'np-ml-cancel') {byId('np-ml-warn').hidden=true;byId('np-ml-buy').hidden=false;return;}
   if (button.id === 'np-ml-go') {
@@ -767,7 +803,8 @@ onCheckoutHosts('submit', async event => {
       ...(customer ? { customer } : {}),
       items: orderItems,
       expectedTotal: orderTotal,
-      webDiscount,
+      webDiscount: coupon ? false : webDiscount,
+      ...(coupon && !isTestOrder() ? { coupon: coupon.codigo } : {}),
       marketingConsent: marketingConsent === 'granted' && !isTestOrder(),
       eventId,
       fbp: marketingConsent === 'granted' ? getMetaCookie('_fbp') : null,
@@ -776,6 +813,7 @@ onCheckoutHosts('submit', async event => {
   }).then(async response => {
     const result = await response.json();
     if (!response.ok) {
+      if (result.code === 'COUPON_INVALID') { setCoupon(null); renderCart(); }
       if (result.field) { setCheckoutStage(false); showFieldError(form, result.field, result.error); }
       throw new Error(result.error || 'No pudimos iniciar el pago.');
     }
