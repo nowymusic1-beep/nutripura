@@ -1,6 +1,21 @@
 /* Seguimiento propio y anónimo: visitas, origen del tráfico, clics y embudo.
    No guarda correo, nombre ni IP. Se envía a /api/track y queda en Supabase (np_eventos). */
 (function () {
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = window.gtag || gtag;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=AW-18607396223";
+  document.head.appendChild(s);
+  gtag("js", new Date());
+  gtag("config", "AW-18607396223");
+})();
+
+
+
+
+(function () {
   "use strict";
   var ENDPOINT = "/api/track";
   var queue = [], timer = null, sent = new Set();
