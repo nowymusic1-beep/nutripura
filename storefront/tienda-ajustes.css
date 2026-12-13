@@ -137,16 +137,16 @@ html[data-tema] .component-orbits .magnesio-orbit{--orbit-bg:#102655;--orbit-glo
 #cart .cart-actions .np-pay-logos img{display:block;width:100%!important;max-width:none!important;height:100%!important;object-fit:contain}
 @media(max-width:340px){#cart .cart-actions .np-pay-logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Catálogo en móvil: precio y botón Comprar ahora arriba, antes de la foto */
+/* Catálogo en móvil: foto primero; debajo nombre, precio/packs y botón Comprar ahora (pedido 13 dic 2026) */
 @media(max-width:759px){
   #products .product-body{display:contents}
   #products .product-body>*{margin-left:18px;margin-right:18px}
+  #products .product .gallery{order:0}
+  #products .product .gallery img{aspect-ratio:1.35}
   #products .product-body .tag{order:1;margin-top:16px}
   #products .product-body h3{order:2;margin-top:8px}
   #products .product-body .product-rating{order:3}
   #products .product-body .product-buy{order:4;margin-top:12px;margin-bottom:14px;padding-top:12px}
-  #products .product .gallery{order:5}
-  #products .product .gallery img{aspect-ratio:1.35}
   #products .product-body .product-pitch{order:6;margin-top:14px}
   #products .product-body>ul{order:7}
   #products .product-body .pay-methods{order:8;margin-bottom:18px}
