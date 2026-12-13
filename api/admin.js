@@ -181,6 +181,22 @@ export async function admin(req,res){
   if(error)return res.status(503).json({error:"Falta ejecutar la migración de seguimiento en Supabase."});
   return res.json({...data,ubicaciones:ub.data||[]});
  }
+ if(url.searchParams.get("section")==="overview"){
+  // Resumen general del inicio: tráfico del periodo (np_resumen) y contactos nuevos (np_leads).
+  if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
+  const rg=parseRange(url);
+  if(!rg)return res.status(400).json({error:"Periodo inválido"});
+  const d=Math.min(366,Math.max(1,Math.ceil((Date.now()-Date.parse(rg.since))/864e5)));
+  const [tr,ld]=await Promise.all([
+   db.rpc("np_resumen",{p_dias:d}),
+   db.from("np_leads").select("created_at",{count:"exact",head:true}).gte("created_at",rg.since).lt("created_at",rg.until)
+  ]);
+  const t=tr.error?null:tr.data||{};
+  return res.json({
+   traffic:t?{totales:t.totales||{},plataformas:t.plataformas||[],campanas:t.campanas||[]}:null,
+   leads:ld.error?null:ld.count??0
+  });
+ }
  if(url.searchParams.get("section")==="leads"){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
   const {data,error}=await db.from("np_leads").select("created_at,email,telefono").order("created_at",{ascending:false}).limit(1000);
@@ -237,12 +253,16 @@ export async function admin(req,res){
  const rg=parseRange(url);
  if(!rg)return res.status(400).json({error:"Periodo inválido"});
  const {since,until,days}=rg;
- const fields="id,email,customer,items,subtotal,discount,amount,status,created_at,updated_at";
+ const fields="id,email,customer,coupon,items,subtotal,discount,amount,status,created_at,updated_at";
  const sources=await Promise.all(["flow_orders","mercadopago_orders"].map(async table=>{
   let rows=[],partial=false;
   for(let start=0;start<5000;start+=500){
    const query=cols=>db.from(table).select(cols).gte("created_at",since).lt("created_at",until).order("created_at",{ascending:false}).order("id").range(start,start+499);
-   let r=await query(fields);if(table==="flow_orders"&&["42703","PGRST204"].includes(r.error?.code))r=await query(fields.replace("customer,",""));
+   // Columnas opcionales: coupon (migración 20261213) y customer (solo Flow); si faltan se consulta sin ellas.
+   const missing=e=>["42703","PGRST204"].includes(e?.code);
+   let r=await query(fields);
+   if(missing(r.error))r=await query(fields.replace("coupon,",""));
+   if(table==="flow_orders"&&missing(r.error))r=await query(fields.replace("coupon,","").replace("customer,",""));
    if(r.error)return {provider:table==="flow_orders"?"Flow":"Mercado Pago",error:true,rows:[]};
    rows.push(...r.data);if(r.data.length<500)break;if(start===4500)partial=true;
   }
