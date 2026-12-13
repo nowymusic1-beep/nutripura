@@ -71,3 +71,14 @@ header .actions{flex:none}
 @media(max-width:800px){header h1{font-size:22px}}
 .coupon-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
 .coupon-form label{display:grid;gap:4px;font-weight:600}
+/* Panorama del periodo (inicio) */
+.overview .overview-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 4px}
+.overview .metric{box-shadow:none;background:#f6f9f6;padding:14px 16px}
+.overview .metric strong{font-size:clamp(17px,1.9vw,24px);margin-top:6px}
+.overview .metric em{font-style:normal;font-size:12px;color:#64786a}
+.overview h3{font-size:14px;margin:18px 0 0;color:#2f4a3b}
+.link-btn{background:none;color:#285e42;padding:6px 0;font-weight:600}
+.link-btn:hover{text-decoration:underline}
+@media(max-width:800px){.overview .overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#summary .overview .metric{background:#f6f9f6;color:inherit;border-color:var(--line)}
+#summary .overview .metric small{color:#64786a}
