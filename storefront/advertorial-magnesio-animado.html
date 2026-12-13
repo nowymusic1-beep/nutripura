@@ -204,6 +204,16 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 .buy-panel .ml-alt{text-align:left}
 @media(max-width:520px){.buy-panel .ml-alt{text-align:center}}
 .fine{font-size:12px;color:var(--muted);line-height:1.45}
+.next-read{--nr:#174334;--nr2:#246449;--nrsoft:#edf2e9;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:8px 0 12px;padding:16px 18px;border:1px solid color-mix(in srgb,var(--nr) 22%,transparent);border-left:5px solid var(--nr);border-radius:16px;background:linear-gradient(120deg,var(--nrsoft),#fff 75%);text-decoration:none;color:var(--ink);box-shadow:0 6px 18px color-mix(in srgb,var(--nr) 12%,transparent);transition:transform .22s,box-shadow .22s}
+.next-read:hover,.next-read:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--nr) 20%,transparent)}
+.next-read img{height:92px;width:auto;filter:drop-shadow(3px 5px 4px #0003);transition:transform .3s}
+.next-read:hover img{transform:rotate(-4deg) scale(1.04)}
+.next-read small{display:block;color:var(--nr);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.next-read strong{display:block;font-family:var(--display);font-size:clamp(18px,4.6vw,21px);line-height:1.2;color:var(--nr);margin:2px 0 4px}
+.next-read span{display:block;font-size:15px;line-height:1.4;color:var(--muted)}
+.next-read em{display:inline-block;margin-top:8px;font-style:normal;font-weight:800;font-size:14px;color:var(--nr2)}
+.next-read em::after{content:" →";display:inline-block;transition:transform .2s}.next-read:hover em::after{transform:translateX(4px)}
+@media(prefers-reduced-motion:reduce){.next-read,.next-read img,.next-read em::after{transition:none}}
 </style>
 </head>
 <body>
@@ -317,6 +327,10 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
     <a class="ml-alt" href="https://meli.la/1xmrdwc" target="_blank" rel="sponsored noopener">También en Mercado Libre →</a></div>
   </section>
   <footer><p class="fine">Información publicitaria y educativa. Los suplementos no sustituyen una alimentación variada ni tratamientos médicos. Si tienes enfermedad renal, estás embarazada o tomas medicamentos, consulta a tu profesional de salud. Fuente: <a href="https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/">NIH · Magnesio</a>.</p></footer>
+  <a class="next-read" href="/advertorial-animado-nutre-pure.html" aria-label="¿Ya leíste sobre la berberina? Leer el artículo">
+    <img src="/img/berberina.png" alt="Frasco de Berberina Nutre Pure Blood Sugar Complex" width="345" height="1034" loading="lazy">
+    <div><small>Sigue leyendo</small><strong>¿Ya leíste sobre la berberina?</strong><span>35 días para conocer tu metabolismo, explicado semana a semana.</span><em>Leer el artículo</em></div>
+  </a>
 </main>
 
 <div class="sticky"><div class="buy-sticky"><img src="/img/magnesio.png" alt="" width="386" height="1207"><div><strong>Magnesium Complex</strong><small>Nutre Pure · 50 ml</small></div><a class="buy-btn" href="/?producto=magnesio&amp;comprar=1&amp;advertorial=magnesio-animado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.6"/></svg>Comprar ahora</a></div></div>
@@ -386,5 +400,6 @@ document.addEventListener('keydown',function(event){
 </script>
 <script src="/advertorial-navidad.js" defer></script>
 <script src="/track.js" defer></script>
+<script>(function(){var a=document.querySelector('.next-read');if(!a)return;var q=new URLSearchParams(location.search),u=new URL(a.getAttribute('href'),location.origin);q.forEach(function(v,k){if(/^utm_(source|medium|campaign|term|id)$/.test(k)||['fbclid','gclid','ttclid'].indexOf(k)>-1)u.searchParams.set(k,v.slice(0,300))});u.searchParams.set('utm_content','magnesio-animado');a.href=u.pathname+u.search})();</script>
 </body>
 </html>
