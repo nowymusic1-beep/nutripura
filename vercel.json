@@ -39,6 +39,10 @@
       "destination": "/advertorial-berberina-higado.html"
     },
     {
+      "source": "/advertorial/magnesio-animado",
+      "destination": "/advertorial-magnesio-animado.html"
+    },
+    {
       "source": "/advertorial/magnesio-master",
       "destination": "/magnesio-master-web.html"
     },
