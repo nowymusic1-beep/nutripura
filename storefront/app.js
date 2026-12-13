@@ -7,7 +7,7 @@ const isBottle = name => name === 'berberina' || name === 'magnesio';
 const asset = name => 'img/' + name + (isBottle(name) ? '.png' : '.webp');
 const pics = {
   hero: 'Pareja junto a los frascos Nutre Pure',
-  berberina: 'https://meli.la/2sPEYKB',
+  berberina: 'Frasco original de Berberina Nutre Pure',
   magnesio: 'Frasco original de Magnesium Complex Nutre Pure',
   'berberina-escena': 'Berberina Nutre Pure en una escena botánica',
   'magnesio-escena': 'Magnesium Complex Nutre Pure con hojas y limas',
@@ -17,9 +17,12 @@ const pics = {
 };
 // Enlaces a las publicaciones de Mercado Libre. Reemplázalos por tus enlaces de referido.
 const MERCADO_LIBRE_LINKS = {
-  berberina: 'https://meli.la/2sPEYKB',
+  berberina: 'https://meli.la/2fnYbhz',
   magnesio: 'https://meli.la/1xmrdwc'
 };
+// Berberina tiene un enlace de referido según la cantidad: 1 unidad o 2 unidades (desde 2 en el carrito).
+const MERCADO_LIBRE_BY_QUANTITY = { berberina: { 1: 'https://meli.la/2fnYbhz', 2: 'https://meli.la/2tQJ1Xe' } };
+const mercadoLibreLink = id => { const byQty = MERCADO_LIBRE_BY_QUANTITY[id]; return byQty ? ((cart[id] || 0) >= 2 ? byQty[2] : byQty[1]) : MERCADO_LIBRE_LINKS[id]; };
 const products = [
   { id:'berberina', title:'Berberina Nutre Pure', price:null, tag:'BERBERINA', main:'berberina',
     slides:['berberina'], size:'60 ml',
@@ -763,7 +766,7 @@ document.addEventListener('click', event => {
   if (button.id === 'np-ml-buy') {byId('np-ml-warn').hidden=false;button.hidden=true;byId('np-ml-go').focus();return;}
   if (button.id === 'np-ml-cancel') {byId('np-ml-warn').hidden=true;byId('np-ml-buy').hidden=false;return;}
   if (button.id === 'np-ml-go') {
-    const urls=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]).map(p=>[p,MERCADO_LIBRE_LINKS[p.id]]);
+    const urls=products.filter(p=>cart[p.id]>0&&MERCADO_LIBRE_LINKS[p.id]).map(p=>[p,mercadoLibreLink(p.id)]);
     const blocked=urls.filter(([,u])=>!(w=>{if(w)w.opener=null;return w})(window.open(u,'_blank')));
     if(blocked.length){const f=byId('np-ml-fallback');f.hidden=false;f.innerHTML='Tu navegador bloqueó una ventana. Ábrela aquí: '+blocked.map(([p,u])=>'<a href="'+u+'" target="_blank" rel="sponsored noopener">'+p.title+'</a>').join(' · ');}
     return;
