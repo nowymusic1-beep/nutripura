@@ -171,6 +171,23 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 .guide-topics dt{font-weight:800;color:var(--green)}.guide-topics dd{font-size:14px;line-height:1.35;margin:2px 0 0}
 .guide-sources{padding-left:20px}.guide-sources a{color:var(--green);text-underline-offset:2px}
 .magnesium-photo{max-width:390px;margin:0 auto 28px}
+/* Botón de compra verde (pedido 13 dic 2026) */
+.buy-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;min-width:220px;margin:0;padding:15px 30px;border-radius:999px;border:2px solid #ffd789;background:linear-gradient(135deg,#2a7a56,#174334 55%,#0f2d22);color:#fff;font:800 17px/1.1 var(--body);letter-spacing:.02em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px #17433455,inset 0 1px 0 #ffffff40;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,filter .2s}
+#buyMenu .buy-btn{display:flex;width:100%;margin:14px 0}
+@media(prefers-reduced-motion:reduce){.buy-btn::after{animation:none}}
+.buy-btn svg{width:21px;height:21px;flex:none}
+.buy-btn:hover{background:linear-gradient(135deg,#2f8a61,#1b4d3b 55%,#123328);transform:translateY(-2px);box-shadow:0 14px 30px #17433466,inset 0 1px 0 #ffffff40;color:#fff}
+.buy-btn:active{transform:scale(.98)}
+.buy-btn::after{position:absolute;inset:0;content:"";background:linear-gradient(115deg,transparent 40%,#ffffff40 50%,transparent 60%);transform:translateX(-105%);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+.buy-panel{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(16px,4vw,32px);margin:30px 0;padding:clamp(18px,4vw,30px);border-radius:22px;background:radial-gradient(ellipse at 18% 50%,#fff5dd,#eef3ea 62%);border:1px solid #d9e3d5;box-shadow:0 10px 30px #0f2d2014}
+.buy-panel img{height:clamp(170px,30vw,240px);width:auto;display:block;filter:drop-shadow(10px 12px 9px #451a2450)}
+.buy-panel h2{margin:0 0 6px;color:var(--green)}.buy-panel p{margin:0 0 16px;font-size:16px;color:var(--muted)}
+@media(max-width:520px){.buy-panel{grid-template-columns:1fr;justify-items:center;text-align:center}.buy-panel .buy-btn{width:100%}}
+.buy-sticky{display:flex;align-items:center;justify-content:center;gap:12px;max-width:680px;margin:0 auto}
+.buy-sticky img{height:54px;width:auto;flex:none;filter:drop-shadow(3px 4px 3px #451a2440)}
+.buy-sticky div{display:grid;line-height:1.2;margin-right:auto}.buy-sticky small{color:var(--muted);font-size:12px}
+.sticky .buy-btn{margin:0;min-width:0;padding:12px 20px;font-size:15px;white-space:nowrap}
+@media(max-width:400px){.sticky .buy-btn{padding:11px 15px;font-size:14px}.buy-sticky strong{font-size:14px}}
 
 </style>
 </head>
@@ -278,7 +295,7 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
   <span class="trial-days" aria-hidden="true">45<small>DÍAS</small></span>
   <div><h2 id="trial-title">Garantía de prueba de 45 días</h2>
   <p>Si el producto no te deja conforme durante el período de prueba, contáctanos con tu número de pedido para solicitar la devolución.</p>
-  <a class="cta" href="./?comprar=duo">Comprar el dúo</a></div>
+  <a class="buy-btn" href="./?producto=berberina&amp;comprar=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.6"/></svg>Comprar ahora</a></div>
 </section>
 <details class="photo-credits"><summary>Créditos de las fotos de ingredientes</summary><ul><li><a href="https://commons.wikimedia.org/wiki/File:Berberis_vulgaris_-_img_19287.jpg">Berberis vulgaris - img 19287.jpg</a> · Pmau · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Cinnamomum_verum_spices.jpg">Cinnamomum verum spices.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Chromium_crystals_and_1cm3_cube.jpg">Chromium crystals and 1cm3 cube.jpg</a> · Alchemist-hp · <a href="https://artlibre.org/licence/lal/en/">FAL</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Bittermelloncloseup.jpg">Bittermelloncloseup.jpg</a> · FlyingToaster · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg">Curcuma longa roots.jpg</a> · Simon A. Eugster · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Insam_(ginseng).jpg">Insam (ginseng).jpg</a> · 국립국어원 · <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/">CC BY-SA 2.0 KR</a> · Convertida a WebP y encuadrada en la tarjeta.</li><li><a href="https://commons.wikimedia.org/wiki/File:Amorphophallus_konjac_knolle.jpg">Amorphophallus konjac knolle.jpg</a> · Sebastian Stabinger · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Convertida a WebP y encuadrada en la tarjeta.</li></ul></details>
 
@@ -289,20 +306,25 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
   <details><summary>¿Cómo se usa el gotario?</summary><p>Según la etiqueta. No traspases dosis de estudios con cápsulas a un líquido.</p></details>
   <details><summary>¿Cómo reconocer un suplemento de calidad?</summary><p>Etiqueta completa, registro sanitario, lote, fabricante y atención al cliente accesible.</p></details>
 
-  <p class="stock" id="stock"></p>
-  <button class="cta pulse" data-buy>Comprar en nuestra tienda oficial</button>
+  <section class="buy-panel" aria-labelledby="buy-title">
+    <img src="img/berberina.png" alt="Frasco de Berberina Nutre Pure Blood Sugar Complex" width="345" height="1034" loading="lazy">
+    <div><h2 id="buy-title">Berberina Nutre Pure</h2>
+    <p>Blood Sugar Complex · Garantía de 45 días</p>
+    <p class="stock" id="stock"></p>
+    <button class="buy-btn" data-buy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.6"/></svg>Comprar ahora</button></div>
+  </section>
   <footer>Información publicitaria y educativa. Fuentes: <a href="https://www.nccih.nih.gov/health/berberine-and-weight-loss-what-you-need-to-know">NCCIH · Berberina</a> y <a href="https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/">NIH · Magnesio</a>.</footer>
 </main>
 
-<div class="sticky duo-sticky"><div><strong>Dúo Nutrición Pura</strong><small>1 Berberina + 1 Magnesio</small></div><a class="cta" href="./?comprar=duo">Comprar ahora</a></div>
+<div class="sticky"><div class="buy-sticky"><img src="img/berberina.png" alt="" width="345" height="1034"><div><strong>Berberina Nutre Pure</strong><small>Blood Sugar Complex</small></div><a class="buy-btn" href="./?producto=berberina&amp;comprar=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.6"/></svg>Comprar ahora</a></div></div>
 
 <div id="buyMenu" role="dialog" aria-modal="true" aria-labelledby="bt">
   <div class="back" data-close></div>
   <div class="sheet">
     <button class="close" data-close aria-label="Cerrar">×</button>
     <h3 id="bt">¿Dónde quieres comprar?</h3>
-    <a class="cta" href="https://www.nutricionpura.cl/" target="_blank" rel="noopener">Tienda oficial Nutre Pure</a>
-    <a class="cta alt" href="https://meli.la/1xmrdwc" target="_blank" rel="noopener">Comprar por Mercado Libre</a>
+    <a class="buy-btn" href="https://www.nutricionpura.cl/?producto=berberina&amp;comprar=1" target="_blank" rel="noopener">Tienda oficial Nutre Pure</a>
+    <a class="cta alt" href="https://meli.la/2sPEYKB" target="_blank" rel="noopener">Comprar por Mercado Libre</a>
     <p class="note">Revisa en cada tienda las condiciones de despacho y los medios de pago.</p>
   </div>
 </div>
