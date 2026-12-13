@@ -7,7 +7,7 @@ const isBottle = name => name === 'berberina' || name === 'magnesio';
 const asset = name => 'img/' + name + (isBottle(name) ? '.png' : '.webp');
 const pics = {
   hero: 'Pareja junto a los frascos Nutre Pure',
-  berberina: 'https://meli.la/2apy1KR',
+  berberina: 'https://meli.la/2sPEYKB',
   magnesio: 'Frasco original de Magnesium Complex Nutre Pure',
   'berberina-escena': 'Berberina Nutre Pure en una escena botánica',
   'magnesio-escena': 'Magnesium Complex Nutre Pure con hojas y limas',
@@ -17,7 +17,7 @@ const pics = {
 };
 // Enlaces a las publicaciones de Mercado Libre. Reemplázalos por tus enlaces de referido.
 const MERCADO_LIBRE_LINKS = {
-  berberina: 'https://meli.la/2apy1KR',
+  berberina: 'https://meli.la/2sPEYKB',
   magnesio: 'https://meli.la/1xmrdwc'
 };
 const products = [
