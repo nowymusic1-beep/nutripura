@@ -141,7 +141,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.da
 let leadRows=[];
 async function loadLeads(){if(!token)return;clear("leads-rows");$("leads-status").textContent="Consultando contactos…";try{const r=await fetch("/api/admin?section=leads",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);leadRows=d.leads;const bajas=leadRows.filter(l=>l.baja).length;$("leads-status").textContent=leadRows.length?leadRows.length+" contactos"+(bajas?" ("+bajas+" dados de baja)":"")+".":"Aún no hay contactos.";const t=el("table");t.className="table";const h=el("tr");for(const c of["Fecha","Correo","Celular","Correos"])h.append(el("th",c));t.append(h);for(const l of leadRows){const tr=el("tr");tr.append(el("td",new Date(l.created_at).toLocaleString("es-CL",{timeZone:"America/Santiago"})),el("td",l.email),el("td",l.telefono||"—"),el("td",l.baja?"Dado de baja":"Activo"));t.append(tr)}$("leads-rows").append(t)}catch(e){$("leads-status").textContent=e.message}}
 /* ---------- Envío de correos ---------- */
-const BULK_STATES={enviando:"Enviando…",completado:"Completado",parcial:"Parcial",fallido:"Fallido",enviado:"Enviado"};
+const BULK_STATES={pendiente:"Pendiente",cancelado:"Cancelado",enviando:"Enviando…",completado:"Completado",parcial:"Parcial",fallido:"Fallido",enviado:"Enviado"};
 const fmtDate=s=>s?new Date(s).toLocaleString("es-CL",{timeZone:"America/Santiago"}):"—";
 const pill=e=>{const p=el("span",BULK_STATES[e]||e);p.className="bulk-pill "+e;return p};
 let bulkInfo=null,bulkPreview=null;
@@ -174,7 +174,7 @@ function renderBulkLog(){
  const t=el("table"),h=el("tr");for(const c of["Fecha","Enviado por","Tipo","Asunto","Destinatarios","Enviados","Fallidos","Estado","Error",""])h.append(el("th",c));t.append(h);
  for(const r of rows){
   const acts=el("div"),ver=el("button","Ver");ver.onclick=()=>showBulkDetail(r);acts.append(ver);
-  if(r.fallidos>0&&r.estado!=="enviando"){const re=el("button","Reintentar fallidos");re.className="bulk-secondary";re.onclick=()=>retryBulk(r,re);acts.append(" ",re)}
+  if(r.fallidos>0&&r.estado!=="enviando"){const re=el("button","Reintentar fallidos y pendientes");re.className="bulk-secondary";re.onclick=()=>retryBulk(r,re);acts.append(" ",re)}
   const tr=el("tr");tr.append(el("td",fmtDate(r.created_at)),el("td",r.admin||"—"),el("td",(r.prueba?"[Prueba] ":"")+r.tipo_nombre),el("td",r.asunto),el("td",String(r.destinatarios)),el("td",String(r.enviados)),el("td",String(r.fallidos)));
   const st=el("td");st.append(pill(r.estado));const ac=el("td");ac.append(acts);tr.append(st,el("td",r.error||"—"),ac);t.append(tr)
  }
@@ -194,7 +194,7 @@ $("bulk-detail-close").onclick=()=>$("bulk-detail").close();
 async function retryBulk(r,btn){
  if(!confirm("¿Reintentar el envío a los "+r.fallidos+" correos que fallaron en «"+r.asunto+"»?"))return;
  btn.disabled=true;btn.textContent="Enviando…";
- try{const d=await bulkApi("PATCH",{reintentar:r.id});const e=d.envios[0];$("bulk-note").textContent="Reintento listo: "+e.enviados+" enviados, "+e.fallidos+" fallidos."}
+ try{const d=await bulkApi("PATCH",{reintentar:r.id});const e=d.envios[0];$("bulk-note").textContent="Reintento listo: "+e.enviados+" enviados, "+e.fallidos+" sin enviar."+(e.aviso?" "+e.aviso:"")}
  catch(e){$("bulk-note").textContent=e.message}
  loadBulk()
 }
@@ -229,7 +229,7 @@ $("bulk-test-send").onclick=async()=>{
 $("bulk-send").onclick=async()=>{
  const n=bulkPreview?.total||0;if(!$("bulk-check").checked||!n)return;
  const b=$("bulk-send");b.disabled=true;$("bulk-cancel").disabled=true;b.textContent="Enviando… no cierres esta ventana";$("bulk-error").textContent="";
- try{const d=await bulkApi("PATCH",{tipos:editorPayload(),confirmar:n});$("bulk-dialog").close();const ok=d.envios.reduce((a,e)=>a+e.enviados,0),bad=d.envios.reduce((a,e)=>a+e.fallidos,0);$("bulk-note").textContent="Envío terminado: "+ok+" enviados"+(bad?", "+bad+" fallidos (puedes reintentarlos en el log).":".")}
+ try{const d=await bulkApi("PATCH",{tipos:editorPayload(),confirmar:n});$("bulk-dialog").close();const ok=d.envios.reduce((a,e)=>a+e.enviados,0),bad=d.envios.reduce((a,e)=>a+e.fallidos,0);const aviso=d.envios.map(e=>e.aviso).find(Boolean);$("bulk-note").textContent="Envío terminado: "+ok+" enviados"+(bad?", "+bad+" sin enviar (puedes reintentarlos en el log).":".")+(aviso?" "+aviso:"")}
  catch(e){$("bulk-error").textContent=e.message;syncBulkSend()}
  $("bulk-cancel").disabled=false;const note=$("bulk-note").textContent;await loadBulk();if(note.startsWith("Envío terminado"))$("bulk-note").textContent=note+" "+$("bulk-note").textContent
 };

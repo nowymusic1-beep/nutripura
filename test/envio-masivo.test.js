@@ -14,7 +14,7 @@ function fakeDb(tablas) {
       let filtros = [], op = "select", payload = null, opts = {}, head = false, count = false, lim = Infinity, rng = null, ret = false;
       const q = {
         select(_c, o = {}) { if (op === "select") { head = !!o.head; count = !!o.count; } else ret = true; return q; },
-        eq(k, v) { filtros.push(r => r[k] === v); return q; }, in(k, v) { filtros.push(r => v.includes(r[k])); return q; }, gte(k, v) { filtros.push(r => r[k] >= v); return q; },
+        eq(k, v) { filtros.push(r => r[k] === v); return q; }, in(k, v) { filtros.push(r => v.includes(r[k])); return q; }, neq(k, v) { filtros.push(r => r[k] !== v); return q; }, gte(k, v) { filtros.push(r => r[k] >= v); return q; },
         order() { return q; }, limit(n) { lim = n; return q; }, range(a, b) { rng = [a, b]; return q; },
         insert(p) { op = "insert"; payload = p; return q; }, update(p) { op = "update"; payload = p; return q; },
         upsert(p, o) { op = "upsert"; payload = p; opts = o; return q; },
@@ -22,7 +22,8 @@ function fakeDb(tablas) {
         then(res, rej) {
           let out;
           if (op === "insert") { const r = { id: (ids[t] = (ids[t] || 0) + 1), created_at: new Date().toISOString(), ...payload }; rows.push(r); out = { data: [r], error: null }; }
-          else if (op === "update") { rows.filter(r => filtros.every(f => f(r))).forEach(r => Object.assign(r, payload)); out = { data: [], error: null }; }
+          else if (op === "update") { const m = rows.filter(r => filtros.every(f => f(r))); m.forEach(r => Object.assign(r, payload)); out = { data: m, error: null }; }
+          else if (op === "upsert" && tablas.__fallaLog?.(t)) { out = { error: { code: "XX" } }; }
           else if (op === "upsert") { for (const p of payload) { const k = opts.onConflict.split(","); const ex = rows.find(r => k.every(c => r[c] === p[c])); ex ? Object.assign(ex, p) : rows.push({ id: (ids[t] = (ids[t] || 0) + 1), ...p }); } out = { error: null }; }
           else { let d = rows.filter(r => filtros.every(f => f(r))); if (rng) d = d.slice(rng[0], rng[1] + 1); d = d.slice(0, lim); out = head ? { count: d.length, error: null } : { data: d, count: count ? d.length : null, error: null }; }
           return Promise.resolve(out).then(res, rej);
@@ -109,4 +110,50 @@ test("sin tablas de log no envía", async () => {
   globalThis.fetch = async () => assert.fail("no debe llamar a Resend");
   const r = await ejecutar(db, { tipos: [{ id: "contactos", ...C }], confirmar: 1 }, "a");
   assert.equal(r.status, 503);
+});
+
+const base = n => ({ np_leads: Array.from({ length: n }, (_, i) => ({ id: i + 1, email: `z${i}@x.cl`, baja: false })), np_eventos: [], flow_orders: [], mercadopago_orders: [], np_envios_masivos: [], np_envios_masivos_log: [] });
+const okFetch = () => { let n = 0; globalThis.fetch = async (_u, init) => { n++; const b = JSON.parse(init.body); return new Response(JSON.stringify({ data: b.map(() => ({ id: "k" })) })); }; return () => n; };
+
+test("si se acaba el tiempo, lo no enviado queda pendiente y se reintenta", async () => {
+  const t = base(250), db = fakeDb(t), llamadas = okFetch();
+  process.env.ENVIO_MASIVO_MAX_MS = "-1";
+  const r = (await ejecutar(db, { tipos: [{ id: "contactos", ...C }], confirmar: 250 }, "a")).body.envios[0];
+  delete process.env.ENVIO_MASIVO_MAX_MS;
+  assert.equal(llamadas(), 0);
+  assert.deepEqual([r.enviados, r.fallidos, r.estado], [0, 250, "fallido"]);
+  assert.equal(t.np_envios_masivos_log.filter(x => x.estado === "pendiente").length, 250);
+  const re = (await ejecutar(db, { reintentar: r.id }, "a")).body.envios[0];
+  assert.deepEqual([re.enviados, re.fallidos, re.estado], [250, 0, "completado"]);
+});
+
+test("si no se puede guardar el log no se envía nada", async () => {
+  const t = base(10), db = fakeDb(t), llamadas = okFetch();
+  t.__fallaLog = x => x === "np_envios_masivos_log";
+  const r = await ejecutar(db, { tipos: [{ id: "contactos", ...C }], confirmar: 10 }, "a");
+  assert.equal(r.status, 503);
+  assert.equal(llamadas(), 0);
+  assert.equal(t.np_envios_masivos[0].estado, "cancelado");
+});
+
+test("no envía si hay otro envío en curso", async () => {
+  const t = base(10), db = fakeDb(t), llamadas = okFetch();
+  t.np_envios_masivos.push({ id: 99, created_at: new Date().toISOString(), estado: "enviando" });
+  const r = await ejecutar(db, { tipos: [{ id: "contactos", ...C }], confirmar: 10 }, "a");
+  assert.equal(r.status, 409);
+  assert.equal(llamadas(), 0);
+  assert.equal(t.np_envios_masivos.length, 1);
+});
+
+test("dos envíos simultáneos: el más nuevo se retira", async () => {
+  const t = base(10), db = fakeDb(t), llamadas = okFetch();
+  // Simula que otra petición creó su envío justo antes (id menor) sin que el primer chequeo lo viera.
+  const orig = db.from; let primera = true;
+  db.from = tabla => { const q = orig(tabla); const sel = q.select; q.select = (c, o) => { if (tabla === "np_envios_masivos" && c === "id,created_at,terminado_at" && primera) { primera = false; return { eq: () => ({ limit: async () => ({ data: [] }) }) }; } return sel(c, o); }; return q; };
+  t.np_envios_masivos.push({ id: 0, created_at: new Date().toISOString(), estado: "enviando", asunto: "x", mensaje: "y" });
+  const r = await ejecutar(db, { tipos: [{ id: "contactos", ...C }], confirmar: 10 }, "a");
+  assert.equal(r.status, 409);
+  assert.equal(llamadas(), 0);
+  assert.equal(t.np_envios_masivos.find(x => x.id !== 0).estado, "cancelado");
+  assert.ok(t.np_envios_masivos_log.every(x => x.estado === "cancelado"));
 });

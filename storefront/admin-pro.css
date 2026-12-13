@@ -95,7 +95,7 @@ header .actions{flex:none}
 .bulk-error{color:#a52d2d;margin:0;min-height:1em}
 .bulk-secondary{background:#e7eee8;color:#203b30}
 .bulk-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#e7eee8}
-.bulk-pill.completado,.bulk-pill.enviado{background:#dff3e4;color:#1d6b37}.bulk-pill.parcial,.bulk-pill.enviando{background:#fff1cc;color:#7a5a00}.bulk-pill.fallido{background:#fbe2e2;color:#a52d2d}
+.bulk-pill.completado,.bulk-pill.enviado{background:#dff3e4;color:#1d6b37}.bulk-pill.parcial,.bulk-pill.enviando,.bulk-pill.pendiente{background:#fff1cc;color:#7a5a00}.bulk-pill.fallido{background:#fbe2e2;color:#a52d2d}
 .bulk-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:14px 0}
 .bulk-type{display:grid!important;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;border:1px solid #dfe7e1;border-radius:12px;padding:14px;cursor:pointer;background:#fff}
 .bulk-type:has(input:checked){border-color:#34794d;background:#f1f8f3;box-shadow:0 0 0 1px #34794d}
