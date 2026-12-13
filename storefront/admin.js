@@ -136,10 +136,103 @@ async function enter(d){token=d.token;saveToken(token);$("auth").reset();$("logi
 async function googleCredential(resp){$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:resp.credential})});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}}
 fetch("/api/admin?section=config",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(c=>{if(!c.passwordLogin)$("auth").hidden=true;if(!c.googleClientId)return;const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:c.googleClientId,callback:googleCredential,auto_select:false});google.accounts.id.renderButton($("google-btn"),{theme:"outline",size:"large",text:"signin_with",locale:"es"})};document.head.append(s)}).catch(()=>{});
 $("auth").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");b.disabled=true;$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}finally{b.disabled=false}};
-const TABS=["summary","orders","clients","products","promotions","traffic","coupons","leads","contact-links","health"],RANGE_TABS=["summary","orders","clients","traffic"];
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;for(const id of TABS)$(id).hidden=id!==activeTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("heading").textContent={summary:"Resumen de ventas",orders:"Pedidos",clients:"Clientes",products:"Productos y precios",promotions:"Promociones",traffic:"Tráfico y clics",coupons:"Cupones",leads:"Contactos","contact-links":"Redes y contacto",health:"Estado de APIs"}[activeTab];$("range").hidden=!RANGE_TABS.includes(activeTab);if(activeTab!=="health")stopHealthTimer();if(activeTab==="products")loadPrices();if(activeTab==="promotions")loadPromotions();if(activeTab==="traffic")loadTraffic();if(activeTab==="leads")loadLeads();if(activeTab==="coupons")loadCoupons();if(activeTab==="contact-links")loadContactLinks();if(activeTab==="health")loadHealth()});
+const TABS=["summary","orders","clients","products","promotions","traffic","coupons","leads","emails","contact-links","health"],RANGE_TABS=["summary","orders","clients","traffic"];
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;for(const id of TABS)$(id).hidden=id!==activeTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("heading").textContent={summary:"Resumen de ventas",orders:"Pedidos",clients:"Clientes",products:"Productos y precios",promotions:"Promociones",traffic:"Tráfico y clics",coupons:"Cupones",leads:"Contactos",emails:"Envío de correos","contact-links":"Redes y contacto",health:"Estado de APIs"}[activeTab];$("range").hidden=!RANGE_TABS.includes(activeTab);if(activeTab!=="health")stopHealthTimer();if(activeTab==="products")loadPrices();if(activeTab==="promotions")loadPromotions();if(activeTab==="traffic")loadTraffic();if(activeTab==="leads")loadLeads();if(activeTab==="emails")loadBulk();if(activeTab==="coupons")loadCoupons();if(activeTab==="contact-links")loadContactLinks();if(activeTab==="health")loadHealth()});
 let leadRows=[];
-async function loadLeads(){if(!token)return;clear("leads-rows");$("leads-status").textContent="Consultando contactos…";try{const r=await fetch("/api/admin?section=leads",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);leadRows=d.leads;$("leads-status").textContent=leadRows.length?leadRows.length+" contactos.":"Aún no hay contactos.";const t=el("table");t.className="table";const h=el("tr");for(const c of["Fecha","Correo","Celular"])h.append(el("th",c));t.append(h);for(const l of leadRows){const tr=el("tr");tr.append(el("td",new Date(l.created_at).toLocaleString("es-CL",{timeZone:"America/Santiago"})),el("td",l.email),el("td",l.telefono||"—"));t.append(tr)}$("leads-rows").append(t)}catch(e){$("leads-status").textContent=e.message}}
+async function loadLeads(){if(!token)return;clear("leads-rows");$("leads-status").textContent="Consultando contactos…";try{const r=await fetch("/api/admin?section=leads",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);leadRows=d.leads;const bajas=leadRows.filter(l=>l.baja).length;$("leads-status").textContent=leadRows.length?leadRows.length+" contactos"+(bajas?" ("+bajas+" dados de baja)":"")+".":"Aún no hay contactos.";const t=el("table");t.className="table";const h=el("tr");for(const c of["Fecha","Correo","Celular","Correos"])h.append(el("th",c));t.append(h);for(const l of leadRows){const tr=el("tr");tr.append(el("td",new Date(l.created_at).toLocaleString("es-CL",{timeZone:"America/Santiago"})),el("td",l.email),el("td",l.telefono||"—"),el("td",l.baja?"Dado de baja":"Activo"));t.append(tr)}$("leads-rows").append(t)}catch(e){$("leads-status").textContent=e.message}}
+/* ---------- Envío de correos ---------- */
+const BULK_STATES={enviando:"Enviando…",completado:"Completado",parcial:"Parcial",fallido:"Fallido",enviado:"Enviado"};
+const fmtDate=s=>s?new Date(s).toLocaleString("es-CL",{timeZone:"America/Santiago"}):"—";
+const pill=e=>{const p=el("span",BULK_STATES[e]||e);p.className="bulk-pill "+e;return p};
+let bulkInfo=null,bulkPreview=null;
+async function bulkApi(method,body,query=""){const r=await fetch("/api/admin?section=bulk-email"+query,{method,headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});const d=await r.json().catch(()=>({}));if(r.status===401){logout();throw Error("Sesión vencida")}if(!r.ok)throw Error(d.error||"Error "+r.status);return d}
+const chosen=()=>[...document.querySelectorAll("#bulk-types input:checked")].map(i=>i.value);
+function syncOpen(){const c=chosen();$("bulk-open").disabled=!c.length||!bulkInfo?.listo||!bulkInfo?.resend;$("bulk-open").textContent=c.length?"Continuar con "+c.length+(c.length>1?" tipos":" tipo"):"Elige al menos un tipo"}
+async function loadBulk(){
+ clear("bulk-types");clear("bulk-log");$("bulk-note").textContent="Calculando destinatarios…";$("bulk-log-status").textContent="";
+ try{
+  bulkInfo=await bulkApi("GET");
+  const notes=[];
+  if(!bulkInfo.resend)notes.push("Falta RESEND_API_KEY en Vercel: no se pueden enviar correos.");
+  if(!bulkInfo.listo)notes.push("Para enviar falta crear las tablas del log en Supabase (migración 20261213_np_envios_masivos.sql).");
+  if(bulkInfo.error)notes.push(bulkInfo.error);
+  notes.push(...bulkInfo.avisos);
+  if(bulkInfo.bajas)notes.push(bulkInfo.bajas+" personas se dieron de baja y no reciben correos.");
+  $("bulk-note").textContent=notes.join(" ");
+  for(const t of bulkInfo.tipos){
+   const lab=el("label"),cb=el("input"),num=el("span",t.cantidad==null?"—":String(t.cantidad));
+   lab.className="bulk-type"+(t.cantidad?"":" vacio");cb.type="checkbox";cb.value=t.id;cb.disabled=!t.cantidad;cb.onchange=syncOpen;num.className="bulk-num";num.title="Personas";
+   lab.append(cb,el("b",t.nombre),num,el("small",t.descripcion));$("bulk-types").append(lab)
+  }
+  syncOpen();renderBulkLog();
+ }catch(e){$("bulk-note").textContent=e.message}
+}
+function renderBulkLog(){
+ clear("bulk-log");const rows=bulkInfo?.historial||[];
+ if(!bulkInfo?.listo){$("bulk-log-status").textContent="El log se activa al crear las tablas en Supabase.";return}
+ $("bulk-log-status").textContent=rows.length?"":"Aún no se ha enviado ningún correo.";if(!rows.length)return;
+ const t=el("table"),h=el("tr");for(const c of["Fecha","Enviado por","Tipo","Asunto","Destinatarios","Enviados","Fallidos","Estado","Error",""])h.append(el("th",c));t.append(h);
+ for(const r of rows){
+  const acts=el("div"),ver=el("button","Ver");ver.onclick=()=>showBulkDetail(r);acts.append(ver);
+  if(r.fallidos>0&&r.estado!=="enviando"){const re=el("button","Reintentar fallidos");re.className="bulk-secondary";re.onclick=()=>retryBulk(r,re);acts.append(" ",re)}
+  const tr=el("tr");tr.append(el("td",fmtDate(r.created_at)),el("td",r.admin||"—"),el("td",(r.prueba?"[Prueba] ":"")+r.tipo_nombre),el("td",r.asunto),el("td",String(r.destinatarios)),el("td",String(r.enviados)),el("td",String(r.fallidos)));
+  const st=el("td");st.append(pill(r.estado));const ac=el("td");ac.append(acts);tr.append(st,el("td",r.error||"—"),ac);t.append(tr)
+ }
+ $("bulk-log").append(t)
+}
+function openDetail(title,headers,rows,searchable){
+ $("bulk-detail-title").textContent=title;const box=$("bulk-detail-rows"),q=$("bulk-detail-search");q.hidden=!searchable;q.value="";
+ const draw=()=>{box.replaceChildren();const f=q.value.trim().toLowerCase(),list=f?rows.filter(r=>r.key.includes(f)):rows;if(!list.length){box.append(el("p","Sin registros."));return}const t=el("table"),h=el("tr");for(const c of headers)h.append(el("th",c));t.append(h);for(const r of list.slice(0,2000)){const tr=el("tr");for(const v of r.cells){const td=el("td");if(v instanceof Node)td.append(v);else td.textContent=v??"—";tr.append(td)}t.append(tr)}box.append(t);if(list.length>2000)box.append(el("p","Mostrando 2000 de "+list.length+"."))};
+ q.oninput=draw;draw();if(!$("bulk-detail").open)$("bulk-detail").showModal()
+}
+async function showBulkDetail(r){
+ openDetail("Cargando…",[],[],false);
+ try{const d=await bulkApi("GET",null,"&envio="+r.id);openDetail((r.prueba?"[Prueba] ":"")+r.tipo_nombre+" · "+r.asunto+" · "+fmtDate(r.created_at),["Correo","Estado","Error","Hora"],d.detalle.map(x=>({key:x.email,cells:[x.email,pill(x.estado),x.error||"—",fmtDate(x.updated_at)]})),true)}
+ catch(e){openDetail(e.message,[],[],false)}
+}
+$("bulk-detail-close").onclick=()=>$("bulk-detail").close();
+async function retryBulk(r,btn){
+ if(!confirm("¿Reintentar el envío a los "+r.fallidos+" correos que fallaron en «"+r.asunto+"»?"))return;
+ btn.disabled=true;btn.textContent="Enviando…";
+ try{const d=await bulkApi("PATCH",{reintentar:r.id});const e=d.envios[0];$("bulk-note").textContent="Reintento listo: "+e.enviados+" enviados, "+e.fallidos+" fallidos."}
+ catch(e){$("bulk-note").textContent=e.message}
+ loadBulk()
+}
+function syncBulkSend(){const n=bulkPreview?.total||0;$("bulk-send").disabled=!$("bulk-check").checked||!n;$("bulk-send").textContent="Enviar "+n+" correos"}
+$("bulk-open").onclick=async()=>{
+ const tipos=chosen();if(!tipos.length)return;
+ $("bulk-open").disabled=true;$("bulk-note").textContent="Preparando la lista…";
+ try{bulkPreview=await bulkApi("GET",null,"&tipos="+encodeURIComponent(tipos.join(",")))}catch(e){$("bulk-note").textContent=e.message;syncOpen();return}
+ $("bulk-note").textContent="";syncOpen();
+ const n=bulkPreview.total,byId=Object.fromEntries(bulkInfo.tipos.map(t=>[t.id,t]));
+ $("bulk-count").textContent="Se enviarán "+n+" correos"+(n?", uno por persona":"")+". Este envío no se puede deshacer.";
+ clear("bulk-summary");const ul=el("ul");for(const id of tipos)ul.append(el("li",byId[id].nombre+": "+(bulkPreview.porTipo[id]||0)+" correos"+((bulkPreview.porTipo[id]||0)<byId[id].cantidad?" ("+(byId[id].cantidad-(bulkPreview.porTipo[id]||0))+" ya reciben otro tipo elegido)":"")));$("bulk-summary").append(ul);
+ clear("bulk-editors");
+ for(const id of tipos){const t=byId[id],box=el("div"),sub=el("input"),msg=el("textarea"),l1=el("label","Asunto"),l2=el("label","Mensaje");box.className="bulk-editor";box.dataset.tipo=id;sub.maxLength=150;sub.value=t.asunto;sub.className="bulk-subject";msg.rows=8;msg.maxLength=5000;msg.value=t.mensaje;msg.className="bulk-message";l1.append(sub);l2.append(msg);box.append(el("h3",t.nombre+" · "+(bulkPreview.porTipo[id]||0)+" correos"),l1,l2);$("bulk-editors").append(box)}
+ $("bulk-check-text").textContent="Confirmo que quiero enviar "+n+" correos.";
+ $("bulk-check").checked=false;$("bulk-error").textContent="";syncBulkSend();$("bulk-dialog").showModal()
+};
+$("bulk-people").onclick=()=>{
+ const p=bulkPreview?.personas||[];
+ openDetail("Personas que recibirán el correo ("+p.length+")",["Correo","Recibirá","También está en","Veces que le hemos escrito","Último correo"],p.map(x=>({key:x.email,cells:[x.email,x.tipo_nombre,x.tambien.length?x.tambien.join(", "):"—",String(x.veces),fmtDate(x.ultimo)]})),true)
+};
+const editorPayload=()=>[...document.querySelectorAll("#bulk-editors .bulk-editor")].map(b=>({id:b.dataset.tipo,asunto:b.querySelector(".bulk-subject").value,mensaje:b.querySelector(".bulk-message").value}));
+$("bulk-check").onchange=syncBulkSend;
+$("bulk-cancel").onclick=()=>$("bulk-dialog").close();
+$("bulk-test-send").onclick=async()=>{
+ const b=$("bulk-test-send"),mail=$("bulk-test-email").value.trim();if(!mail){$("bulk-error").textContent="Escribe el correo para la prueba.";return}
+ b.disabled=true;$("bulk-error").textContent="Enviando prueba…";
+ try{const d=await bulkApi("PATCH",{tipos:editorPayload(),prueba:mail});const ok=d.envios.reduce((n,e)=>n+e.enviados,0);$("bulk-error").textContent=ok?"Prueba enviada a "+mail+" ("+ok+(ok>1?" correos, uno por tipo).":" correo)."):"La prueba falló; revisa el log."}
+ catch(e){$("bulk-error").textContent=e.message}
+ b.disabled=false
+};
+$("bulk-send").onclick=async()=>{
+ const n=bulkPreview?.total||0;if(!$("bulk-check").checked||!n)return;
+ const b=$("bulk-send");b.disabled=true;$("bulk-cancel").disabled=true;b.textContent="Enviando… no cierres esta ventana";$("bulk-error").textContent="";
+ try{const d=await bulkApi("PATCH",{tipos:editorPayload(),confirmar:n});$("bulk-dialog").close();const ok=d.envios.reduce((a,e)=>a+e.enviados,0),bad=d.envios.reduce((a,e)=>a+e.fallidos,0);$("bulk-note").textContent="Envío terminado: "+ok+" enviados"+(bad?", "+bad+" fallidos (puedes reintentarlos en el log).":".")}
+ catch(e){$("bulk-error").textContent=e.message;syncBulkSend()}
+ $("bulk-cancel").disabled=false;const note=$("bulk-note").textContent;await loadBulk();if(note.startsWith("Envío terminado"))$("bulk-note").textContent=note+" "+$("bulk-note").textContent
+};
 $("leads-export").onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"';const csv=["fecha,correo,celular",...leadRows.map(l=>[l.created_at,l.email,l.telefono].map(q).join(","))].join("\n");const a=el("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="contactos.csv";a.click()};
 $("refresh").onclick=reloadActive;$("logout").onclick=logout;$("search").oninput=renderOrders;$("filter").onchange=renderOrders;$("close-detail").onclick=()=>$("detail").close();
 $("export").onclick=()=>{if(!loaded)return;const csv=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';const lines=[["ID","Fecha","Correo","Pasarela","Estado","Monto","Despacho"],...filtered().map(o=>[o.id,o.created_at,o.email,o.provider,o.status,o.amount,shipText(o)||shipLabel(o)])];const url=URL.createObjectURL(new Blob(["﻿"+lines.map(l=>l.map(csv).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download="nutricion-pura-pedidos.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
@@ -228,3 +321,4 @@ async function saveCoupon(body){$("coupons-status").textContent="Guardando…";t
 $("coupon-form").onsubmit=e=>{e.preventDefault();const f=e.target;saveCoupon({codigo:f.codigo.value.trim().toUpperCase(),porcentaje:Number(f.porcentaje.value),activo:true}).then(()=>f.reset())};
 
 document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]')?.click());
+$("bulk-form").onsubmit=e=>e.preventDefault();

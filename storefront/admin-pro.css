@@ -82,3 +82,27 @@ header .actions{flex:none}
 @media(max-width:800px){.overview .overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #summary .overview .metric{background:#f6f9f6;color:inherit;border-color:var(--line)}
 #summary .overview .metric small{color:#64786a}
+/* Correo masivo a contactos */
+.bulk-note{color:#64786a;font-size:14px;margin:10px 0 0}
+.bulk-dialog{width:640px}
+.bulk-dialog form{display:grid;gap:14px}
+.bulk-dialog textarea{font:inherit;border:1px solid #c9d5cb;border-radius:8px;padding:11px;resize:vertical;width:100%}
+.bulk-count{background:#fff7d6;border:1px solid #f1dd8a;border-radius:10px;padding:10px 12px;margin:0}
+.bulk-hint{font-size:13px;color:#64786a;margin:-6px 0 0}
+.bulk-test summary{cursor:pointer;font-size:14px;color:#285e42}
+.bulk-test-row{display:flex;gap:8px;margin-top:8px}.bulk-test-row input{flex:1}
+.bulk-confirm{display:flex!important;align-items:center;gap:8px;font-weight:600}
+.bulk-error{color:#a52d2d;margin:0;min-height:1em}
+.bulk-secondary{background:#e7eee8;color:#203b30}
+.bulk-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#e7eee8}
+.bulk-pill.completado,.bulk-pill.enviado{background:#dff3e4;color:#1d6b37}.bulk-pill.parcial,.bulk-pill.enviando{background:#fff1cc;color:#7a5a00}.bulk-pill.fallido{background:#fbe2e2;color:#a52d2d}
+.bulk-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:14px 0}
+.bulk-type{display:grid!important;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;border:1px solid #dfe7e1;border-radius:12px;padding:14px;cursor:pointer;background:#fff}
+.bulk-type:has(input:checked){border-color:#34794d;background:#f1f8f3;box-shadow:0 0 0 1px #34794d}
+.bulk-type input{margin-top:3px}.bulk-type b{font-size:15px}.bulk-type small{grid-column:2/4;color:#64786a;font-size:13px}
+.bulk-type .bulk-num{font-weight:700;font-size:18px;color:#174334}
+.bulk-type.vacio{opacity:.6}
+.bulk-editor{border:1px solid #e0e8e1;border-radius:12px;padding:12px;display:grid;gap:10px;margin-top:10px}
+.bulk-editor h3{margin:0;font-size:15px}
+.bulk-wide{width:900px}.bulk-detail-rows{max-height:65vh}
+#bulk-detail-search{width:100%;margin:6px 0 10px}
