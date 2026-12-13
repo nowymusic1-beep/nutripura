@@ -651,3 +651,17 @@ body:has(.duo-dock) .marketing-consent{bottom:calc(68px + env(safe-area-inset-bo
 .coupon-error{margin:6px 0 0;color:#b42318;font-size:13px}
 .coupon-applied{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:10px 12px;border-radius:10px;background:#e7f3ea;color:#1f6b45;font-size:14px;font-weight:700}
 .coupon-remove{border:0;background:none;color:#1f6b45;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px}
+
+/* Carrito a 3/4 de pantalla (móvil) y línea de producto ordenada */
+#cart[open]{width:min(75vw,475px)}
+#cart .cart-line{grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"photo name trash" "photo qty price";column-gap:10px;row-gap:6px;align-items:center}
+#cart .cart-line>div:not(.line-right),#cart .cart-line .line-right{display:contents}
+#cart .cart-line .cart-photo{grid-area:photo;width:60px;height:60px;display:grid;place-items:center;align-self:center;overflow:hidden}
+#cart .cart-line .cart-photo img,#cart .cart-line .bottle-image{width:60px;height:60px;max-width:60px;object-fit:contain;object-position:center;padding:0;margin:0}
+#cart .cart-line strong{grid-area:name;font-size:14px;line-height:1.25;overflow-wrap:anywhere;align-self:center}
+#cart .cart-line .qty{grid-area:qty;margin:0;gap:6px}
+#cart .cart-line .qty button{width:34px;height:34px;min-width:34px;min-height:34px;padding:0}
+#cart .cart-line .line-price{grid-area:price;align-self:center}
+#cart .cart-line .cart-remove{grid-area:trash;justify-self:end;width:30px;height:30px;margin:0}
+#cart .line-price .amt{font-size:clamp(14px,3.6vw,18px)}
+@media(max-width:420px){#cart>.panel-head{padding:8px 12px}#cart-body{padding:0 12px 10px}#cart .cart-actions{padding-inline:12px}#cart>.panel-head h2{font-size:20px}}
