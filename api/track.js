@@ -95,7 +95,9 @@ export async function track(req, res) {
       const email = q.get("baja").toLowerCase();
       const sb = client();
       if (!bajaValida(email, q.get("t")) || !sb) return res.status(400).send("Enlace inválido.");
-      await sb.from("np_leads").update({ baja: true }).eq("email", email);
+      const { data: hechos } = await sb.from("np_leads").update({ baja: true }).eq("email", email).select("id");
+      // Clientes que compraron sin dejar su correo en el popup: se guarda la baja igual.
+      if (!hechos?.length) await sb.from("np_leads").insert({ email, telefono: "", pagina: "baja", baja: true });
       res.set("Content-Type", "text/html; charset=utf-8");
       return res.status(200).send("<p style=\"font-family:Arial;padding:24px\">Listo, no te enviaremos más correos.</p>");
     }

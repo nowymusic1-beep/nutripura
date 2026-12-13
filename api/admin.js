@@ -5,6 +5,7 @@ import {signFlowParams} from "../lib/flow-utils.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {adapt} from "../lib/vercel-adapter.js";
+import {ejecutar as bulkSend,resumen as bulkSummary,vistaPrevia as bulkPreview,detalle as bulkDetail,tiposDesdeQuery as bulkTypes} from "../lib/envio-masivo.js";
 
 const TZ="America/Santiago";
 const YMD=/^\d{4}-\d{2}-\d{2}$/;
@@ -199,9 +200,32 @@ export async function admin(req,res){
  }
  if(url.searchParams.get("section")==="leads"){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
-  const {data,error}=await db.from("np_leads").select("created_at,email,telefono").order("created_at",{ascending:false}).limit(1000);
-  if(error)return res.status(503).json({error:"Falta crear la tabla de contactos en Supabase."});
-  return res.json({leads:data||[]});
+  let r=await db.from("np_leads").select("created_at,email,telefono,baja").order("created_at",{ascending:false}).limit(1000);
+  if(r.error)r=await db.from("np_leads").select("created_at,email,telefono").order("created_at",{ascending:false}).limit(1000);
+  if(r.error)return res.status(503).json({error:"Falta crear la tabla de contactos en Supabase."});
+  return res.json({leads:r.data||[]});
+ }
+ if(url.searchParams.get("section")==="bulk-email"){
+  // Envío de correos por tipo (segmento) y su log.
+  try{
+   if(req.method==="GET"){
+    if(url.searchParams.has("envio")){
+     const id=Number(url.searchParams.get("envio"));
+     if(!Number.isInteger(id)||id<=0)return res.status(400).json({error:"Envío inválido"});
+     const d=await bulkDetail(db,id);return d?res.json({detalle:d}):res.status(503).json({error:"Falta crear las tablas del log de correos en Supabase."});
+    }
+    if(url.searchParams.has("tipos")){
+     const tipos=bulkTypes(url.searchParams.get("tipos"));
+     if(!tipos)return res.status(400).json({error:"Tipos inválidos"});
+     return res.json(await bulkPreview(db,tipos));
+    }
+    return res.json(await bulkSummary(db));
+   }
+   if(!origin)return res.status(403).json({error:"Origen no autorizado"});
+   if(req.method!=="PATCH")return res.status(405).json({error:"Método no permitido"});
+   const body=typeof req.body==="string"?JSON.parse(req.body):req.body;
+   const out=await bulkSend(db,body,session.user);return res.status(out.status).json(out.body);
+  }catch(e){return res.status(e.status||502).json({error:e.status?e.message:"No se pudo completar la operación de correos."});}
  }
  if(url.searchParams.get("section")==="coupons"){
   const list=async()=>{const {data,error}=await db.from("np_cupones").select("codigo,porcentaje,activo,created_at").order("created_at",{ascending:false});if(error)return null;return data||[];};
