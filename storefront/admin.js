@@ -8,7 +8,7 @@ function row(parent,values){const tr=el("tr");values.forEach(v=>{const td=el("td
 function isTest(o){return Array.isArray(o.items)&&o.items.some(i=>i.id==="prueba")}
 function commercial(){return orders.filter(o=>!isTest(o))}
 function filtered(){const q=$("search").value.toLowerCase(),s=$("filter").value;return commercial().filter(o=>(!s||o.status===s)&&(!q||[o.id,o.email,o.customer?.firstName,o.customer?.lastName].some(v=>String(v||"").toLowerCase().includes(q))))}
-// Despacho: con Flow la dirección se pide después del pago; un pedido pagado sin dirección queda marcado.
+// Despacho: con Khipu (y antes con Flow) la dirección se pide después del pago; un pedido pagado sin dirección queda marcado.
 function shipLabel(o){const c=o.customer;if(c&&c.address)return [c.comuna,c.region].filter(Boolean).join(", ");if(isTest(o))return "—";return o.status==="paid"?"⚠ Falta dirección":"—"}
 function shipText(o){const c=o.customer;return c&&c.address?[c.firstName+" "+c.lastName,c.phone,[c.address,c.unit].filter(Boolean).join(" "),c.comuna,c.region,c.notes].filter(Boolean).join(" · "):""}
 function renderOrders(){clear("order-rows");for(const o of filtered()){const b=el("button","Ver");b.onclick=()=>{$("detail-text").textContent=JSON.stringify({pedido:o.id,cliente:o.email,despacho:o.customer||(o.status==="paid"?"El cliente aún no completa sus datos de envío":null),productos:o.items,total:o.amount,estado:states[o.status]||o.status},null,2);$("detail").showModal()};row($("order-rows"),[day(o.created_at),o.email,o.provider,states[o.status]||o.status,shipLabel(o),money(o.amount),b])}}

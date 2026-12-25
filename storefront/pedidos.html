@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Consultar mi pedido · Nutrición Pura</title>
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/pedidos.css">
+<script src="/pedidos.js" defer></script>
+</head>
+<body>
+<header class="bar"><a href="/"><img src="/img/marca-nutricion-pura.svg" alt="" width="38" height="38">Nutrición Pura</a></header>
+<main>
+<h1>Consultar mi pedido</h1>
+<section id="ask">
+<p>Escribe el correo con el que compraste y te enviaremos un enlace para ver tus pedidos.</p>
+<form class="card" id="ask-form" novalidate>
+<label for="email">Tu correo</label>
+<input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="ask-error">
+<button class="btn" type="submit">Enviarme el enlace</button>
+<p class="error" id="ask-error" role="alert" hidden></p>
+</form>
+</section>
+<section class="card" id="sent" role="status" hidden>
+<h2>Revisa tu correo</h2>
+<p>Si hay compras con <b id="sent-email"></b>, te llegará un enlace en unos minutos. Funciona durante 24 horas.</p>
+<p class="soft">¿No llega? Mira la carpeta de spam o prueba con otro correo que hayas usado.</p>
+<button class="btn alt" type="button" id="again">Usar otro correo</button>
+</section>
+<section id="orders" hidden><p id="orders-status" role="status"></p><div id="orders-list"></div></section>
+<p class="soft"><a href="/">← Volver a la tienda</a></p>
+</main>
+</body>
+</html>
