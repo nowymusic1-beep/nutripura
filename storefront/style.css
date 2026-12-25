@@ -665,3 +665,4 @@ body:has(.duo-dock) .marketing-consent{bottom:calc(68px + env(safe-area-inset-bo
 #cart .cart-line .cart-remove{grid-area:trash;justify-self:end;width:30px;height:30px;margin:0}
 #cart .line-price .amt{font-size:clamp(14px,3.6vw,18px)}
 @media(max-width:420px){#cart>.panel-head{padding:8px 12px}#cart-body{padding:0 12px 10px}#cart .cart-actions{padding-inline:12px}#cart>.panel-head h2{font-size:20px}}
+.np-receipt{margin-bottom:14px}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Comprobante de compra · Nutrición Pura</title>
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/pedidos.css">
+<script src="/comprobante.js" defer></script>
+</head>
+<body>
+<header class="bar"><a href="/"><img src="/img/marca-nutricion-pura.svg" alt="" width="38" height="38">Nutrición Pura</a></header>
+<main>
+<p id="status" role="status">Cargando tu comprobante…</p>
+<article class="card" id="receipt" hidden>
+<div class="head"><div><h1>Comprobante de compra</h1><span class="soft">Nutrición Pura · www.nutricionpura.cl</span></div><span class="state paid">Pagado</span></div>
+<dl class="meta" id="meta"></dl>
+<ul class="lines" id="lines"></ul>
+<p class="soft">Gracias por tu compra. Este comprobante no reemplaza la boleta electrónica del SII.</p>
+</article>
+<div class="actions no-print"><button class="btn" type="button" id="print" hidden>Imprimir o guardar en PDF</button><a class="btn alt" href="/">Volver a la tienda</a></div>
+</main>
+</body>
+</html>

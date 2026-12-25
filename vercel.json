@@ -7,6 +7,14 @@
       "destination": "/admin.html"
     },
     {
+      "source": "/pedidos",
+      "destination": "/pedidos.html"
+    },
+    {
+      "source": "/comprobante",
+      "destination": "/comprobante.html"
+    },
+    {
       "source": "/prueba",
       "destination": "/index.html"
     },

@@ -46,7 +46,7 @@ const CROSS_SELL = {
     text:'Berberina Nutre Pure reúne 7 componentes en una fórmula líquida: berberina, canela de Ceilán, cromo, melón amargo, cúrcuma, ginseng y glucomanano.' }
 };
 const PAYMENT_METHODS = ['Tarjeta de crédito','Tarjeta de débito','Transferencia'];
-const PAY_LOGOS = [['webpay','Webpay Transbank'],['tarjetas','Tarjetas de crédito y débito'],['transferencias','Transferencia bancaria'],['machbank','MACHBANK de Bci'],['onepay','Onepay Transbank'],['khipu','Khipu'],['servipag','Servipag'],['apple-pay','Apple Pay'],['google-pay','Google Pay']];
+const PAY_LOGOS = [['khipu','Khipu'],['transferencias','Transferencia bancaria']];
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
@@ -205,7 +205,7 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
       </div>
       <div class="pay-methods" aria-label="Medios de pago">
         <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con <b>Flow</b></p>
-        <ul class="np-pay-logos" aria-label="Medios de pago aceptados">${PAY_LOGOS.map(([file, alt]) => '<li><img src="/img/pagos/' + file + '.svg" alt="' + alt + '" loading="lazy"></li>').join('')}<li data-mp-logo hidden><img src="/img/pagos/mercado-pago.svg" alt="Mercado Pago" loading="lazy"></li></ul>
+        <ul class="np-pay-logos" aria-label="Medios de pago aceptados">${PAY_LOGOS.map(([file, alt]) => '<li><img src="/img/pagos/' + file + '.svg" alt="' + alt + '" loading="lazy"></li>').join('')}<li data-mp-logo hidden><img src="/img/pagos/tarjetas.svg" alt="Tarjetas de crédito y débito" loading="lazy"></li><li data-mp-logo hidden><img src="/img/pagos/mercado-pago.svg" alt="Mercado Pago" loading="lazy"></li></ul>
       </div>
     </div>
   </article>`;
@@ -508,6 +508,9 @@ function fieldMarkup(name) {
     '<p class="field-msg" id="co-' + name + '-msg">' + (field.hint || '') + '</p></div>';
 }
 let mpEnabled = false;
+// Flow está oculto, no eliminado: solo aparece si FLOW_ENABLED=true en Vercel.
+let flowEnabled = false;
+fetch('/api/flow/create').then(r=>r.json()).then(r=>{flowEnabled=r.enabled===true;}).catch(()=>{});
 fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const logos=byId('cart-payment-logos');if(logos)logos.innerHTML=paymentLogos(mpEnabled);const option=byId('mp-option');if(option)option.hidden=!mpEnabled;document.querySelectorAll('[data-mp-logo]').forEach(logo=>{logo.hidden=!mpEnabled;});}).catch(()=>{});
 const ICON = {
   user: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
@@ -515,9 +518,10 @@ const ICON = {
   lock: '<svg class="legend-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
 };
 const FLOW_LOGOS = [["webpay.svg","Webpay Transbank"],["onepay.svg","Onepay Transbank"],["machbank.svg","MACHBANK de Bci"],["servipag.svg","Servipag"],["khipu.svg","Khipu"],["tarjetas.svg","Tarjetas de crédito y débito"],["transferencias.svg","Transferencia bancaria"]];
+const KHIPU_LOGOS = [["khipu.svg","Khipu"],["transferencias.svg","Transferencia bancaria"]];
 const paymentLogo = (file, name) => '<img src="/img/pagos/' + file + '" alt="' + name + '">';
-const flowLogos = () => FLOW_LOGOS.map(([file, name]) => '<li>' + paymentLogo(file, name) + '</li>').join('');
-const paymentLogos = (includeMercadoPago = false) => '<ul class="np-pay-logos" aria-label="Medios de pago">' + flowLogos() + (includeMercadoPago ? '<li>' + paymentLogo('mercado-pago.svg', 'Mercado Pago') + '</li>' : '') + '</ul>';
+// Las tarjetas se pagan con Mercado Pago: su logo solo aparece si está activo.
+const paymentLogos = (includeMercadoPago = false) => '<ul class="np-pay-logos" aria-label="Medios de pago">' + [...KHIPU_LOGOS, ...(includeMercadoPago ? [["mercado-pago.svg","Mercado Pago"],["tarjetas.svg","Tarjetas de crédito y débito"]] : [])].map(([file, name]) => '<li>' + paymentLogo(file, name) + '</li>').join('') + '</ul>';
 const securityIcon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
 const TRUST_BADGES = [
   ['Seguridad', securityIcon('<path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/>')],
@@ -530,11 +534,12 @@ const footerSecurity = byId('np-footer-security');
 if (footerSecurity) footerSecurity.innerHTML = trustBadges();
 
 const PAY_PROVIDERS = {
+  khipu: { name: 'Khipu', logo: 'khipu.svg', note: 'Transferencia desde tu banco, en el sitio seguro de Khipu.' },
   flow: { name: 'Flow', logo: 'flow.svg', note: 'Pagas en el sitio seguro de Flow; verás los medios activos.' },
   mercadopago: { name: 'Mercado Pago', logo: 'mercado-pago.svg', methods: ['Tarjeta de crédito o débito', 'Dinero en cuenta Mercado Pago', 'Cuotas sin tarjeta'], note: 'Puedes pagar con tu cuenta o como invitado.' }
 };
-// Con Flow, los datos de despacho se piden después del pago (paso 4).
-const SHIP_AFTER_PAY = provider => provider === 'flow';
+// Con Khipu, los datos de despacho se piden después del pago (paso 4).
+const SHIP_AFTER_PAY = provider => provider !== 'mercadopago';
 function stepsMarkup(current, provider = 'mercadopago') {
   const steps = SHIP_AFTER_PAY(provider) ? ['Carrito', 'Medio de pago', 'Pago', 'Envío'] : ['Carrito', 'Medio de pago', 'Envío'];
   return '<ol class="np-checkout-steps" aria-label="Pasos de compra">' + steps.map((label, i) => '<li' + (i + 1 === current ? ' aria-current="step"' : '') + '>' + (i + 1) + ' · ' + label + '</li>').join('') + '</ol>';
@@ -543,7 +548,7 @@ function stepsMarkup(current, provider = 'mercadopago') {
 // Si Flow no los tiene activos, cambia esta bandera a false para ocultar los botones.
 const FLOW_WALLETS = true;
 function walletButtons() {
-  if (!FLOW_WALLETS) return '';
+  if (!FLOW_WALLETS || !flowEnabled) return '';
   const ua = navigator.userAgent || '';
   const wallets = [];
   if (typeof window.ApplePaySession !== 'undefined') wallets.push(['Apple Pay', 'apple']);
@@ -552,13 +557,13 @@ function walletButtons() {
   return '<div class="pay-wallets">' + wallets.map(([name, key]) => '<button type="button" class="pay-wallet pay-wallet-' + key + '" data-provider="flow" data-wallet="' + key + '" aria-label="Pagar con ' + name + '">Pagar con ' + name + '</button>').join('') + '</div><p class="pay-hint">Eliges tu billetera en la pantalla segura de Flow.</p>';
 }
 function paymentChoice() {
-  const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'flow' || mpEnabled).map(([id, p]) =>
+  const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'khipu' || (id === 'flow' ? flowEnabled : mpEnabled)).map(([id, p]) =>
     '<button type="button" class="pay-card" data-provider="' + id + '"><span class="pay-brand pay-brand-' + id + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span>' +
-    '<span class="pay-info"><strong>' + p.name + '</strong>' + (id === 'flow' ? '<span class="pay-inline-logos">' + FLOW_LOGOS.map(([file, name]) => paymentLogo(file, name)).join('') + '</span>' : '<span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span>') + '<small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
+    '<span class="pay-info"><strong>' + p.name + '</strong>' + (id !== 'mercadopago' ? '<span class="pay-inline-logos">' + (id === 'flow' ? FLOW_LOGOS : KHIPU_LOGOS).map(([file, name]) => paymentLogo(file, name)).join('') + '</span>' : '<span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span>') + '<small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
   return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3>' + walletButtons() + '<div class="pay-options">' + cards + '</div><p class="pay-hint">' + (mpEnabled ? 'Después de elegir, completas tus datos.' : 'Solo te pedimos tu correo para pagar. La dirección de envío la completas después del pago.') + '</p></section>';
 }
-function checkoutForm(provider = 'flow') {
-  const p = PAY_PROVIDERS[provider] || PAY_PROVIDERS.flow;
+function checkoutForm(provider = 'khipu') {
+  const p = PAY_PROVIDERS[provider] || PAY_PROVIDERS.khipu;
   const saved = rememberedCustomer();
   if (SHIP_AFTER_PAY(provider)) return stepsMarkup(3, provider) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b><span class="pay-brand pay-brand-' + provider + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
     '<form class="checkout-form" id="flow-checkout-form" novalidate><input type="hidden" name="provider" value="' + provider + '">' +
@@ -678,7 +683,7 @@ function validateCheckout(form) {
   return first;
 }
 onCheckoutHosts('change', event => {
-  if(event.target.name==='provider'){event.target.form.querySelector('button[type=submit]').textContent=event.target.value==='mercadopago'?'PAGAR CON MERCADO PAGO':'PAGAR CON FLOW';return;}
+  if(event.target.name==='provider'){event.target.form.querySelector('button[type=submit]').textContent=event.target.value==='mercadopago'?'PAGAR CON MERCADO PAGO':'PAGAR CON KHIPU';return;}
   const form = event.target.form;
   if (!form || form.id !== 'flow-checkout-form' || !fieldError[event.target.name]) return;
   if (event.target.getAttribute('aria-invalid') !== null || event.target.value) showFieldError(form, event.target.name, fieldError[event.target.name](event.target.value.trim(), form));
@@ -701,7 +706,7 @@ function choosePurchaseChannel(){
     '<p class="np-ml-links-note">Según tu compra se abrirá ' + (ids.length > 1 ? '<b>1 link por producto (2 links en total)</b>: uno para Berberina y otro para Magnesio' : '<b>1 link</b>, el de ' + ids[0].title) + ', en una ventana nueva de Mercado Libre.</p>'+
     '<div class="np-ml-warn" id="np-ml-warn" hidden><p><b>Ojo:</b> en Mercado Libre <b>no aplica el 10% dcto.</b> ni los 2 libros de regalo, y tendrás que armar tu carrito de nuevo allá (no se puede traspasar desde acá).</p><div class="np-ml-warn-btns"><button type="button" class="pill" id="np-ml-go">Continuar</button><button type="button" class="back-cart" id="np-ml-cancel">Cancelar</button></div><p class="np-ml-fallback" id="np-ml-fallback" hidden></p></div>'+
     '<a class="np-protected" href="https://www.mercadolibre.cl/compra-protegida" target="_blank" rel="noopener noreferrer">Condiciones de Compra Protegida ↗</a></section>'+
-    '<div class="np-pay-zone"><div class="np-secure">' + trustBadges() + '<p>El pago web se completa en Flow' + (mpEnabled ? ' o Mercado Pago' : '') + '.</p></div>' + paymentLogos(mpEnabled) + '<p class="np-channel-note">Despacho a todo Chile</p></div>'+
+    '<div class="np-pay-zone"><div class="np-secure">' + trustBadges() + '<p>El pago web se completa en Khipu' + (mpEnabled ? ' o Mercado Pago' : '') + '.</p></div>' + paymentLogos(mpEnabled) + '<p class="np-channel-note">Despacho a todo Chile</p></div>'+
     '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }
@@ -817,8 +822,9 @@ onCheckoutHosts('submit', async event => {
     currency: 'CLP'
   }, eventId);
   submitButton.disabled = true;
-  const provider = mpEnabled && form.elements.provider.value === 'mercadopago' ? 'mercadopago' : 'flow';
-  const providerName = provider === 'flow' ? 'FLOW' : 'MERCADO PAGO';
+  const chosen = form.elements.provider.value;
+  const provider = (chosen === 'mercadopago' && mpEnabled) || (chosen === 'flow' && flowEnabled) ? chosen : 'khipu';
+  const providerName = PAY_PROVIDERS[provider].name.toUpperCase();
   submitButton.textContent = 'CONECTANDO CON '+providerName+'…';
   error.hidden = true;
   fetch('/api/'+provider+'/create', {
@@ -853,7 +859,7 @@ onCheckoutHosts('submit', async event => {
       throw new Error(result.error || 'No pudimos iniciar el pago.');
     }
     const checkoutUrl = new URL(result.checkoutUrl);
-    if (!(provider==='flow' ? checkoutUrl.origin==='https://www.flow.cl' : ['https://www.mercadopago.cl','https://www.mercadopago.com','https://mercadopago.cl','https://mercadopago.com'].includes(checkoutUrl.origin))) throw new Error('La pasarela devolvió una dirección de pago no válida.');
+    if (!(provider==='flow' ? checkoutUrl.origin==='https://www.flow.cl' : provider==='khipu' ? checkoutUrl.protocol==='https:'&&/(^|\.)khipu\.com$/.test(checkoutUrl.hostname) : ['https://www.mercadopago.cl','https://www.mercadopago.com','https://mercadopago.cl','https://mercadopago.com'].includes(checkoutUrl.origin))) throw new Error('La pasarela devolvió una dirección de pago no válida.');
     window.location.assign(checkoutUrl);
   }).catch(reason => {
     error.textContent = reason.message || 'No pudimos iniciar el pago. Inténtalo nuevamente.';
@@ -891,12 +897,14 @@ if (new URLSearchParams(window.location.search).has('prueba') || window.location
 }
 
 const escapeName = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-let flowReturnToken = '';
-let returnProvider = 'flow';
+let returnToken = '';
+let returnProvider = 'khipu';
+// Comprobante imprimible del pedido pagado; se abre en otra pestaña con el diálogo de impresión listo.
+const receiptButton = ref => ref ? '<a class="pill wide np-receipt" target="_blank" rel="noopener" href="/comprobante#' + encodeURIComponent(ref) + '">🖨 IMPRIMIR COMPROBANTE</a>' : '';
 // Pedido pagado al que le falta la dirección: si el cliente cierra la página, se le vuelve a pedir en su próxima visita.
 const PENDING_SHIP_KEY = 'np-envio-pendiente';
-// La referencia puede ser el token de Flow o el enlace firmado del correo ("envio:<id>.<firma>").
-const shipRefBody = () => flowReturnToken.startsWith('envio:') ? { envio: flowReturnToken.slice(6) } : { token: flowReturnToken };
+// La referencia puede ser el token del pago o el enlace firmado del correo ("envio:<id>.<firma>").
+const shipRefBody = () => returnToken.startsWith('envio:') ? { envio: returnToken.slice(6) } : { token: returnToken };
 function pendingShipping() {
   const v = read(PENDING_SHIP_KEY, null);
   if (v && typeof v.token === 'string' && v.token && v.token.length <= 512 && v.expiresAt > Date.now()) return v.token;
@@ -917,43 +925,54 @@ function rememberPendingShipping(token, reconciled, orderId) {
 }
 const pendingNeedsReconcile = () => Boolean(pendingShipping()) && read(PENDING_SHIP_KEY, null)?.reconciled !== true;
 function clearPendingShipping() { try { localStorage.removeItem(PENDING_SHIP_KEY); } catch {} }
-async function checkFlowReturn() {
+async function checkPaymentReturn() {
   const params = new URLSearchParams(window.location.search);
-  returnProvider = params.get('mp') === 'return' ? 'mercadopago' : 'flow';
-  flowReturnToken = returnProvider==='mercadopago' ? (params.get('mp_token') || '') : (params.get('token') || '');
+  // El cliente volvió desde Khipu sin pagar: no se creó ninguna compra y su carrito sigue igual.
+  if (params.get('khipu') === 'cancel') {
+    history.replaceState(null, '', window.location.pathname + window.location.hash);
+    openDialog('checkout');
+    byId('checkout-body').innerHTML = '<div class="checkout-note" role="status">No terminaste el pago y no se hizo ningún cobro. Tu carrito sigue guardado.</div><button class="pill wide" type="button" id="back-cart">VOLVER AL CARRITO</button>';
+    return;
+  }
+  returnProvider = params.get('mp') === 'return' ? 'mercadopago' : 'khipu';
+  returnToken = returnProvider==='mercadopago' ? (params.get('mp_token') || '') : (params.get('token') || '');
   const envio = params.get('envio');
   if (envio && envio.length <= 80) {
-    returnProvider = 'flow';
-    // Si este navegador inició el pago y no volvió de Flow, su carrito aún tiene lo comprado.
+    returnProvider = 'khipu';
+    // Si este navegador inició el pago y no volvió de la pasarela, su carrito aún tiene lo comprado.
     // Solo se ajusta el carrito si el pedido pendiente de este navegador es el mismo del correo.
     const pend = pendingShipping() ? read(PENDING_SHIP_KEY, null) : null;
     linkMatchesPending = !pend || pend.orderId === envio.split('.')[0];
     unreconciledPayment = Boolean(pend) && pend.orderId === envio.split('.')[0] && pend.reconciled !== true;
-    flowReturnToken = 'envio:' + envio;
+    returnToken = 'envio:' + envio;
     history.replaceState(null, '', window.location.pathname + window.location.hash);
     await openShippingLink();
     return;
   }
-  if (!flowReturnToken && params.get('flow') !== 'return') {
-    flowReturnToken = pendingShipping();
-    if (flowReturnToken) await refreshFlowStatus(true);
+  if (!returnToken && params.get('khipu') !== 'return' && params.get('flow') !== 'return') {
+    returnToken = pendingShipping();
+    if (returnToken) await refreshPaymentStatus(true);
     return;
   }
   // Se guarda antes de verificar: si el pago tarda en confirmarse o la página se cierra, el envío se puede pedir después.
-  if (flowReturnToken && returnProvider === 'flow') rememberPendingShipping(flowReturnToken, false);
+  if (returnToken && returnProvider === 'khipu') rememberPendingShipping(returnToken, false);
   openDialog('checkout');
   byId('checkout-body').innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
-  if (flowReturnToken) {
+  if (returnToken) {
     history.replaceState(null, '', window.location.pathname + window.location.hash);
-    await refreshFlowStatus();
+    await refreshPaymentStatus();
   } else {
     byId('checkout-body').innerHTML = '<div class="checkout-error" role="alert">No recibimos el identificador de pago. Si ya pagaste, vuelve a intentarlo en unos instantes o contáctanos.</div>';
   }
 }
 // silent: revisión en una visita posterior; solo abre el formulario si el pedido está pagado y le falta la dirección.
-async function refreshFlowStatus(silent = false) {
+// quiet: repetición automática mientras el banco confirma; no borra el mensaje que el cliente está leyendo.
+let pollCount = 0, pollTimer = 0;
+async function refreshPaymentStatus(silent = false, quiet = false) {
   const body = byId('checkout-body');
-  if (!silent) body.innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
+  clearTimeout(pollTimer);
+  if (!silent && !quiet) pollCount = 0;
+  if (!silent && !quiet) body.innerHTML = '<p class="checkout-note" role="status">Estamos verificando tu pago…</p>';
   try {
     const response = await fetch('/api/'+returnProvider+'/status', {
       method: 'POST',
@@ -966,7 +985,7 @@ async function refreshFlowStatus(silent = false) {
       if (!response.ok || result.status !== 'paid' || !result.shippingPending) return;
       // El pago se confirmó después de la primera visita: se quitan del carrito las unidades ya pagadas (se conserva lo nuevo).
       if (pendingNeedsReconcile()) reconcileCart(result.items);
-      rememberPendingShipping(flowReturnToken, true, result.orderId);
+      rememberPendingShipping(returnToken, true, result.orderId);
       openDialog('checkout');
       showShippingStep(body, result);
       return;
@@ -981,18 +1000,20 @@ async function refreshFlowStatus(silent = false) {
         currency: result.currency || 'CLP'
       }, result.eventId);
       Object.keys(cart).forEach(key => { cart[key] = 0; });
-      if (returnProvider === 'flow') rememberPendingShipping(flowReturnToken, true, result.orderId);
+      if (returnProvider === 'khipu') rememberPendingShipping(returnToken, true, result.orderId);
       save('np-nutre-pure-cart', cart);
       renderCart();
       const gifts = '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div>';
-      if (result.shippingPending && returnProvider === 'flow') { showShippingStep(body, result); return; }
+      if (result.shippingPending && returnProvider === 'khipu') { showShippingStep(body, result); return; }
       clearPendingShipping();
-      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div>' + gifts + '<a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+      body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>' + (result.firstName ? '¡Gracias, ' + escapeName(result.firstName) + '!' : 'Gracias por elegir Nutrición Pura.') + '</h3><p>Tu pago fue confirmado. Aquí puedes descargar tus dos libros de regalo.</p></div>' + receiptButton(result.receipt) + gifts + '<a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     } else if (result.status === 'pending') {
-      if (returnProvider === 'flow') rememberPendingShipping(flowReturnToken, undefined, result.orderId);
-      body.innerHTML = '<div class="checkout-note" role="status">La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+      if (returnProvider === 'khipu') rememberPendingShipping(returnToken, undefined, result.orderId);
+      body.innerHTML = '<div class="checkout-note" role="status">' + (returnProvider === 'khipu' ? 'Estamos esperando que tu banco confirme la transferencia. Esta página se actualiza sola; si tarda, te avisaremos por correo.' : 'La pasarela todavía no confirma el pago. Tus libros estarán disponibles cuando se confirme.') + '</div><button class="pill wide" id="verify-flow-payment">VERIFICAR NUEVAMENTE</button><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
+      // Hasta 12 reintentos cada 5 s, solo con la ventana abierta.
+      if (returnProvider === 'khipu' && pollCount < 12) { pollCount += 1; pollTimer = setTimeout(() => { if (byId('checkout').open && byId('verify-flow-payment')) refreshPaymentStatus(false, true); }, 5000); }
     } else {
-      if (returnProvider === 'flow') clearPendingShipping();
+      if (returnProvider === 'khipu') clearPendingShipping();
       body.innerHTML = '<div class="checkout-note" role="status">El pago no fue confirmado. No se registró una compra pagada.</div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
     }
   } catch (error) {
@@ -1001,14 +1022,14 @@ async function refreshFlowStatus(silent = false) {
   }
 }
 byId('checkout-body').addEventListener('click', event => {
-  if (event.target.id === 'verify-flow-payment') refreshFlowStatus();
+  if (event.target.id === 'verify-flow-payment') refreshPaymentStatus();
 });
 let shippingEmail = '';
 function showShippingStep(body, result, remember = true) {
   shippingEmail = String(result.email || '').trim().toLowerCase();
-  if (remember) rememberPendingShipping(flowReturnToken, undefined, result.orderId);
+  if (remember) rememberPendingShipping(returnToken, undefined, result.orderId);
   byId('checkout-title').textContent = 'Datos de envío';
-  body.innerHTML = stepsMarkup(4, 'flow') + '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>¡Gracias por tu compra!</h3><p><strong>Último paso:</strong> dinos dónde enviamos tu pedido.</p></div>' + shippingForm();
+  body.innerHTML = stepsMarkup(4, 'khipu') + '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">PAGO CONFIRMADO</p><h3>¡Gracias por tu compra!</h3><p><strong>Último paso:</strong> dinos dónde enviamos tu pedido.</p></div>' + shippingForm();
   const form = byId('flow-checkout-form');
   prefillShipping(form, result.email);
   (form.elements.firstName.value ? form.elements.address : form.elements.firstName).focus();
@@ -1021,15 +1042,15 @@ async function openShippingLink() {
   byId('checkout-title').textContent = 'Datos de envío';
   body.innerHTML = '<p class="checkout-note" role="status">Abriendo tu pedido…</p>';
   try {
-    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shipRefBody()) });
+    const response = await fetch('/api/khipu/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shipRefBody()) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'No pudimos abrir tu pedido.');
     if (result.status === 'paid' && unreconciledPayment) { reconcileCart(result.items); unreconciledPayment = false; }
-    if (result.status === 'paid' && linkMatchesPending) rememberPendingShipping(flowReturnToken, true, result.orderId);
+    if (result.status === 'paid' && linkMatchesPending) rememberPendingShipping(returnToken, true, result.orderId);
     if (result.status === 'paid' && result.shippingPending) { showShippingStep(body, result, linkMatchesPending); return; }
     if (linkMatchesPending) clearPendingShipping();
     body.innerHTML = result.status === 'paid'
-      ? '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>Ya tenemos tus datos de envío.</h3><p>Si necesitas cambiar algo, escríbenos por WhatsApp.</p></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>'
+      ? '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>Ya tenemos tus datos de envío.</h3><p>Si necesitas cambiar algo, escríbenos por WhatsApp.</p></div>' + receiptButton(result.receipt) + '<a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>'
       : '<div class="checkout-note" role="status">Este pedido no tiene un pago confirmado.</div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
   } catch (error) {
     body.innerHTML = '<div class="checkout-error" role="alert"></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>';
@@ -1049,7 +1070,7 @@ async function submitShipping(form) {
     const value = name => form.elements[name].value.trim();
     const customer = Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
     label.textContent = 'GUARDANDO…'; error.hidden = true;
-    const response = await fetch('/api/flow/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...shipRefBody(), customer }) });
+    const response = await fetch('/api/khipu/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...shipRefBody(), customer }) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) { if (result.field) showFieldError(form, result.field, result.error); throw new Error(result.error || 'No pudimos guardar tus datos de envío.'); }
     if (form.elements.remember.checked && shippingEmail) save(rememberedKey, { ...customer, notes: '', email: shippingEmail, consent: true, expiresAt: Date.now() + 30 * 864e5 });
@@ -1058,7 +1079,7 @@ async function submitShipping(form) {
     const body = byId('checkout-body');
     body.innerHTML = '<div class="checkout-success"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">ENVÍO REGISTRADO</p><h3>¡Listo, ' + escapeName(customer.firstName) + '!</h3><p>Enviaremos tu pedido a:</p><p class="np-ship-summary"></p></div>';
     body.querySelector('.np-ship-summary').textContent = [customer.address, customer.unit, customer.comuna, customer.region].filter(Boolean).join(', ');
-    body.insertAdjacentHTML('beforeend', '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>');
+    body.insertAdjacentHTML('beforeend', receiptButton(result.receipt) + '<div class="gift-delivery"><div class="gift-miniatures">' + giftBooks.map(book => '<img src="img/libro-' + book.img + '.webp" alt="' + book.title + '">').join('') + '</div><h3>Tus dos libros de regalo</h3><details class="gift-fallback" open><summary>Descarga la colección en PDF</summary>' + giftBooks.map(book => '<a href="regalos/' + book.file + '.pdf" download>' + book.title + ' ↓</a>').join('') + '</details></div><a class="pill wide" href="#catalogo">VOLVER AL CATÁLOGO</a>');
   } catch (reason) {
     error.textContent = reason.message || 'No pudimos guardar tus datos de envío.'; error.hidden = false;
   } finally {
@@ -1066,7 +1087,7 @@ async function submitShipping(form) {
     if (label.isConnected) label.textContent = 'GUARDAR DATOS DE ENVÍO';
   }
 }
-checkFlowReturn();
+checkPaymentReturn();
 
 const observer = new IntersectionObserver(entries => entries.forEach(entry => {
   if (!entry.isIntersecting) return;

@@ -1,0 +1,42 @@
+/* Páginas de consulta de pedidos y comprobante imprimible. */
+:root{--green:#14602f;--deep:#0b3122;--ink:#1b2a22;--soft:#5b6b62;--line:#dce5de;--yellow:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8f3;color:var(--ink);font:16px/1.5 "Nunito Sans",Arial,sans-serif}
+a{color:var(--green)}
+[hidden]{display:none!important}
+.bar{background:var(--deep);padding:12px 18px}
+.bar a{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:800;text-decoration:none}
+.bar img{width:38px;height:38px}
+main{width:min(100% - 32px,680px);margin:28px auto 60px}
+h1{margin:0 0 8px;font-size:30px;line-height:1.15;color:var(--deep)}
+h2{margin:0;font-size:18px;color:var(--deep)}
+p{margin:0 0 14px}
+.soft{color:var(--soft);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;min-height:50px;padding:10px 14px;border:1px solid #9db0a4;border-radius:10px;font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:0;border-radius:999px;background:var(--yellow);color:#111;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.btn.alt{background:var(--green);color:#fff}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2c7750;outline-offset:2px}
+form .btn{width:100%;margin-top:14px}
+.error{color:#a13227;font-weight:700;margin:12px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.state{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;background:#e8eee9;color:#33453b}
+.state.paid{background:#dff3e8;color:#0f5a33}
+.state.pending{background:#fff3cd;color:#6b4e00}
+.lines{list-style:none;margin:14px 0;padding:0;border-top:1px solid var(--line)}
+.lines li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lines li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lines .total{font-weight:800;font-size:18px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0}
+.meta dt{color:var(--soft)}
+.meta dd{margin:0;overflow-wrap:anywhere}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;font-size:12pt}
+  .bar,.no-print{display:none!important}
+  main{width:100%;margin:0}
+  .card{border:0;padding:0;margin:0}
+}

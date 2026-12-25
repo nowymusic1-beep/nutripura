@@ -1,5 +1,7 @@
 # Pagos en Flow
 
+> Flow está oculto en el checkout; la pasarela activa es Khipu. Ver [KHIPU_PAYMENTS.md](KHIPU_PAYMENTS.md).
+
 El checkout crea pagos a través de las rutas API desplegadas en Vercel. El servidor valida los productos y calcula los importes desde un catálogo fijo, aplica el 10 % de descuento y guarda los pedidos en Supabase. Las credenciales de Flow y la llave de Supabase permanecen en variables de entorno del servidor.
 
 Flow notifica a `/api/flow/confirmation`; al volver a la tienda, el navegador consulta `/api/flow/status`. En ambos casos el servidor verifica con Flow el estado, el importe, la moneda y el número de pedido antes de confirmar la compra o habilitar los libros de regalo.

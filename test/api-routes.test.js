@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import createFlowPayment from "../api/flow/create.js";
-import getFlowPaymentStatus from "../api/flow/status.js";
-import flowConfirmation from "../api/flow/confirmation.js";
+import flow from "../api/flow/[action].js";
+import khipu from "../api/khipu/[action].js";
 
 function createResponse() {
   const headers = {};
@@ -19,18 +18,18 @@ function createResponse() {
 
 test("Vercel create route rejects methods other than POST", async () => {
   const response = createResponse();
-  await createFlowPayment({ method: "GET", headers: {}, url: "/api/flow/create" }, response);
+  await khipu({ method: "GET", headers: {}, url: "/api/khipu/create" }, response);
   assert.equal(response.statusCode, 405);
   assert.deepEqual(JSON.parse(response.body), { error: "Método no permitido." });
 });
 
 test("Vercel status route answers allowed CORS preflight requests", async () => {
   const response = createResponse();
-  await getFlowPaymentStatus(
+  await khipu(
     {
       method: "OPTIONS",
       headers: { origin: "http://localhost:5173" },
-      url: "/api/flow/status",
+      url: "/api/khipu/status",
     },
     response,
   );
@@ -40,10 +39,23 @@ test("Vercel status route answers allowed CORS preflight requests", async () => 
 
 test("Flow confirmation route rejects methods other than POST", async () => {
   const response = createResponse();
-  await flowConfirmation(
+  await flow(
     { method: "GET", headers: {}, url: "/api/flow/confirmation" },
     response,
   );
   assert.equal(response.statusCode, 405);
   assert.equal(response.headers.allow, "POST");
+});
+
+test("Flow oculto no crea pagos: la ruta pide recargar", async () => {
+  const response = createResponse();
+  await flow({ method: "POST", headers: {}, url: "/api/flow/create", body: {} }, response);
+  assert.equal(response.statusCode, 410);
+  assert.match(JSON.parse(response.body).error, /Recarga la página/);
+});
+
+test("Vercel Hobby permite 12 funciones como máximo", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const files = await readdir(new URL("../api", import.meta.url), { recursive: true });
+  assert.ok(files.filter((f) => f.endsWith(".js")).length <= 12);
 });

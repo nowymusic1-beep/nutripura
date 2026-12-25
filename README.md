@@ -1,6 +1,6 @@
 # Nutrición Pura
 
-Tienda de suplementos Nutre Pure para Chile. El catálogo incluye Berberina Nutre Pure y Magnesium Complex Nutre Pure. El checkout procesa los pagos con Flow mediante las rutas API de Vercel y guarda los pedidos en Supabase; revisa la [guía paso a paso de despliegue](docs/VERCEL_DEPLOY.md), la [guía de pagos](docs/FLOW_PAYMENTS.md) y la [guía de Meta Pixel/CAPI](docs/META_TRACKING.md).
+Tienda de suplementos Nutre Pure para Chile. El catálogo incluye Berberina Nutre Pure y Magnesium Complex Nutre Pure. El checkout procesa los pagos con Khipu ([detalles](docs/KHIPU_PAYMENTS.md)) y Mercado Pago mediante las rutas API de Vercel y guarda los pedidos en Supabase; revisa la [guía paso a paso de despliegue](docs/VERCEL_DEPLOY.md), la [guía de pagos](docs/FLOW_PAYMENTS.md) y la [guía de Meta Pixel/CAPI](docs/META_TRACKING.md).
 
 ## Rutas
 

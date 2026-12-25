@@ -9,10 +9,9 @@ import { addressMap } from "./lib/address-map.js";
 import mpCreate from "./api/mercadopago/create.js";
 import mpStatus from "./api/mercadopago/status.js";
 import mpWebhook from "./api/mercadopago/webhook.js";
-import flowConfirmation from "./api/flow/confirmation.js";
-import createFlowPayment from "./api/flow/create.js";
-import getFlowPaymentStatus from "./api/flow/status.js";
-import flowReturn from "./api/flow/return.js";
+import flow from "./api/flow/[action].js";
+import khipu from "./api/khipu/[action].js";
+import pedidos from "./api/pedidos/[action].js";
 import { addressAutocomplete, addressVerify } from "./lib/address-handlers.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,10 +34,9 @@ app.all("/api/admin", admin);
 app.all("/api/prices",prices);
 app.all("/api/track",track);
 app.all("/api/address/map",addressMap);
-app.all("/api/flow/create", createFlowPayment);
-app.all("/api/flow/status", getFlowPaymentStatus);
-app.all("/api/flow/confirmation", flowConfirmation);
-app.all("/api/flow/return", flowReturn);
+app.all("/api/khipu/:action", khipu);
+app.all("/api/pedidos/:action", pedidos);
+app.all("/api/flow/:action", flow);
 app.all("/api/address/autocomplete", addressAutocomplete);
 app.all("/api/address/verify", addressVerify);
 
@@ -48,6 +46,8 @@ app.get("/advertorial/berberina-almuerzo",(req,res)=>{const q=req.originalUrl.in
 app.get("/advertorial/:product",(req,res)=>{if(!["berberina","magnesio","berberina-ingredientes","berberina-rutina","magnesio-descanso","magnesio-cansancio","berberina-higado","magnesio-animado"].includes(req.params.product))return res.sendStatus(404);res.sendFile(path.join(staticDir,"advertorial-"+req.params.product+".html"));});
 app.get("/producto/:product",(req,res)=>{if(!["berberina","magnesio"].includes(req.params.product))return res.sendStatus(404);res.sendFile(path.join(staticDir,"producto-"+req.params.product+".html"));});
 app.get("/admin", (_req,res)=>res.sendFile(path.join(staticDir,"admin.html")));
+app.get("/pedidos", (_req, res) => res.sendFile(path.join(staticDir, "pedidos.html")));
+app.get("/comprobante", (_req, res) => res.sendFile(path.join(staticDir, "comprobante.html")));
 app.get("/prueba", (_req, res) => {
   res.sendFile(path.join(staticDir, "index.html"));
 });
