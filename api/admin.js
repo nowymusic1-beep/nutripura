@@ -3,6 +3,7 @@ import {readPrices,validPrice,DEFAULT_PRICES,validPromotions,baseFromWeb,webOf} 
 import {normalizarCupon,codigoValido,porcentajeValido} from "../lib/cupones.js";
 import {signFlowParams} from "../lib/flow-utils.js";
 import {pingKhipu,providerOf} from "../lib/khipu.js";
+import {verifyOrder} from "../lib/mercadopago-handlers.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {adapt} from "../lib/vercel-adapter.js";
@@ -173,6 +174,13 @@ export async function admin(req,res){
   const {error}=await db.from("np_contact_links").upsert({id:1,links});
   if(error)return res.status(503).json({error:"No se pudo guardar la configuración de contactos."});
   return res.json({contacts:links});
+ }
+ if(url.searchParams.get("section")==="verify-payment"){
+  if(req.method!=="PATCH")return res.status(405).json({error:"Método no permitido"});
+  if(!origin)return res.status(403).json({error:"Origen no autorizado"});
+  const body=typeof req.body==="string"?JSON.parse(req.body):req.body;
+  const status=await verifyOrder(body?.id);
+  return status?res.json({status}):res.status(404).json({error:"No se encontró el pedido de Mercado Pago."});
  }
  if(url.searchParams.get("section")==="health"){
   if(req.method!=="GET")return res.status(405).json({error:"Método no permitido"});
