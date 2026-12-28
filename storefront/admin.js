@@ -11,7 +11,14 @@ function filtered(){const q=$("search").value.toLowerCase(),s=$("filter").value;
 // Despacho: con Khipu (y antes con Flow) la dirección se pide después del pago; un pedido pagado sin dirección queda marcado.
 function shipLabel(o){const c=o.customer;if(c&&c.address)return [c.comuna,c.region].filter(Boolean).join(", ");if(isTest(o))return "—";return o.status==="paid"?"⚠ Falta dirección":"—"}
 function shipText(o){const c=o.customer;return c&&c.address?[c.firstName+" "+c.lastName,c.phone,[c.address,c.unit].filter(Boolean).join(" "),c.comuna,c.region,c.notes].filter(Boolean).join(" · "):""}
-function renderOrders(){clear("order-rows");for(const o of filtered()){const b=el("button","Ver");b.onclick=()=>{$("detail-text").textContent=JSON.stringify({pedido:o.id,cliente:o.email,despacho:o.customer||(o.status==="paid"?"El cliente aún no completa sus datos de envío":null),productos:o.items,total:o.amount,estado:states[o.status]||o.status},null,2);$("detail").showModal()};row($("order-rows"),[day(o.created_at),o.email,o.provider,states[o.status]||o.status,shipLabel(o),money(o.amount),b])}}
+// Pedidos de Mercado Pago sin pagar: vuelve a preguntarle a Mercado Pago si el pago fue aprobado.
+function verifyButton(o){
+ $("verify-payment")?.remove();
+ if(o.provider!=="Mercado Pago"||!["pending","failed"].includes(o.status))return;
+ const b=el("button","Verificar en Mercado Pago");b.id="verify-payment";b.type="button";$("detail-text").after(b);
+ b.onclick=async()=>{b.disabled=true;b.textContent="Consultando…";try{const r=await fetch("/api/admin?section=verify-payment",{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({id:o.id})});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);b.textContent=d.status==="paid"?"Pago aprobado: pedido actualizado":"Mercado Pago no tiene un pago aprobado";if(d.status!==o.status){o.status=d.status;renderOrders()}}catch(e){b.textContent=e.message;b.disabled=false}};
+}
+function renderOrders(){clear("order-rows");for(const o of filtered()){const b=el("button","Ver");b.onclick=()=>{$("detail-text").textContent=JSON.stringify({pedido:o.id,cliente:o.email,despacho:o.customer||(o.status==="paid"?"El cliente aún no completa sus datos de envío":null),productos:o.items,total:o.amount,estado:states[o.status]||o.status},null,2);verifyButton(o);$("detail").showModal()};row($("order-rows"),[day(o.created_at),o.email,o.provider,states[o.status]||o.status,shipLabel(o),money(o.amount),b])}}
 const chartIds=["metrics","overview-metrics","overview-platforms","overview-coupons","chart","providers","client-rows","orders-chart","profit-chart","products-chart","packs-chart","status-chart","customers-chart","ticket-chart"];
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 

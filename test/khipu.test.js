@@ -17,7 +17,7 @@ const { refBoleta, refEnvio } = await import("../lib/envio-correo.js");
 
 const realFetch = globalThis.fetch;
 const PRECIOS = [{ id: "berberina", price_clp: 24990 }, { id: "magnesio", price_clp: 14850 }];
-let orders, emails, khipuPayments, khipuCalls, khipuDown;
+let orders, emails, khipuPayments, khipuCalls, khipuDown, khipuInvalid;
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 const like = (pattern, value) => new RegExp("^" + pattern.replace(/\\_/g, "_").replace(/[.+]/g, "\\$&") + "$", "i").test(value);
 
@@ -51,6 +51,7 @@ before(() => {
     if (url.hostname === "payment-api.khipu.com") {
       khipuCalls.push({ path: url.pathname, key: init.headers["x-api-key"], body: init.body && JSON.parse(init.body) });
       if (khipuDown) return json({ status: 401, message: "Unauthorized" }, 401);
+      if (khipuInvalid) return json({ status: 400, message: "Error de validación", errors: [khipuInvalid] }, 400);
       if (init.method === "POST") {
         const body = JSON.parse(init.body);
         khipuPayments.abcdef123456 = { payment_id: "abcdef123456", transaction_id: body.transaction_id, amount: body.amount.toFixed(4), currency: "CLP", status: "pending", status_detail: "pending" };
@@ -62,7 +63,7 @@ before(() => {
   };
 });
 after(() => { globalThis.fetch = realFetch; });
-beforeEach(() => { orders = []; emails = []; khipuPayments = {}; khipuCalls = []; khipuDown = false; });
+beforeEach(() => { orders = []; emails = []; khipuPayments = {}; khipuCalls = []; khipuDown = false; khipuInvalid = null; });
 
 async function call(handler, path, body, method = "POST") {
   const out = { headers: {}, setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(b) { this.body = b; } };
@@ -185,4 +186,20 @@ test("el enlace del comprobante no sirve para cambiar la dirección, ni al revé
   const id = "3f0c8a52-1111-4222-8333-944455556666";
   assert.equal((await call(khipu, "/api/khipu/status", { envio: refBoleta(id), customer })).status, 404);
   assert.equal((await call(pedidos, "/api/pedidos/boleta", { ref: refEnvio(id) })).status, 404);
+});
+
+test("si Khipu rechaza los datos, se registra el campo sin datos del cliente y se explica al comprador", async () => {
+  const logs = [], realError = console.error;
+  console.error = (...args) => logs.push(args.join(" "));
+  try {
+    khipuInvalid = { field: "amount", message: "excede el máximo para ana_p@correo.cl" };
+    const amount = await buy();
+    assert.equal(amount.status, 400);
+    assert.match(amount.data.error, /otro medio de pago/);
+    assert.equal(orders[0].status, "initiation_failed");
+    khipuInvalid = { field: "payer_email", message: "no válido" };
+    assert.match((await buy()).data.error, /correo electrónico/);
+  } finally { console.error = realError; }
+  assert.match(logs.join("\n"), /"field":"amount","message":"excede el máximo/);
+  assert.doesNotMatch(logs.join("\n"), /ana_p@/);
 });
