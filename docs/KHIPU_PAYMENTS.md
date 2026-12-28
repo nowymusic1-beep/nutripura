@@ -7,7 +7,7 @@ Khipu es la pasarela por transferencia del checkout. Mercado Pago sigue disponib
 - `POST /api/khipu/status` devuelve el estado verificado y guarda los datos de envío. También atiende pedidos antiguos de Flow.
 - `GET /api/khipu/estado` indica si la clave funciona, sin crear cobros.
 
-Variable en Vercel: `KHIPU_API_KEY`. No hay que ejecutar SQL.
+Variables en Vercel: `KHIPU_API_KEY` y, opcional, `KHIPU_MAX_CLP` (máximo por cobro que Khipu permite a la cuenta; por defecto 5000). El checkout solo ofrece Khipu si el total no lo supera: al subir el tope en Khipu, define ese valor y vuelve a desplegar. No hay que ejecutar SQL.
 
 ## Flow oculto
 

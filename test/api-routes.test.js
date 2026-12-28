@@ -16,9 +16,9 @@ function createResponse() {
   };
 }
 
-test("Vercel create route rejects methods other than POST", async () => {
+test("Vercel create route rejects unsupported methods", async () => {
   const response = createResponse();
-  await khipu({ method: "GET", headers: {}, url: "/api/khipu/create" }, response);
+  await khipu({ method: "PUT", headers: {}, url: "/api/khipu/create" }, response);
   assert.equal(response.statusCode, 405);
   assert.deepEqual(JSON.parse(response.body), { error: "Método no permitido." });
 });
