@@ -204,8 +204,8 @@ byId('products').innerHTML = products.filter(product => !product.hidden).map(pro
         <p class="shipping-price shipping-columns"><span>Despacho a todo Chile <strong>${money(SHIPPING_FEE)}</strong></span><b>Envío gratis desde 2 unidades</b></p>
       </div>
       <div class="pay-methods" aria-label="Medios de pago">
-        <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro con <b>Flow</b></p>
-        <ul class="np-pay-logos" aria-label="Medios de pago aceptados">${PAY_LOGOS.map(([file, alt]) => '<li><img src="/img/pagos/' + file + '.svg" alt="' + alt + '" loading="lazy"></li>').join('')}<li data-mp-logo hidden><img src="/img/pagos/tarjetas.svg" alt="Tarjetas de crédito y débito" loading="lazy"></li><li data-mp-logo hidden><img src="/img/pagos/mercado-pago.svg" alt="Mercado Pago" loading="lazy"></li></ul>
+        <p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago seguro</p>
+        <ul class="np-pay-logos" aria-label="Medios de pago aceptados">${PAY_LOGOS.map(([file, alt]) => '<li data-khipu-logo hidden><img src="/img/pagos/' + file + '.svg" alt="' + alt + '" loading="lazy"></li>').join('')}<li data-mp-logo hidden><img src="/img/pagos/tarjetas.svg" alt="Tarjetas de crédito y débito" loading="lazy"></li><li data-mp-logo hidden><img src="/img/pagos/mercado-pago.svg" alt="Mercado Pago" loading="lazy"></li></ul>
       </div>
     </div>
   </article>`;
@@ -510,8 +510,14 @@ function fieldMarkup(name) {
 let mpEnabled = false;
 // Flow está oculto, no eliminado: solo aparece si FLOW_ENABLED=true en Vercel.
 let flowEnabled = false;
+// Khipu rechaza los cobros sobre el tope de la cuenta: solo se ofrece si el total cabe (o si no hay otro medio de pago).
+let khipuMax = 5000;
+const khipuFits = () => totals().total <= khipuMax || !(mpEnabled || flowEnabled);
+const khipuForSale = () => khipuMax >= 21000 || !mpEnabled;
+const showKhipuLogos = () => document.querySelectorAll('[data-khipu-logo]').forEach(logo => { logo.hidden = !khipuForSale(); });
+fetch('/api/khipu/create').then(r=>r.json()).then(r=>{if(Number.isInteger(r.max))khipuMax=r.max;const logos=byId('cart-payment-logos');if(logos)logos.innerHTML=paymentLogos(mpEnabled);showKhipuLogos();}).catch(()=>{});
 fetch('/api/flow/create').then(r=>r.json()).then(r=>{flowEnabled=r.enabled===true;}).catch(()=>{});
-fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const logos=byId('cart-payment-logos');if(logos)logos.innerHTML=paymentLogos(mpEnabled);const option=byId('mp-option');if(option)option.hidden=!mpEnabled;document.querySelectorAll('[data-mp-logo]').forEach(logo=>{logo.hidden=!mpEnabled;});}).catch(()=>{});
+fetch('/api/mercadopago/create').then(r=>r.json()).then(r=>{mpEnabled=r.enabled===true;const logos=byId('cart-payment-logos');if(logos)logos.innerHTML=paymentLogos(mpEnabled);const option=byId('mp-option');if(option)option.hidden=!mpEnabled;document.querySelectorAll('[data-mp-logo]').forEach(logo=>{logo.hidden=!mpEnabled;});showKhipuLogos();}).catch(()=>{});
 const ICON = {
   user: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
   pin: '<svg class="legend-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -521,7 +527,7 @@ const FLOW_LOGOS = [["webpay.svg","Webpay Transbank"],["onepay.svg","Onepay Tran
 const KHIPU_LOGOS = [["khipu.svg","Khipu"],["transferencias.svg","Transferencia bancaria"]];
 const paymentLogo = (file, name) => '<img src="/img/pagos/' + file + '" alt="' + name + '">';
 // Las tarjetas se pagan con Mercado Pago: su logo solo aparece si está activo.
-const paymentLogos = (includeMercadoPago = false) => '<ul class="np-pay-logos" aria-label="Medios de pago">' + [...KHIPU_LOGOS, ...(includeMercadoPago ? [["mercado-pago.svg","Mercado Pago"],["tarjetas.svg","Tarjetas de crédito y débito"]] : [])].map(([file, name]) => '<li>' + paymentLogo(file, name) + '</li>').join('') + '</ul>';
+const paymentLogos = (includeMercadoPago = false) => '<ul class="np-pay-logos" aria-label="Medios de pago">' + [...(khipuForSale() ? KHIPU_LOGOS : []), ...(includeMercadoPago ? [["mercado-pago.svg","Mercado Pago"],["tarjetas.svg","Tarjetas de crédito y débito"]] : [])].map(([file, name]) => '<li>' + paymentLogo(file, name) + '</li>').join('') + '</ul>';
 const securityIcon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
 const TRUST_BADGES = [
   ['Seguridad', securityIcon('<path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/>')],
@@ -557,7 +563,7 @@ function walletButtons() {
   return '<div class="pay-wallets">' + wallets.map(([name, key]) => '<button type="button" class="pay-wallet pay-wallet-' + key + '" data-provider="flow" data-wallet="' + key + '" aria-label="Pagar con ' + name + '">Pagar con ' + name + '</button>').join('') + '</div><p class="pay-hint">Eliges tu billetera en la pantalla segura de Flow.</p>';
 }
 function paymentChoice() {
-  const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'khipu' || (id === 'flow' ? flowEnabled : mpEnabled)).map(([id, p]) =>
+  const cards = Object.entries(PAY_PROVIDERS).filter(([id]) => id === 'khipu' ? khipuFits() : id === 'flow' ? flowEnabled : mpEnabled).map(([id, p]) =>
     '<button type="button" class="pay-card" data-provider="' + id + '"><span class="pay-brand pay-brand-' + id + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span>' +
     '<span class="pay-info"><strong>' + p.name + '</strong>' + (id !== 'mercadopago' ? '<span class="pay-inline-logos">' + (id === 'flow' ? FLOW_LOGOS : KHIPU_LOGOS).map(([file, name]) => paymentLogo(file, name)).join('') + '</span>' : '<span class="pay-chips">' + p.methods.map(m => '<em>' + m + '</em>').join('') + '</span>') + '<small>' + p.note + '</small></span><span class="pay-go" aria-hidden="true">→</span></button>').join('');
   return stepsMarkup(2) + '<section class="np-pay-choice" aria-labelledby="pay-choice-title"><h3 id="pay-choice-title">Elige tu medio de pago</h3>' + walletButtons() + '<div class="pay-options">' + cards + '</div><p class="pay-hint">' + (mpEnabled ? 'Después de elegir, completas tus datos.' : 'Solo te pedimos tu correo para pagar. La dirección de envío la completas después del pago.') + '</p></section>';
@@ -706,7 +712,7 @@ function choosePurchaseChannel(){
     '<p class="np-ml-links-note">Según tu compra se abrirá ' + (ids.length > 1 ? '<b>1 link por producto (2 links en total)</b>: uno para Berberina y otro para Magnesio' : '<b>1 link</b>, el de ' + ids[0].title) + ', en una ventana nueva de Mercado Libre.</p>'+
     '<div class="np-ml-warn" id="np-ml-warn" hidden><p><b>Ojo:</b> en Mercado Libre <b>no aplica el 10% dcto.</b> ni los 2 libros de regalo, y tendrás que armar tu carrito de nuevo allá (no se puede traspasar desde acá).</p><div class="np-ml-warn-btns"><button type="button" class="pill" id="np-ml-go">Continuar</button><button type="button" class="back-cart" id="np-ml-cancel">Cancelar</button></div><p class="np-ml-fallback" id="np-ml-fallback" hidden></p></div>'+
     '<a class="np-protected" href="https://www.mercadolibre.cl/compra-protegida" target="_blank" rel="noopener noreferrer">Condiciones de Compra Protegida ↗</a></section>'+
-    '<div class="np-pay-zone"><div class="np-secure">' + trustBadges() + '<p>El pago web se completa en Khipu' + (mpEnabled ? ' o Mercado Pago' : '') + '.</p></div>' + paymentLogos(mpEnabled) + '<p class="np-channel-note">Despacho a todo Chile</p></div>'+
+    '<div class="np-pay-zone"><div class="np-secure">' + trustBadges() + '<p>El pago web se completa en ' + [khipuForSale() && 'Khipu', mpEnabled && 'Mercado Pago'].filter(Boolean).join(' o ') + '.</p></div>' + paymentLogos(mpEnabled) + '<p class="np-channel-note">Despacho a todo Chile</p></div>'+
     '<button type="button" class="back-cart" id="np-channel-back">← Volver al carrito</button></div>';
   byId('np-shop-direct').focus();
 }

@@ -203,3 +203,10 @@ test("si Khipu rechaza los datos, se registra el campo sin datos del cliente y s
   assert.match(logs.join("\n"), /"field":"amount","message":"excede el máximo/);
   assert.doesNotMatch(logs.join("\n"), /ana_p@/);
 });
+
+test("la tienda informa el máximo por cobro de Khipu, 5.000 si no se configura", async () => {
+  assert.deepEqual((await call(khipu, "/api/khipu/create", undefined, "GET")).data, { max: 5000 });
+  process.env.KHIPU_MAX_CLP = "100000";
+  try { assert.deepEqual((await call(khipu, "/api/khipu/create", undefined, "GET")).data, { max: 100000 }); }
+  finally { delete process.env.KHIPU_MAX_CLP; }
+});
