@@ -1147,6 +1147,7 @@ fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {
     done();
   });
   const params=new URLSearchParams(location.search);
+  if(params.has('carrito')){history.replaceState(null,'',location.pathname+location.hash);openDialog('cart');return;}
   if(['envio','token','mp_token','pack'].some(k=>params.has(k)))return;
   setTimeout(()=>{if(!document.querySelector('dialog[open]'))openDialog('discount');},900);
 })();
