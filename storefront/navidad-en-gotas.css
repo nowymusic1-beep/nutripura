@@ -29,7 +29,7 @@
 
 /* La escena de Navidad en el diálogo de bienvenida, sin afectar otros diálogos. */
 html body dialog#discount.wp{
- background:#0c241b url('/img/navidad-en-gotas-escena.webp') center/cover no-repeat;
+ background:#0c241b url('/img/ano-nuevo-escena.webp') center/cover no-repeat;
  border:1px solid #c59a5c;
  color:#fff2e0;
 }

@@ -109,7 +109,7 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
 .sticky{background:#fffdfaee}
 .hero-art{position:absolute;inset:0 0 0 40%;overflow:hidden;margin:0;z-index:0}
 .hero-art img,.hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero-art img{object-fit:cover;object-position:center 52%;animation:photo-in 1.1s cubic-bezier(.2,.7,.3,1) both}
+.hero-art img{object-fit:cover;object-position:78% 52%;animation:photo-in 1.1s cubic-bezier(.2,.7,.3,1) both}
 .hero-art canvas{pointer-events:none}
 .hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--pine),#09181100 32%);pointer-events:none}
 @keyframes photo-in{from{transform:scale(1.035)}}
@@ -212,8 +212,7 @@ summary{justify-content:space-between;gap:10px}summary::after{content:"+";color:
     <a class="cta" href="#plan-de-semanas">Comenzar la guía</a>
   </div>
   <figure class="hero-art">
-    <img src="img/berberina-navidad.webp" alt="Frasco rojo de Berberina Nutre Pure sobre nieve, entre ramas de pino y luces doradas" width="1536" height="1024" fetchpriority="high">
-    <canvas aria-hidden="true"></canvas>
+    <img src="img/berberina-ano-nuevo.webp" alt="Frasco rojo de Berberina Nutre Pure sobre una mesita, con la bahía de Valparaíso y fuegos artificiales de fondo" width="1230" height="820" fetchpriority="high">
   </figure>
 </header>
 
@@ -396,7 +395,7 @@ document.addEventListener('keydown',function(event){
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
 });
 </script>
-<script src="advertorial-navidad.js" defer></script>
+
 <script>(function(){var a=document.querySelector('.next-read');if(!a)return;var q=new URLSearchParams(location.search),u=new URL(a.getAttribute('href'),location.origin);q.forEach(function(v,k){if(/^utm_(source|medium|campaign|term|id)$/.test(k)||['fbclid','gclid','ttclid'].indexOf(k)>-1)u.searchParams.set(k,v.slice(0,300))});u.searchParams.set('utm_content','berberina-animado');a.href=u.pathname+u.search})();</script>
 </body>
 </html>
