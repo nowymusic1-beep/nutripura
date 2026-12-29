@@ -8,8 +8,8 @@
 .np-holiday-v2 h1{font:700 clamp(4.4rem,8vw,8rem)/.84 Georgia,'Times New Roman',serif;letter-spacing:-.065em;margin:0;color:#fff2dc;text-shadow:0 3px 18px #0008}
 .np-holiday-v2 h1 em{font-weight:400;color:#f1c575;white-space:nowrap}
 .np-holiday-v2__intro{font-size:clamp(1rem,1.7vw,1.3rem);color:#eee5d9;margin:1.1rem 0 1.5rem}
-.np-holiday-v2__cta{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:53px;padding:.65rem 1.65rem;background:linear-gradient(145deg,#b4364d,#8d2439);color:#fff5e3;border:1px solid #e3ae6c;border-radius:10px;box-shadow:0 6px 23px #0004;text-decoration:none;font-weight:800}
-.np-holiday-v2__cta:hover{background:#a83046;color:#fff5e3}
+.np-holiday-v2__cta{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:53px;padding:.65rem 1.65rem;background:linear-gradient(165deg,#ffe49a,#e2ab3c);color:#241900;border:1px solid #e3ae6c;border-radius:10px;box-shadow:0 6px 23px #0004;text-decoration:none;font-weight:800}
+.np-holiday-v2__cta:hover{background:#ebb74c;color:#241900}
 .np-holiday-v2__cta svg{flex:none;width:18px;height:18px;color:#f8d58e}
 .np-holiday-v2__pause{position:absolute;bottom:.8rem;right:.8rem;background:#102920e8;border:1px solid #647b6f;color:#fff3df;border-radius:6px;padding:.32rem .55rem;cursor:pointer;font:inherit;font-size:.8rem}
 .np-holiday-v2 a:focus-visible,.np-holiday-v2 button:focus-visible{outline:3px solid #e6b35b;outline-offset:3px}
@@ -29,7 +29,7 @@
 
 /* La escena de Navidad en el diálogo de bienvenida, sin afectar otros diálogos. */
 html body dialog#discount.wp{
- background:#0c241b url('/img/navidad-en-gotas-escena.webp') center/cover no-repeat;
+ background:#0c241b url('/img/ano-nuevo-escena.webp') center/cover no-repeat;
  border:1px solid #c59a5c;
  color:#fff2e0;
 }
@@ -47,8 +47,8 @@ html body dialog#discount.wp h2{color:#fff2db}
 #discount #wp-form input{min-height:44px;background:#fbf6e9;color:#172c23;border:1px solid #9ba998;border-radius:7px;margin:.15rem 0;padding:.66rem .75rem}
 #discount #wp-form input::placeholder{color:#465c4d}
 #discount #wp-form input:focus,#discount button:focus-visible,#discount a:focus-visible{outline:2px solid #f3ca80;outline-offset:2px}
-#discount #wp-form button,#discount .wp-go{background:linear-gradient(145deg,#a72d43,#802235);border:1px solid #e6bd78;border-radius:8px;color:#fff6e7}
-#discount #wp-form button:hover,#discount .wp-go:hover{background:#a63046}
+#discount #wp-form button,#discount .wp-go{background:linear-gradient(165deg,#ffe49a,#e2ab3c);border:1px solid #fff0c2;border-radius:8px;color:#241900;box-shadow:0 6px 16px #06090340,inset 0 1px #fff8}
+#discount #wp-form button:hover,#discount .wp-go:hover{background:linear-gradient(165deg,#ffeab0,#ebb74c)}
 #discount.wp .wp-err{color:#ffb9ba!important}
 #discount.wp .wp-ok{color:#bdeac7!important}
 @media(max-width:640px){
@@ -71,11 +71,11 @@ html body .np-holiday-v2 h1#hero-title em{color:#f9d47f;font:inherit;font-style:
 .np-holiday-v2__benefit{display:table;margin:0 0 1rem;padding:.35rem .72rem;border-radius:999px;border:1px solid #dcb77180;color:#ffe2a3;background:#0a291ee8;font-weight:750;font-size:.87rem}
 html body .np-holiday-v2 a.np-holiday-v2__cta{
  position:relative;gap:.65rem;min-height:58px;padding:.65rem 1.32rem;
- background:linear-gradient(165deg,#b63347,#7e1b33);color:#fff6e6;
+ background:linear-gradient(165deg,#ffe49a,#e2ab3c);color:#241900;
  border:1px solid #eac386;border-radius:13px;font-weight:850;
  box-shadow:0 7px 20px #06090375,inset 0 1px #fff5;
 }
-html body .np-holiday-v2 a.np-holiday-v2__cta:hover{background:linear-gradient(165deg,#c23f53,#93263e);color:#fff6e6}
+html body .np-holiday-v2 a.np-holiday-v2__cta:hover{background:linear-gradient(165deg,#ffeab0,#ebb74c);color:#241900}
 .np-holiday-v2__cta::before,.np-holiday-v2__cta::after{content:none!important}
 .np-holiday-v2__cta svg{width:42px;height:23px;filter:drop-shadow(0 0 3px #ffbf6490)}
 @media(max-width:680px){
@@ -95,3 +95,16 @@ html body a.brand.np-brand-minimal span{color:inherit;font:inherit}
 .np-brand-mark{display:block;flex:none;width:1.35em;height:1.35em;object-fit:contain}
 html body footer a.brand.np-brand-minimal{color:#fff8e7}
 footer .np-brand-mark{background:#fffefa;border-radius:7px;padding:2px}
+
+/* Año Nuevo: mismos colores y escena, un poco más claros. */
+.np-holiday-v2{background:#123328}
+.np-holiday-v2__scene,#discount.wp>.wp-art img{filter:brightness(1.22) saturate(1.03)}
+.np-holiday-v2::before{background:linear-gradient(90deg,#174334b8 0%,#17433478 34%,#17433412 60%,transparent 100%)}
+.np-holiday-v2__intro b{color:#f9d47f}
+#discount.wp>.wp-body{background:linear-gradient(145deg,#1b4a39f8,#143a2cf4)}
+html body .np-holiday-v2 h1#hero-title{font-size:clamp(3.05rem,5.7vw,5.6rem)}
+.np-holiday-v2 .np-holiday-v2__cta svg{width:24px;height:24px;filter:none}
+@media(max-width:680px){
+ .np-holiday-v2::before{background:radial-gradient(ellipse at 65% 45%,#2c5a45,transparent 75%)}
+ html body .np-holiday-v2 h1#hero-title{font-size:clamp(2.4rem,11.5vw,4.25rem)}
+}
