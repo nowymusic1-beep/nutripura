@@ -304,7 +304,7 @@ let memoryLead = null;
 function lead() { const v = memoryLead || read(LEAD_KEY, null); return v && v.email ? v : null; }
 function leadForm(after) {
   byId('cart-actions').hidden = true;
-  byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">DESCUENTO COMPRA WEB</p><h3>Activa tu 10 % de descuento</h3>' +
+  byId('cart-body').innerHTML = '<form class="np-lead" id="np-lead-form" novalidate><p class="eyebrow">AÑO NUEVO · COMPRA WEB</p><h3>Comienza este año con tu 10&nbsp;% de descuento</h3>' +
     '<p class="np-lead-sub">Déjanos tu correo para aplicar el descuento.</p>' +
     '<label>Correo electrónico<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@email.com" required></label>' +
     '<p class="np-lead-error" role="alert" hidden></p>' +
