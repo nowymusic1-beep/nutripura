@@ -3,6 +3,7 @@ import {readPrices,validPrice,DEFAULT_PRICES,validPromotions,baseFromWeb,webOf} 
 import {normalizarCupon,codigoValido,porcentajeValido} from "../lib/cupones.js";
 import {signFlowParams} from "../lib/flow-utils.js";
 import {pingKhipu,providerOf} from "../lib/khipu.js";
+import {enlaceEtiqueta} from "../lib/envio-correo.js";
 import {verifyOrder} from "../lib/mercadopago-handlers.js";
 import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
@@ -305,7 +306,7 @@ export async function admin(req,res){
    if(r.error)return providers.map(provider=>({provider,error:true,rows:[]}));
    rows.push(...r.data);if(r.data.length<500)break;if(start===4500)partial=true;
   }
-  const tagged=rows.map(({flow_order,...r})=>({...r,provider:table==="flow_orders"?providerOf({flow_order}):"Mercado Pago"}));
+  const tagged=rows.map(({flow_order,...r})=>({...r,provider:table==="flow_orders"?providerOf({flow_order}):"Mercado Pago",etiqueta:r.status==="paid"&&r.customer?.address?enlaceEtiqueta(r.id):null}));
   return providers.map(provider=>({provider,partial,rows:tagged.filter(r=>r.provider===provider)}));
  }))).flat();
  const orders=sources.flatMap(s=>s.rows).sort((a,b)=>b.created_at.localeCompare(a.created_at));

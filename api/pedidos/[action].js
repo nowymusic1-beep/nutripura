@@ -1,8 +1,8 @@
-import { accesoPedidos, boleta, listaPedidos } from "../../lib/pedidos-handlers.js";
+import { accesoPedidos, boleta, etiqueta, listaPedidos } from "../../lib/pedidos-handlers.js";
 import { adapt } from "../../lib/vercel-adapter.js";
 
-// Consulta de pedidos para clientes: /api/pedidos/{acceso,lista,boleta}.
-const acciones = { acceso: accesoPedidos, lista: listaPedidos, boleta };
+// Consulta de pedidos para clientes: /api/pedidos/{acceso,lista,boleta,etiqueta}.
+const acciones = { acceso: accesoPedidos, lista: listaPedidos, boleta, etiqueta };
 
 export default adapt(async (req, res) => {
   const accion = new URL(req.originalUrl ?? req.url, "https://www.nutricionpura.cl").pathname.split("/").filter(Boolean).pop();

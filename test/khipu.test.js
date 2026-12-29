@@ -13,7 +13,7 @@ const { default: flow } = await import("../api/flow/[action].js");
 const { default: pedidos } = await import("../api/pedidos/[action].js");
 const { mapKhipuStatus, khipuCheckoutUrl, providerOf } = await import("../lib/khipu.js");
 const { crearAcceso, correoDesdeAcceso } = await import("../lib/pedidos-handlers.js");
-const { refBoleta, refEnvio } = await import("../lib/envio-correo.js");
+const { refBoleta, refEnvio, refEtiqueta } = await import("../lib/envio-correo.js");
 
 const realFetch = globalThis.fetch;
 const PRECIOS = [{ id: "berberina", price_clp: 24990 }, { id: "magnesio", price_clp: 14850 }];
@@ -209,4 +209,24 @@ test("la tienda informa el máximo por cobro de Khipu, 5.000 si no se configura"
   process.env.KHIPU_MAX_CLP = "100000";
   try { assert.deepEqual((await call(khipu, "/api/khipu/create", undefined, "GET")).data, { max: 100000 }); }
   finally { delete process.env.KHIPU_MAX_CLP; }
+});
+
+test("al completar la dirección sale la confirmación con botón y PDF, y el enlace abre la etiqueta", async () => {
+  await buy();
+  Object.assign(khipuPayments.abcdef123456, { status: "done", status_detail: "normal" });
+  await call(khipu, "/api/khipu/webhook", { payment_id: "abcdef123456" });
+  const ruta = "/api/pedidos/etiqueta?ref=" + refEtiqueta(orders[0].id);
+  assert.equal((await call(pedidos, ruta, undefined, "GET")).status, 409); // aún sin dirección
+  await call(khipu, "/api/khipu/status", { envio: refEnvio(orders[0].id), customer });
+  const mail = emails.at(-1);
+  assert.match(mail.subject, /confirmado/);
+  assert.deepEqual([mail.to, mail.bcc], [["ana_p@correo.cl"], ["nowymusic2@gmail.com"]]);
+  assert.ok(mail.html.includes(ruta));
+  const pdf = await call(pedidos, ruta, undefined, "GET");
+  assert.equal(pdf.status, 200);
+  assert.ok(Buffer.from(mail.attachments[0].content, "base64").equals(pdf.data));
+  assert.equal((await call(pedidos, "/api/pedidos/etiqueta?ref=" + refEnvio(orders[0].id), undefined, "GET")).status, 404);
+  const enviados = emails.length;
+  await call(khipu, "/api/khipu/webhook", { payment_id: "abcdef123456" }); // aviso repetido
+  assert.equal(emails.length, enviados);
 });
