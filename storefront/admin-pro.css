@@ -57,7 +57,7 @@ tbody tr:hover{background:#f7faf7}
 @media print{aside,.range-bar,#refresh{display:none}#panel{display:block}}
 
 /* Menú tipo cajón: botón de 3 líneas a la izquierda */
-#panel{grid-template-columns:1fr!important}
+#panel{grid-template-columns:minmax(0,1fr)!important}
 #drawer{position:fixed;top:0;left:0;bottom:0;width:min(290px,86vw);height:100vh;z-index:40;transform:translateX(-102%);transition:transform .22s ease;padding:28px 18px;flex-direction:column;box-shadow:none}
 #drawer.open{transform:none;box-shadow:12px 0 40px #0006}
 #drawer nav{display:grid;gap:6px}
@@ -106,3 +106,68 @@ header .actions{flex:none}
 .bulk-editor h3{margin:0;font-size:15px}
 .bulk-wide{width:900px}.bulk-detail-rows{max-height:65vh}
 #bulk-detail-search{width:100%;margin:6px 0 10px}
+
+/* Menú por grupos y avisos */
+.secondary,.btn.secondary{background:#e7eee8;color:#203b30}
+a.btn{display:inline-block;border-radius:8px;padding:11px 16px;text-decoration:none}
+#drawer nav{gap:3px}
+#drawer{gap:16px;overflow:auto}
+.nav-group{color:#a9c4b1;font-size:12px;font-weight:600;padding:12px 14px 2px}
+#drawer nav button{display:flex;align-items:center;justify-content:space-between;min-height:42px}
+.nav-badge{background:#f0c14b;color:#3d2c00;border-radius:99px;min-width:24px;padding:2px 8px;font-size:12px;font-weight:700;text-align:center}
+.nav-badge.alta{background:#e5533d;color:#fff}
+#menu-btn{position:relative}
+#menu-dot{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#e5533d;border:2px solid var(--bg)}
+/* Buscador general */
+.search-box{position:relative;margin:4px 0 12px}
+.search-box input{width:100%;font-size:16px;padding:13px 16px;border-radius:12px}
+.search-results{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -12px #16281f40;padding:8px;max-height:65vh;overflow:auto}
+.search-results button{display:grid;gap:2px;width:100%;text-align:left;background:none;color:var(--ink);padding:10px 12px}
+.search-results button:hover,.search-results button:focus{background:#eef5f0}
+.search-results button b{overflow-wrap:anywhere}.search-results small{color:var(--muted)}.search-results p{margin:10px 12px;color:var(--muted)}
+.search-group{display:block;padding:8px 12px 2px;font-weight:600}
+/* Pedidos por revisar */
+.review-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;margin:0 0 14px;border:1px solid}
+.review-strip.alta,.issue-box.alta{background:#fbeae7;border-color:#efbdb6;color:#8f2a1d}
+.review-strip.media,.issue-box.media{background:#fdf4e1;border-color:#f0d9a3;color:#7a5205}
+.review-strip.alta button{background:#a93424}.review-strip.media button{background:#7a5205}
+.order-views{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.order-views button{flex:none;background:#eef3ef;color:#3b5345;border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
+.order-views button span{margin-left:7px;font-variant-numeric:tabular-nums;opacity:.75}
+.order-views button.alert span{background:#a93424;color:#fff;border-radius:99px;padding:1px 8px;opacity:1}
+.order-views button.on{background:var(--brand);color:#fff}
+.order-tools{margin:12px 0}.order-tools input{flex:1;min-width:160px;font-size:16px}
+.orders td small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.orders tr.issue.alta td:first-child{box-shadow:inset 4px 0 0 #a93424}
+.orders tr.issue.media td:first-child{box-shadow:inset 4px 0 0 #d9a22b}
+.orders tr.issue.alta td small{color:#8f2a1d}
+.order-no{font-variant-numeric:tabular-nums;padding:0!important;font-weight:700}
+.row-actions{display:flex;gap:8px}.row-actions button{min-height:38px}
+.orders-empty{padding:34px 10px;text-align:center;color:var(--muted)}
+.state-pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e7eee8;color:#3b5345;white-space:nowrap}
+.state-pill.paid{background:#dff3e4;color:#1d6b37}.state-pill.pending,.state-pill.creating{background:#fff1cc;color:#7a5a00}.state-pill.failed,.state-pill.initiation_failed{background:#fbe2e2;color:#a52d2d}
+/* Detalle del pedido */
+#detail{padding:20px;max-height:90vh;overflow:auto}
+.detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.detail-head h2{margin:0;font-size:21px}
+.detail-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.issue-box{border:1px solid;border-radius:12px;padding:12px 14px;margin:0 0 14px}.issue-box p{margin:4px 0 0;font-size:14px}
+#detail h3{font-size:15px;margin:20px 0 6px}
+#detail dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}#detail dt{color:var(--muted)}#detail dd{margin:0;overflow-wrap:anywhere}
+.detail-lines{list-style:none;padding:0;margin:0;font-size:14px}.detail-lines li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.detail-lines .total{font-weight:700;border:0;font-size:16px}
+.detail-id{display:block;margin-top:14px;color:var(--muted);overflow-wrap:anywhere}
+#panel :focus-visible{outline:3px solid #87ae7c;outline-offset:2px}
+/* En el teléfono cada pedido es una tarjeta, sin desplazar la tabla hacia el lado */
+@media(max-width:760px){
+.orders thead{display:none}.orders,.orders tbody,.orders tr{display:block}
+.orders tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.orders tr.issue.alta{border-left:4px solid #a93424}.orders tr.issue.media{border-left:4px solid #d9a22b}.orders tr.issue td:first-child{box-shadow:none!important}
+.orders td{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 10px;border:0;padding:5px 0;justify-items:start}
+.orders td::before{content:attr(data-label);color:var(--muted);font-size:13px}
+.orders td>small{grid-column:2;margin-top:2px}
+.orders td[data-label=Acciones]{display:block;padding-top:8px}.orders td[data-label=Acciones]::before{content:none}
+.row-actions button{flex:1;min-height:44px}
+.review-strip button{width:100%;min-height:44px}
+}
+.workspace{margin:0 auto;min-width:0}
+#notice:empty{display:none}
+@media(max-width:480px){.range-presets button{padding:8px 11px;font-size:13px;flex:none;white-space:nowrap}header .actions button{padding:10px 12px;font-size:14px}}

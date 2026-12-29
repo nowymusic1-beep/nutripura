@@ -7,7 +7,43 @@ const clear=id=>$(id).replaceChildren();
 function row(parent,values){const tr=el("tr");values.forEach(v=>{const td=el("td");if(v instanceof Node)td.append(v);else td.textContent=v??"—";tr.append(td)});parent.append(tr);}
 function isTest(o){return Array.isArray(o.items)&&o.items.some(i=>i.id==="prueba")}
 function commercial(){return orders.filter(o=>!isTest(o))}
-function filtered(){const q=$("search").value.toLowerCase(),s=$("filter").value;return commercial().filter(o=>(!s||o.status===s)&&(!q||[o.id,o.email,o.customer?.firstName,o.customer?.lastName].some(v=>String(v||"").toLowerCase().includes(q))))}
+/* ---------- Pedidos: qué revisar, búsqueda y detalle ---------- */
+const HORA_MS=36e5,plain=v=>String(v??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(),mailKey=o=>plain(o.email);
+const orderNo=o=>String(o.id||"").slice(0,8).toUpperCase(),fullName=o=>[o.customer?.firstName,o.customer?.lastName].filter(Boolean).join(" ");
+const PRODUCTS={berberina:"Berberina",magnesio:"Magnesio",prueba:"Producto de prueba"},itemName=i=>i.name||PRODUCTS[i.id]||i.id;
+const orderItems=o=>Array.isArray(o.items)?o.items:[],ageHours=o=>(Date.now()-Date.parse(o.created_at))/HORA_MS;
+let view="review",lastPaid=new Map();
+// Último pago de cada correo: si el cliente ya pagó otro pedido después, el intento fallido no necesita revisión.
+function indexPaid(){lastPaid=new Map();for(const o of commercial())if(o.status==="paid"){const k=mailKey(o);if(!lastPaid.has(k)||o.created_at>lastPaid.get(k))lastPaid.set(k,o.created_at)}}
+// Motivo por el que un pedido necesita atención, o null. "alta": el cliente ya pagó y está esperando.
+function issueOf(o){
+ if(isTest(o))return null;
+ if(o.status==="paid")return o.customer?.address?null:{level:"alta",title:"Pagó y falta su dirección",help:"No se puede despachar hasta que el cliente complete sus datos. Escríbele o envíale el enlace."};
+ if(ageHours(o)>24*7||(lastPaid.get(mailKey(o))||"")>=o.created_at)return null;
+ if(o.status==="failed")return{level:"media",title:"Pago rechazado",help:"El cliente intentó pagar y no resultó. Puedes escribirle para ayudarlo con otro medio de pago."};
+ if(o.status==="initiation_failed")return{level:"media",title:"El pago no se pudo iniciar",help:"La pasarela no abrió el cobro. Si se repite, revisa «Estado de APIs»."};
+ if(o.status==="creating"&&ageHours(o)>.5)return{level:"media",title:"El pedido quedó a medio crear",help:"El cobro nunca llegó a abrirse. Si se repite, revisa «Estado de APIs»."};
+ return null;
+}
+const VIEWS={
+ review:{name:"Por revisar",test:o=>!!issueOf(o),empty:"Todo en orden: no hay pedidos por revisar en este periodo."},
+ ready:{name:"Con etiqueta",test:o=>o.status==="paid"&&!!o.customer?.address,empty:"No hay pedidos pagados con dirección en este periodo."},
+ waiting:{name:"Esperando pago",test:o=>o.status==="pending"||(o.status==="creating"&&!issueOf(o)),empty:"No hay pagos pendientes en este periodo."},
+ refunded:{name:"Reembolsados",test:o=>o.status==="refunded",empty:"No hay reembolsos en este periodo."},
+ all:{name:"Todos",test:()=>true,empty:"No hay pedidos en este periodo."}
+};
+const phoneDigits=v=>String(v??"").replace(/\D/g,"");
+function matchesOrder(o,q){
+ const words=plain(q).replace(/^#/,"").split(/\s+/).filter(Boolean);if(!words.length)return true;
+ const c=o.customer||{},hay=plain([o.id,o.email,fullName(o),c.phone,c.address,c.comuna,c.region,o.provider,o.coupon,states[o.status],...orderItems(o).map(itemName)].filter(Boolean).join(" "));
+ const digits=phoneDigits(q);
+ return words.every(w=>hay.includes(w))||(digits.length>=6&&/^[\d\s+()-]+$/.test(q.trim())&&phoneDigits(c.phone).includes(digits));
+}
+function filtered(){
+ const q=$("search").value,list=commercial().filter(o=>VIEWS[view].test(o)&&matchesOrder(o,q));
+ // Primero quien ya pagó y espera; dentro de cada grupo, lo más reciente.
+ return view==="review"?list.sort((a,b)=>(issueOf(a).level==="alta"?0:1)-(issueOf(b).level==="alta"?0:1)||b.created_at.localeCompare(a.created_at)):list;
+}
 // Despacho: con Khipu (y antes con Flow) la dirección se pide después del pago; un pedido pagado sin dirección queda marcado.
 function shipLabel(o){const c=o.customer;if(c&&c.address)return [c.comuna,c.region].filter(Boolean).join(", ");if(isTest(o))return "—";return o.status==="paid"?"⚠ Falta dirección":"—"}
 function shipText(o){const c=o.customer;return c&&c.address?[c.firstName+" "+c.lastName,c.phone,[c.address,c.unit].filter(Boolean).join(" "),c.comuna,c.region,c.notes].filter(Boolean).join(" · "):""}
@@ -15,8 +51,8 @@ function shipText(o){const c=o.customer;return c&&c.address?[c.firstName+" "+c.l
 function verifyButton(o){
  $("verify-payment")?.remove();
  if(o.provider!=="Mercado Pago"||!["pending","failed"].includes(o.status))return;
- const b=el("button","Verificar en Mercado Pago");b.id="verify-payment";b.type="button";$("detail-text").after(b);
- b.onclick=async()=>{b.disabled=true;b.textContent="Consultando…";try{const r=await fetch("/api/admin?section=verify-payment",{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({id:o.id})});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);b.textContent=d.status==="paid"?"Pago aprobado: pedido actualizado":"Mercado Pago no tiene un pago aprobado";if(d.status!==o.status){o.status=d.status;renderOrders()}}catch(e){b.textContent=e.message;b.disabled=false}};
+ const b=el("button","Verificar en Mercado Pago");b.id="verify-payment";b.type="button";$("detail-actions").append(b);
+ b.onclick=async()=>{b.disabled=true;b.textContent="Consultando…";try{const r=await fetch("/api/admin?section=verify-payment",{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({id:o.id})});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);b.textContent=d.status==="paid"?"Pago aprobado: pedido actualizado":"Mercado Pago no tiene un pago aprobado";if(d.status!==o.status){o.status=d.status;render();showOrder(o)}}catch(e){b.textContent=e.message;b.disabled=false}};
 }
 // Etiqueta de despacho en PDF, en una pestaña nueva. Se activa cuando el pedido está pagado y tiene dirección.
 function labelButton(o){
@@ -25,7 +61,65 @@ function labelButton(o){
  else{b.disabled=true;b.style.opacity=".45";b.style.cursor="not-allowed";b.title=o.status==="paid"?"Falta la dirección del cliente":"El pedido no está pagado"}
  return b;
 }
-function renderOrders(){clear("order-rows");for(const o of filtered()){const b=el("button","Ver");b.onclick=()=>{$("detail-text").textContent=JSON.stringify({pedido:o.id,cliente:o.email,despacho:o.customer||(o.status==="paid"?"El cliente aún no completa sus datos de envío":null),productos:o.items,total:o.amount,estado:states[o.status]||o.status},null,2);verifyButton(o);$("detail").showModal()};row($("order-rows"),[day(o.created_at),o.email,o.provider,states[o.status]||o.status,shipLabel(o),money(o.amount),labelButton(o),b])}}
+const linkButton=(text,href,cls="secondary")=>{const a=el("a",text);a.className="btn "+cls;a.href=href;a.target="_blank";a.rel="noopener";return a};
+function statePill(o){const p=el("span",states[o.status]||o.status);p.className="state-pill "+o.status;return p}
+// Contacto con el cliente: abre un borrador en WhatsApp o en el correo; nada se envía solo.
+function contactButtons(o,issue){
+ const out=[],name=o.customer?.firstName,phone=phoneDigits(o.customer?.phone);
+ const text="Hola"+(name?" "+name:"")+", te escribimos de Nutrición Pura por tu pedido "+orderNo(o)+". "+(o.completarEnvio?"Tu pago está confirmado y solo nos falta tu dirección para despacharlo. Complétala aquí: "+o.completarEnvio:issue?"Vimos que hubo un problema con tu pago. ¿Te ayudamos a terminar la compra?":"");
+ if(phone)out.push(linkButton("WhatsApp","https://wa.me/"+phone+"?text="+encodeURIComponent(text)));
+ if(o.email)out.push(linkButton("Escribir correo","mailto:"+encodeURIComponent(o.email)+"?subject="+encodeURIComponent("Tu pedido "+orderNo(o)+" en Nutrición Pura")+"&body="+encodeURIComponent(text)));
+ if(o.completarEnvio){const b=el("button","Copiar enlace de dirección");b.type="button";b.className="secondary";b.onclick=async()=>{try{await navigator.clipboard.writeText(o.completarEnvio);b.textContent="Enlace copiado"}catch{prompt("Copia el enlace:",o.completarEnvio)}};out.push(b)}
+ return out;
+}
+function showOrder(o){
+ const box=$("detail-body"),issue=issueOf(o),c=o.customer;box.replaceChildren();
+ $("detail-title").textContent="Pedido "+orderNo(o);
+ const top=el("p");top.className="detail-top";top.append(statePill(o),el("span",new Date(o.created_at).toLocaleString("es-CL",{timeZone:"America/Santiago",dateStyle:"medium",timeStyle:"short"})+" · "+o.provider));box.append(top);
+ if(issue){const a=el("div");a.className="issue-box "+issue.level;a.append(el("b",issue.title),el("p",issue.help));box.append(a)}
+ const acts=el("div");acts.className="actions";acts.id="detail-actions";if(o.etiqueta)acts.append(labelButton(o));acts.append(...contactButtons(o,issue));box.append(acts);verifyButton(o);
+ const block=(title,rows)=>{const d=el("dl");for(const [k,v] of rows)if(v){const dd=el("dd");if(v instanceof Node)dd.append(v);else dd.textContent=v;d.append(el("dt",k),dd)}box.append(el("h3",title),d)};
+ block("Cliente",[["Nombre",fullName(o)],["Correo",o.email],["Teléfono",c?.phone]]);
+ block("Despacho",c?.address?[["Dirección",[c.address,c.unit].filter(Boolean).join(", ")],["Comuna",[c.comuna,c.region].filter(Boolean).join(", ")],["Referencia",c.notes]]:[["Dirección",o.status==="paid"?"El cliente aún no la completa":"Sin datos"]]);
+ const ul=el("ul");ul.className="detail-lines";const line=(a,b,cls)=>{const li=el("li");if(cls)li.className=cls;li.append(el("span",a),el("span",b));ul.append(li)};
+ for(const i of orderItems(o))line(num(i.quantity)+" × "+itemName(i),i.unitPrice!=null?money(num(i.unitPrice)*num(i.quantity)):"");
+ if(num(o.discount)>0)line("Descuento"+(o.coupon?" ("+o.coupon+")":""),"−"+money(num(o.discount)));
+ if(o.subtotal!=null){const ship=num(o.amount)-num(o.subtotal)+num(o.discount);line("Despacho",ship>0?money(ship):"Gratis")}
+ line("Total",money(o.amount),"total");box.append(el("h3","Productos"),ul);
+ const id=el("small","ID completo: "+o.id);id.className="detail-id";box.append(id);
+ if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;
+}
+function renderReview(){
+ indexPaid();const list=commercial(),review=list.filter(o=>issueOf(o)),high=review.filter(o=>issueOf(o).level==="alta").length;
+ const badge=$("review-badge");badge.textContent=review.length;badge.hidden=!review.length;badge.classList.toggle("alta",high>0);badge.setAttribute("aria-label",review.length+" por revisar");
+ const dot=$("menu-dot");dot.hidden=!review.length;
+ const strip=$("review-strip");strip.hidden=!review.length;strip.className="review-strip "+(high?"alta":"media");
+ if(review.length)$("review-text").textContent=(review.length===1?"1 pedido por revisar":review.length+" pedidos por revisar")+(high?": "+(high===1?"1 cliente ya pagó y falta su dirección":high+" clientes ya pagaron y falta su dirección"):"");
+}
+function renderOrders(){
+ renderReview();clear("order-rows");clear("order-views");
+ for(const [key,v] of Object.entries(VIEWS)){const n=commercial().filter(v.test).length,b=el("button",v.name),c=el("span",String(n));b.type="button";b.className=(key===view?"on ":"")+(key==="review"&&n?"alert":"");b.setAttribute("aria-pressed",key===view);b.append(c);b.onclick=()=>{view=key;renderOrders()};$("order-views").append(b)}
+ const list=filtered(),q=$("search").value.trim();
+ for(const o of list){
+  const issue=issueOf(o),tr=el("tr"),cell=(label,...kids)=>{const td=el("td");td.dataset.label=label;td.append(...kids);tr.append(td);return td};
+  if(issue)tr.className="issue "+issue.level;
+  const open=el("button",orderNo(o));open.type="button";open.className="link-btn order-no";open.onclick=()=>showOrder(o);
+  cell("Pedido",open,el("small",day(o.created_at)));
+  const who=fullName(o);cell("Cliente",el("span",who||o.email||"—"),...(who?[el("small",o.email)]:[]));
+  cell("Estado",statePill(o),el("small",issue?issue.title:o.provider));
+  cell("Despacho",shipLabel(o));cell("Total",money(o.amount));
+  const see=el("button","Ver");see.type="button";see.className="secondary";see.setAttribute("aria-label","Ver pedido "+orderNo(o));see.onclick=()=>showOrder(o);
+  const acts=el("div");acts.className="row-actions";acts.append(labelButton(o),see);cell("Acciones",acts);
+  $("order-rows").append(tr);
+ }
+ $("orders-table").hidden=!list.length;const empty=$("orders-empty");empty.hidden=!!list.length;clear("orders-empty");
+ if(!list.length){
+  const elsewhere=q&&view!=="all"?commercial().filter(o=>matchesOrder(o,q)).length:0;
+  empty.append(el("p",!loaded?"Cargando pedidos…":q?"Sin resultados para «"+q+"» en "+VIEWS[view].name+".":VIEWS[view].empty));
+  if(elsewhere){const b=el("button","Ver "+elsewhere+" en Todos");b.type="button";b.className="secondary";b.onclick=()=>{view="all";renderOrders()};empty.append(b)}
+ }
+}
+function openOrders(v,q=""){view=v;$("search").value=q;goTab("orders");renderOrders()}
 const chartIds=["metrics","overview-metrics","overview-platforms","overview-coupons","chart","providers","client-rows","orders-chart","profit-chart","products-chart","packs-chart","status-chart","customers-chart","ticket-chart"];
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 
@@ -118,7 +212,7 @@ const paidCustomers=[...customers.values()].filter(c=>c.paid>0),repeat=paidCusto
 const cur=summarize(orders),prev=prevOrders?summarize(prevOrders):null;
 const cards=[["Ingresos pagados",money(total),delta(cur.total,prev?.total)],["Ganancia bruta estimada",profitComplete?money(profit):"Datos incompletos",null],["Pedidos pagados",paid.length,delta(cur.count,prev?.count)],["Ticket promedio",paid.length?money(Math.round(total/paid.length)):"—",delta(cur.ticket,prev?.ticket)],["Unidades vendidas",units,delta(cur.units,prev?.units)],["Clientes compradores",paidCustomers.length,delta(cur.buyers,prev?.buyers)],["Pedidos pendientes",real.filter(o=>o.status==="pending"||o.status==="creating").length,null],["Pagados / pedidos",real.length?Math.round(paid.length/real.length*100)+"%":"—",null]];
 for(const [name,value,dl] of cards){const card=el("div");card.className="metric";card.append(el("small",name),el("strong",value));if(dl){const em=el("em",dl.text+" vs periodo anterior");em.className="delta "+dl.dir;card.append(em)}$("metrics").append(card)}$("sales-total").textContent=money(total);
-const timeline=[...days].sort(([a],[b])=>a.localeCompare(b));trend("chart",timeline.map(([d,v])=>[d,v.sales]));trend("orders-chart",timeline.map(([d,v])=>[d,v.orders]),String,compact,"#2f6f8f");if(profitComplete)trend("profit-chart",timeline.map(([d,v])=>[d,v.profit]),money,compact,"#7a5ea8");else $("profit-chart").append(el("p","No hay suficiente información para calcular el margen de todos los pedidos."));bars("products-chart",[...products].map(([k,v])=>[k==="berberina"?"Berberina":"Magnesio",v]));bars("packs-chart",[...packs].sort((a,b)=>a[0]-b[0]).map(([q,n])=>[q+" un.",n]));bars("status-chart",[...status]);bars("providers",coverage.filter(s=>!s.error).map(s=>[s.provider,paid.filter(o=>o.provider===s.provider).reduce((a,o)=>a+num(o.amount),0)]),money);for(const s of coverage.filter(s=>s.error))$("providers").append(el("p",s.provider+": no disponible"));bars("customers-chart",[["1 compra",paidCustomers.length-repeat],["2 o más",repeat]]);trend("ticket-chart",timeline.map(([d,v])=>[d,v.orders?Math.round(v.sales/v.orders):0]),money,compact,"#b5762a");for(const [email,c] of customers)row($("client-rows"),[email,c.count,c.paid,money(c.total)]);renderOverview(paid);renderOrders();$("notice").textContent=(partial?"Datos parciales: "+coverage.filter(s=>s.error||s.partial).map(s=>s.provider).join(", ")+". ":"")+"Excluye pagos de prueba y reembolsos en ingresos. Las ventas incluyen despacho; la ganancia estimada no. Pagados / pedidos no equivale a conversión web.";
+const timeline=[...days].sort(([a],[b])=>a.localeCompare(b));trend("chart",timeline.map(([d,v])=>[d,v.sales]));trend("orders-chart",timeline.map(([d,v])=>[d,v.orders]),String,compact,"#2f6f8f");if(profitComplete)trend("profit-chart",timeline.map(([d,v])=>[d,v.profit]),money,compact,"#7a5ea8");else $("profit-chart").append(el("p","No hay suficiente información para calcular el margen de todos los pedidos."));bars("products-chart",[...products].map(([k,v])=>[k==="berberina"?"Berberina":"Magnesio",v]));bars("packs-chart",[...packs].sort((a,b)=>a[0]-b[0]).map(([q,n])=>[q+" un.",n]));bars("status-chart",[...status]);bars("providers",coverage.filter(s=>!s.error).map(s=>[s.provider,paid.filter(o=>o.provider===s.provider).reduce((a,o)=>a+num(o.amount),0)]),money);for(const s of coverage.filter(s=>s.error))$("providers").append(el("p",s.provider+": no disponible"));bars("customers-chart",[["1 compra",paidCustomers.length-repeat],["2 o más",repeat]]);trend("ticket-chart",timeline.map(([d,v])=>[d,v.orders?Math.round(v.sales/v.orders):0]),money,compact,"#b5762a");for(const [email,c] of customers)row($("client-rows"),[email,c.count,c.paid,money(c.total)]);renderOverview(paid);renderOrders();$("notice").textContent=(partial?"Datos parciales: "+coverage.filter(s=>s.error||s.partial).map(s=>s.provider).join(", ")+". ":"")+"";
 }
 /* ---------- Panorama: tráfico, contactos y cupones ---------- */
 function renderOverview(paid){
@@ -141,8 +235,8 @@ function renderOverview(paid){
 }
 async function fetchOverview(r){try{const res=await fetch("/api/admin?section=overview&"+qs(r),{headers:{Authorization:"Bearer "+token},cache:"no-store"});return res.ok?await res.json():null}catch{return null}}
 async function fetchOrders(r){const res=await fetch("/api/admin?"+qs(r),{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await res.json();if(res.status===401){logout();throw Error("Sesión vencida")}if(!res.ok)throw Error(d.error);return d}
-async function load(){if(!token)return;loaded=false;$("export").disabled=true;$("notice").textContent="Consultando pedidos…";const r=currentRange();try{const [cur,prev,ov]=await Promise.all([fetchOrders(r),fetchOrders(prevRange(r)).catch(()=>null),fetchOverview(r)]);overview=ov;orders=cur.orders;coverage=cur.coverage;prevOrders=prev?prev.orders:null;loaded=true;render();$("export").disabled=false}catch(e){orders=[];prevOrders=null;coverage=[];chartIds.forEach(clear);clear("order-rows");$("sales-total").textContent="";$("notice").textContent=e.message}}
-function logout(){forgetToken();token="";orders=[];prevOrders=null;overview=null;coverage=[];loaded=false;stopHealthTimer();[...chartIds,"order-rows","price-rows","promo-rows","traffic-metrics","traffic-funnel","traffic-days","traffic-platforms","traffic-platform-sales","traffic-sources","traffic-campaigns","traffic-clicks","traffic-pages","traffic-devices","traffic-cities","health-services","health-orders","health-env"].forEach(clear);$("sales-total").textContent="";$("detail-text").textContent="";if($("detail").open)$("detail").close();$("panel").hidden=true;$("login").hidden=false;$("auth").reset()}
+async function load(){if(!token)return;loaded=false;$("export").disabled=true;$("notice").textContent="Consultando pedidos…";const r=currentRange();try{const [cur,prev,ov]=await Promise.all([fetchOrders(r),fetchOrders(prevRange(r)).catch(()=>null),fetchOverview(r)]);overview=ov;orders=cur.orders;coverage=cur.coverage;prevOrders=prev?prev.orders:null;loaded=true;render();$("export").disabled=false}catch(e){orders=[];prevOrders=null;coverage=[];chartIds.forEach(clear);renderOrders();$("orders-empty").textContent="No se pudieron cargar los pedidos.";$("sales-total").textContent="";$("notice").textContent=e.message}}
+function logout(){forgetToken();token="";orders=[];prevOrders=null;overview=null;coverage=[];loaded=false;stopHealthTimer();$("review-strip").hidden=true;$("review-badge").hidden=true;$("menu-dot").hidden=true;$("global-search").value="";$("search").value="";closeSearch();[...chartIds,"order-rows","order-views","orders-empty","price-rows","promo-rows","traffic-metrics","traffic-funnel","traffic-days","traffic-platforms","traffic-platform-sales","traffic-sources","traffic-campaigns","traffic-clicks","traffic-pages","traffic-devices","traffic-cities","health-services","health-orders","health-env"].forEach(clear);$("sales-total").textContent="";clear("detail-body");if($("detail").open)$("detail").close();$("panel").hidden=true;$("login").hidden=false;$("auth").reset()}
 const TOKEN_KEY="np-admin-token";
 function saveToken(t){try{localStorage.setItem(TOKEN_KEY,t)}catch{}}
 function forgetToken(){try{localStorage.removeItem(TOKEN_KEY)}catch{}}
@@ -151,7 +245,8 @@ async function googleCredential(resp){$("login-error").textContent="";try{const 
 fetch("/api/admin?section=config",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(c=>{if(!c.passwordLogin)$("auth").hidden=true;if(!c.googleClientId)return;const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:c.googleClientId,callback:googleCredential,auto_select:false});google.accounts.id.renderButton($("google-btn"),{theme:"outline",size:"large",text:"signin_with",locale:"es"})};document.head.append(s)}).catch(()=>{});
 $("auth").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");b.disabled=true;$("login-error").textContent="";try{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.error);await enter(d)}catch(e){$("login-error").textContent=e.message}finally{b.disabled=false}};
 const TABS=["summary","orders","clients","products","promotions","traffic","coupons","leads","emails","contact-links","health"],RANGE_TABS=["summary","orders","clients","traffic"];
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;for(const id of TABS)$(id).hidden=id!==activeTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("heading").textContent={summary:"Resumen de ventas",orders:"Pedidos",clients:"Clientes",products:"Productos y precios",promotions:"Promociones",traffic:"Tráfico y clics",coupons:"Cupones",leads:"Contactos",emails:"Envío de correos","contact-links":"Redes y contacto",health:"Estado de APIs"}[activeTab];$("range").hidden=!RANGE_TABS.includes(activeTab);if(activeTab!=="health")stopHealthTimer();if(activeTab==="products")loadPrices();if(activeTab==="promotions")loadPromotions();if(activeTab==="traffic")loadTraffic();if(activeTab==="leads")loadLeads();if(activeTab==="emails")loadBulk();if(activeTab==="coupons")loadCoupons();if(activeTab==="contact-links")loadContactLinks();if(activeTab==="health")loadHealth()});
+const goTab=id=>document.querySelector('[data-tab="'+id+'"]')?.click();
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;for(const id of TABS)$(id).hidden=id!==activeTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("heading").textContent={summary:"Resumen de ventas",orders:"Pedidos",clients:"Clientes",products:"Productos y precios",promotions:"Promociones",traffic:"Tráfico y clics",coupons:"Cupones",leads:"Contactos",emails:"Envío de correos","contact-links":"Redes y contacto",health:"Estado de APIs"}[activeTab];$("range").hidden=!RANGE_TABS.includes(activeTab);if(activeTab!=="health")stopHealthTimer();scrollTo(0,0);if(activeTab==="products")loadPrices();if(activeTab==="promotions")loadPromotions();if(activeTab==="traffic")loadTraffic();if(activeTab==="leads")loadLeads();if(activeTab==="emails")loadBulk();if(activeTab==="coupons")loadCoupons();if(activeTab==="contact-links")loadContactLinks();if(activeTab==="health")loadHealth()});
 let leadRows=[];
 async function loadLeads(){if(!token)return;clear("leads-rows");$("leads-status").textContent="Consultando contactos…";try{const r=await fetch("/api/admin?section=leads",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);leadRows=d.leads;const bajas=leadRows.filter(l=>l.baja).length;$("leads-status").textContent=leadRows.length?leadRows.length+" contactos"+(bajas?" ("+bajas+" dados de baja)":"")+".":"Aún no hay contactos.";const t=el("table");t.className="table";const h=el("tr");for(const c of["Fecha","Correo","Celular","Correos"])h.append(el("th",c));t.append(h);for(const l of leadRows){const tr=el("tr");tr.append(el("td",new Date(l.created_at).toLocaleString("es-CL",{timeZone:"America/Santiago"})),el("td",l.email),el("td",l.telefono||"—"),el("td",l.baja?"Dado de baja":"Activo"));t.append(tr)}$("leads-rows").append(t)}catch(e){$("leads-status").textContent=e.message}}
 /* ---------- Envío de correos ---------- */
@@ -248,7 +343,7 @@ $("bulk-send").onclick=async()=>{
  $("bulk-cancel").disabled=false;const note=$("bulk-note").textContent;await loadBulk();if(note.startsWith("Envío terminado"))$("bulk-note").textContent=note+" "+$("bulk-note").textContent
 };
 $("leads-export").onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"';const csv=["fecha,correo,celular",...leadRows.map(l=>[l.created_at,l.email,l.telefono].map(q).join(","))].join("\n");const a=el("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="contactos.csv";a.click()};
-$("refresh").onclick=reloadActive;$("logout").onclick=logout;$("search").oninput=renderOrders;$("filter").onchange=renderOrders;$("close-detail").onclick=()=>$("detail").close();
+$("refresh").onclick=reloadActive;$("logout").onclick=logout;$("search").oninput=renderOrders;$("review-go").onclick=()=>openOrders("review");$("close-detail").onclick=()=>$("detail").close();
 $("export").onclick=()=>{if(!loaded)return;const csv=v=>'"'+String(v??"").replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';const lines=[["ID","Fecha","Correo","Pasarela","Estado","Monto","Despacho"],...filtered().map(o=>[o.id,o.created_at,o.email,o.provider,o.status,o.amount,shipText(o)||shipLabel(o)])];const url=URL.createObjectURL(new Blob(["﻿"+lines.map(l=>l.map(csv).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download="nutricion-pura-pedidos.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 
 async function loadPrices(){if(!token)return;clear("price-rows");$("price-status").textContent="Consultando precios…";try{const r=await fetch("/api/admin?section=prices",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(r.status===401){logout();return}if(!r.ok)throw Error(d.error);$("price-status").textContent=d.editable?"Escribe el precio web (lo que paga el cliente); el sistema calcula el precio real.":"Falta activar la tabla de precios en Supabase. Valores actuales sin cambios.";for(const [id,name] of [["berberina","Berberina Nutre Pure"],["magnesio","Magnesium Complex Nutre Pure"]]){const form=el("form"),label=el("label",name+" · precio web (lo que paga el cliente)"),input=el("input"),preview=el("p"),button=el("button","Guardar precio");form.className="price-editor";input.type="number";input.min=1000;input.max=1000000;input.step=1;input.required=true;input.value=d.promotions?.[id]?.[1]??(d.prices[id]-Math.round(d.prices[id]*.1));input.disabled=!d.editable;button.disabled=!d.editable;const baseOf=w=>{const b=Math.round(w/.9);for(const c of [b,b-1,b+1,b-2,b+2])if(c-Math.round(c*.1)===w)return c;return NaN};const update=()=>{const n=Number(input.value),b=baseOf(n);preview.textContent=Number.isFinite(b)?"Precio real calculado: "+money(b)+" · el cliente paga "+money(n)+" al aplicar el 10 % web":"Ingresa un precio web válido"};input.oninput=update;update();label.append(input);form.append(label,preview,button);form.onsubmit=async e=>{e.preventDefault();const webPrice=Number(input.value);if(!Number.isInteger(webPrice)||webPrice<1000||webPrice>1000000||!Number.isFinite(baseOf(webPrice)))return;if(!confirm("¿Cambiar "+name+" a "+money(webPrice)+" web (precio real "+money(baseOf(webPrice))+")?"))return;button.disabled=true;try{const res=await fetch("/api/admin?section=prices",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id,webPrice,previousPrice:d.prices[id]})});const result=await res.json();if(res.status===401){logout();return}if(!res.ok)throw Error(result.error);await loadPrices();$("price-status").textContent="Precio guardado correctamente."}catch(e){$("price-status").textContent=e.message;button.disabled=false}};$("price-rows").append(form)}}catch(e){$("price-status").textContent=e.message}}
@@ -336,3 +431,29 @@ $("coupon-form").onsubmit=e=>{e.preventDefault();const f=e.target;saveCoupon({co
 
 document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]')?.click());
 $("bulk-form").onsubmit=e=>e.preventDefault();
+
+/* ---------- Buscador general: secciones, pedidos y clientes ---------- */
+const SECTION_WORDS={summary:"resumen ventas ingresos inicio graficos ganancia",orders:"pedidos ordenes compras etiqueta despacho envio error",clients:"clientes compradores",products:"productos precios",promotions:"promociones packs ofertas",traffic:"trafico clics visitas campanas",coupons:"cupones descuento codigo",leads:"contactos suscritos",emails:"envio de correos email masivo","contact-links":"redes contacto instagram whatsapp",health:"estado apis pagos khipu flow mercado pago error"};
+function closeSearch(){$("search-results").hidden=true;$("global-search").setAttribute("aria-expanded","false")}
+function runSearch(){
+ const input=$("global-search"),box=$("search-results"),q=input.value.trim();box.replaceChildren();
+ if(q.length<2){closeSearch();return}
+ const add=(title,sub,go)=>{const b=el("button");b.type="button";b.append(el("b",title),el("small",sub));b.onclick=()=>{closeSearch();input.value="";go()};box.append(b)};
+ const group=t=>{const h=el("small",t);h.className="search-group";box.append(h)};
+ const found=commercial().filter(o=>matchesOrder(o,q));
+ if(found.length){group("Pedidos");for(const o of found.slice(0,6)){const i=issueOf(o);add(orderNo(o)+" · "+(fullName(o)||o.email),(i?"⚠ "+i.title:states[o.status]||o.status)+" · "+money(o.amount)+" · "+day(o.created_at),()=>showOrder(o))}if(found.length>6)add("Ver los "+found.length+" pedidos","Abrir en la lista",()=>openOrders("all",q))}
+ const words=plain(q).split(/\s+/),tabs=[...document.querySelectorAll("[data-tab]")].filter(b=>words.every(w=>plain(b.dataset.name+" "+SECTION_WORDS[b.dataset.tab]).includes(w)));
+ if(tabs.length){group("Secciones");for(const b of tabs.slice(0,4))add(b.dataset.name,"Ir a la sección",()=>b.click())}
+ if(!box.childElementCount)box.append(el("p",loaded?"Sin resultados. Busca pedidos de: "+rangeLabel()+". Amplía las fechas si es más antiguo.":"Cargando pedidos…"));
+ box.hidden=false;input.setAttribute("aria-expanded","true");
+}
+$("global-search").oninput=runSearch;$("global-search").onfocus=runSearch;
+$("search-box").addEventListener("keydown",e=>{
+ const items=[...$("search-results").querySelectorAll("button")],i=items.indexOf(document.activeElement);
+ if(e.key==="Escape"){closeSearch();$("global-search").focus();closeSearch()}
+ else if(e.key==="ArrowDown"&&items.length){e.preventDefault();items[Math.min(i+1,items.length-1)].focus()}
+ else if(e.key==="ArrowUp"&&i>=0){e.preventDefault();(items[i-1]||$("global-search")).focus()}
+ else if(e.key==="Enter"&&i<0&&items.length){e.preventDefault();items[0].click()}
+});
+document.addEventListener("pointerdown",e=>{if(!$("search-box").contains(e.target))closeSearch()});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!$("panel").hidden&&!document.querySelector("dialog[open]")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)){e.preventDefault();$("global-search").focus()}});
