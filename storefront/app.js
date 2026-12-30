@@ -384,7 +384,7 @@ function renderDock() {
   }
   const units = cart[product.id] || 0;
   // Con el otro producto también en el carrito, el precio depende del pack mezclado: se ve en el carrito.
-  const price = units && cartUnits() !== units ? 0 : units > 1 ? activePromotions[product.id]?.[units] : activePromotions[product.id]?.[1] ?? webPrice(product);
+  const price = cartUnits() > units ? 0 : units > 1 ? activePromotions[product.id]?.[units] : activePromotions[product.id]?.[1] ?? webPrice(product);
   dock.querySelector('.duo-dock-images').innerHTML = '<img src="' + asset(product.main) + '" alt="">';
   dock.querySelector('.duo-dock-copy').innerHTML = '<strong>' + product.title + '</strong><span>' + (units > 1 ? units + ' unidades' : '1 unidad') + (price ? ' · <b>' + money(price) + '</b>' : '') + '</span>';
 }
