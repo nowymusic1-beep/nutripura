@@ -68,7 +68,6 @@ html body .np-holiday-v2 h1#hero-title{
 }
 html body .np-holiday-v2 h1#hero-title em{color:#f9d47f;font:inherit;font-style:normal;-webkit-text-fill-color:currentColor}
 .np-holiday-v2__intro{max-width:38ch;margin:1rem 0 .9rem}
-.np-holiday-v2__benefit{display:table;margin:0 0 1rem;padding:.35rem .72rem;border-radius:999px;border:1px solid #dcb77180;color:#ffe2a3;background:#0a291ee8;font-weight:750;font-size:.87rem}
 html body .np-holiday-v2 a.np-holiday-v2__cta{
  position:relative;gap:.65rem;min-height:58px;padding:.65rem 1.32rem;
  background:linear-gradient(165deg,#ffe49a,#e2ab3c);color:#241900;
@@ -81,7 +80,6 @@ html body .np-holiday-v2 a.np-holiday-v2__cta:hover{background:linear-gradient(1
 @media(max-width:680px){
  html body .np-holiday-v2 h1#hero-title{font-size:clamp(2.4rem,10vw,4.25rem);margin:0 12px}
  .np-holiday-v2__intro{margin:.58rem 15px .62rem;font-size:.9rem;text-align:center}
- .np-holiday-v2__benefit{order:2;margin:0 auto .7rem}
  html body .np-holiday-v2 a.np-holiday-v2__cta{order:3;margin:0 auto .1rem;min-height:49px}
  .np-holiday-v2__scene{order:4;margin:.4rem 0 0}
  .np-holiday-v2{padding-bottom:0}
@@ -118,7 +116,6 @@ html body .np-holiday-v2 h1#hero-title{font-size:clamp(3.05rem,5.7vw,5.6rem)}
  .np-holiday-v2__eyebrow{grid-row:1;align-self:end;margin:18px 0 8px 18px;font-size:.68rem;letter-spacing:.1em}
  html body .np-holiday-v2 h1#hero-title{grid-row:2;margin:0 0 0 17px;font-size:clamp(1.5rem,8.3vw,3.4rem);line-height:1.02}
  html body .np-holiday-v2 .np-holiday-v2__copy h1#hero-title em{font-size:1.08em}
- .np-holiday-v2__benefit{grid-row:3;margin:12px 0 12px 18px;border-radius:12px;font-size:.84rem;line-height:1.25}
  html body .np-holiday-v2 a.np-holiday-v2__cta{grid-row:4;min-width:0;margin:0 0 0 18px;padding:.6rem .9rem;white-space:nowrap;gap:.4rem}
  .np-holiday-v2 .np-holiday-v2__intro{grid-area:6/1/7/-1;max-width:none;margin:12px 18px 14px;text-align:left}
 }
@@ -134,3 +131,29 @@ html body .np-holiday-v2 h1#hero-title{font-size:clamp(3.05rem,5.7vw,5.6rem)}
 @media(prefers-reduced-motion:reduce){.ny-video{display:none}}
 /* Pantallas anchas: la escena se ancla a la derecha para que quepan los frascos completos. */
 @media(min-width:1600px){.np-holiday-v2 .np-holiday-v2__scene{left:auto;right:0;width:1580px;object-position:50% 60%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}}
+
+/* Beneficios de comprar en la página: entran uno a uno y luego se iluminan por turnos. */
+.np-holiday-v2__perks{display:grid;gap:9px;margin:0 0 1.25rem;padding:0;list-style:none}
+.np-holiday-v2__perks li{display:flex;align-items:center;gap:11px;margin:0;color:#fff2dc;font-size:1.08rem;line-height:1.2;text-shadow:0 1px 6px #0009;animation:perk-in .5s ease-out both}
+.np-holiday-v2__perks li::before{content:none!important}
+.np-holiday-v2__perks b{font-weight:800;animation:perk-text 8s ease-in-out infinite}
+.np-holiday-v2__perks i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0a291ee8;border:1.5px solid #dcb771;color:#ffd97f;animation:perk-icon 8s ease-in-out infinite}
+.np-holiday-v2__perks svg{width:18px;height:18px}
+.np-holiday-v2__perks li:nth-child(2){animation-delay:.15s}
+.np-holiday-v2__perks li:nth-child(3){animation-delay:.3s}
+.np-holiday-v2__perks li:nth-child(4){animation-delay:.45s}
+.np-holiday-v2__perks li:nth-child(1) :is(i,b){animation-delay:1s}
+.np-holiday-v2__perks li:nth-child(2) :is(i,b){animation-delay:3s}
+.np-holiday-v2__perks li:nth-child(3) :is(i,b){animation-delay:5s}
+.np-holiday-v2__perks li:nth-child(4) :is(i,b){animation-delay:7s}
+@keyframes perk-in{from{opacity:0;transform:translateX(-22px)}}
+@keyframes perk-icon{0%,25%,100%{transform:none;background:#0a291ee8;color:#ffd97f;box-shadow:0 0 0 0 #ffd97f00}7%,16%{transform:scale(1.18);background:#ffd97f;color:#174334;box-shadow:0 0 0 5px #ffd97f40}}
+@keyframes perk-text{0%,25%,100%{color:#fff2dc}7%,16%{color:#ffd97f}}
+@media(max-width:680px){
+ .np-holiday-v2 .np-holiday-v2__perks{grid-row:3;gap:7px;margin:12px 0 14px 18px}
+ .np-holiday-v2__perks li{gap:8px;font-size:.86rem;white-space:nowrap}
+ .np-holiday-v2__perks i{width:26px;height:26px}
+ .np-holiday-v2__perks svg{width:15px;height:15px}
+ .np-holiday-v2__perks span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.np-holiday-v2__perks :is(li,i,b){animation:none}}
