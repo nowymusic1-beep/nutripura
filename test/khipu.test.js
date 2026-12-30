@@ -72,7 +72,7 @@ async function call(handler, path, body, method = "POST") {
   return { status: out.statusCode, data };
 }
 const buy = () => call(khipu, "/api/khipu/create", { email: "ana_p@correo.cl", items: [{ id: "berberina", quantity: 1 }], expectedTotal: 24491 });
-const customer = { firstName: "Ana", lastName: "Pérez", phone: "912345678", region: "Metropolitana de Santiago", comuna: "Ñuñoa", address: "Irarrázaval 1234", unit: "", notes: "" };
+const customer = { firstName: "Ana", lastName: "Pérez", rut: "12345678-5", phone: "912345678", region: "Metropolitana de Santiago", comuna: "Ñuñoa", address: "Irarrázaval 1234", unit: "", notes: "" };
 
 test("los estados de Khipu solo cuentan como pagado cuando el cobro está conciliado", () => {
   assert.equal(mapKhipuStatus("done", "normal"), "paid");
@@ -127,6 +127,7 @@ test("compra con Khipu: cobro, aviso, dirección, comprobante y consulta por cor
   assert.equal(receipt.status, 200);
   assert.equal(receipt.data.medio, "Khipu");
   assert.equal(receipt.data.cliente, "Ana Pérez");
+  assert.equal(receipt.data.rut, "12.345.678-5");
   assert.equal(receipt.data.subtotal - receipt.data.descuento + receipt.data.despacho, receipt.data.total);
 
   emails = [];

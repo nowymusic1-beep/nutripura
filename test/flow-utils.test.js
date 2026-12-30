@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   calculateOrder, firstNameFromFlowOptional, flowOptionalData, mapFlowStatus,
-  normalizeChileanPhone, signFlowParams, validateCustomer,
+  normalizeChileanPhone, normalizeRut, signFlowParams, validateCustomer,
 } from "../lib/flow-utils.js";
 import { createMetaEvent } from "../lib/meta-utils.js";
 
@@ -86,7 +86,7 @@ test("normalizes Chilean mobile numbers", () => {
 });
 
 const validCustomer = {
-  firstName: " María José ", lastName: "Pérez", phone: "9 1234 5678",
+  firstName: " María José ", lastName: "Pérez", rut: "12345678-5", phone: "9 1234 5678",
   region: "Metropolitana de Santiago", comuna: "Ñuñoa", address: "Av. Irarrázaval 1234",
   unit: "Depto 52", notes: "",
 };
@@ -97,7 +97,7 @@ test("matches communes without accents to their official name", () => {
 
 test("validates and normalizes shipping details", () => {
   assert.deepEqual(validateCustomer(validCustomer), {
-    firstName: "María José", lastName: "Pérez", phone: "+56912345678",
+    firstName: "María José", lastName: "Pérez", rut: "12.345.678-5", phone: "+56912345678",
     region: "Metropolitana de Santiago", comuna: "Ñuñoa", address: "Av. Irarrázaval 1234",
     unit: "Depto 52", notes: "",
   });
@@ -107,6 +107,8 @@ test("reports which shipping field is missing", () => {
   for (const [field, patch] of [
     ["firstName", { firstName: "" }],
     ["lastName", { lastName: "123" }],
+    ["rut", { rut: "" }],
+    ["rut", { rut: "12.345.678-9" }],
     ["phone", { phone: "22123456" }],
     ["region", { region: "Santiago" }],
     ["comuna", { comuna: "" }],
@@ -115,6 +117,15 @@ test("reports which shipping field is missing", () => {
   ]) {
     assert.throws(() => validateCustomer({ ...validCustomer, ...patch }), (error) => error.field === field);
   }
+});
+
+test("normaliza el RUT y revisa el dígito verificador", () => {
+  for (const value of ["12345678-5", "12.345.678-5", " 123456785 ", "12.345.678–5"]) assert.equal(normalizeRut(value), "12.345.678-5");
+  assert.equal(normalizeRut("10000013k"), "10.000.013-K");
+  assert.equal(normalizeRut("7654321-6"), "7.654.321-6");
+  for (const value of ["12.345.678-4", "12345678", "", null, "abc", "0000000-0"]) assert.equal(normalizeRut(value), null);
+  const { rut, ...antiguo } = validCustomer;
+  assert.equal("rut" in validateCustomer(antiguo), false); // página abierta antes del cambio
 });
 
 test("sends shipping details to Flow and reads the first name back", () => {

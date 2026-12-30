@@ -35,7 +35,7 @@ const VIEWS={
 const phoneDigits=v=>String(v??"").replace(/\D/g,"");
 function matchesOrder(o,q){
  const words=plain(q).replace(/^#/,"").split(/\s+/).filter(Boolean);if(!words.length)return true;
- const c=o.customer||{},hay=plain([o.id,o.email,fullName(o),c.phone,c.address,c.comuna,c.region,o.provider,o.coupon,states[o.status],...orderItems(o).map(itemName)].filter(Boolean).join(" "));
+ const c=o.customer||{},hay=plain([o.id,o.email,fullName(o),c.rut,c.rut?.replace(/\./g,""),c.rut?.replace(/[.-]/g,""),c.phone,c.address,c.comuna,c.region,o.provider,o.coupon,states[o.status],...orderItems(o).map(itemName)].filter(Boolean).join(" "));
  const digits=phoneDigits(q);
  return words.every(w=>hay.includes(w))||(digits.length>=6&&/^[\d\s+()-]+$/.test(q.trim())&&phoneDigits(c.phone).includes(digits));
 }
@@ -46,7 +46,7 @@ function filtered(){
 }
 // Despacho: con Khipu (y antes con Flow) la dirección se pide después del pago; un pedido pagado sin dirección queda marcado.
 function shipLabel(o){const c=o.customer;if(c&&c.address)return [c.comuna,c.region].filter(Boolean).join(", ");if(isTest(o))return "—";return o.status==="paid"?"⚠ Falta dirección":"—"}
-function shipText(o){const c=o.customer;return c&&c.address?[c.firstName+" "+c.lastName,c.phone,[c.address,c.unit].filter(Boolean).join(" "),c.comuna,c.region,c.notes].filter(Boolean).join(" · "):""}
+function shipText(o){const c=o.customer;return c&&c.address?[c.firstName+" "+c.lastName,c.rut,c.phone,[c.address,c.unit].filter(Boolean).join(" "),c.comuna,c.region,c.notes].filter(Boolean).join(" · "):""}
 // Pedidos de Mercado Pago sin pagar: vuelve a preguntarle a Mercado Pago si el pago fue aprobado.
 function verifyButton(o){
  $("verify-payment")?.remove();
@@ -79,7 +79,7 @@ function showOrder(o){
  if(issue){const a=el("div");a.className="issue-box "+issue.level;a.append(el("b",issue.title),el("p",issue.help));box.append(a)}
  const acts=el("div");acts.className="actions";acts.id="detail-actions";if(o.etiqueta)acts.append(labelButton(o));acts.append(...contactButtons(o,issue));box.append(acts);verifyButton(o);
  const block=(title,rows)=>{const d=el("dl");for(const [k,v] of rows)if(v){const dd=el("dd");if(v instanceof Node)dd.append(v);else dd.textContent=v;d.append(el("dt",k),dd)}box.append(el("h3",title),d)};
- block("Cliente",[["Nombre",fullName(o)],["Correo",o.email],["Teléfono",c?.phone]]);
+ block("Cliente",[["Nombre",fullName(o)],["RUT",c?.rut],["Correo",o.email],["Teléfono",c?.phone]]);
  block("Despacho",c?.address?[["Dirección",[c.address,c.unit].filter(Boolean).join(", ")],["Comuna",[c.comuna,c.region].filter(Boolean).join(", ")],["Referencia",c.notes]]:[["Dirección",o.status==="paid"?"El cliente aún no la completa":"Sin datos"]]);
  const ul=el("ul");ul.className="detail-lines";const line=(a,b,cls)=>{const li=el("li");if(cls)li.className=cls;li.append(el("span",a),el("span",b));ul.append(li)};
  for(const i of orderItems(o))line(num(i.quantity)+" × "+itemName(i),i.unitPrice!=null?money(num(i.unitPrice)*num(i.quantity)):"");

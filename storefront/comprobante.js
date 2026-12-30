@@ -16,6 +16,7 @@
     fact('Fecha', new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', dateStyle: 'long', timeStyle: 'short' }).format(new Date(order.fecha)));
     fact('Medio de pago', order.medio);
     fact('Cliente', order.cliente);
+    fact('RUT', order.rut);
     fact('Correo', order.email);
     fact('Envío a', order.direccion);
     order.productos.forEach(item => line(item.quantity + ' × ' + item.name, money(item.unitPrice * item.quantity)));

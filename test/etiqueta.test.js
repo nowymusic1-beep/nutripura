@@ -5,7 +5,7 @@ process.env.ADMIN_SESSION_SECRET = "x".repeat(40);
 const { crearEtiqueta } = await import("../lib/etiqueta.js");
 const { correoConfirmacion, enlaceEtiqueta, idDesdeBoleta, idDesdeEtiqueta, idDesdeRef, refBoleta, refEnvio, refEtiqueta } = await import("../lib/envio-correo.js");
 const id = "3f2b6a1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
-const customer = { firstName: "Ana", lastName: "Pérez", phone: "+56912345678", region: "Metropolitana de Santiago", comuna: "Ñuñoa", address: "Irarrázaval 1234", unit: "Depto 5", notes: "Tocar timbre 🔔 日本" };
+const customer = { firstName: "Ana", lastName: "Pérez", rut: "12.345.678-5", phone: "+56912345678", region: "Metropolitana de Santiago", comuna: "Ñuñoa", address: "Irarrázaval 1234", unit: "Depto 5", notes: "Tocar timbre 🔔 日本" };
 const order = { id, amount: 39980, created_at: "2026-12-28T12:00:00Z", customer, items: [{ id: "berberina", quantity: 2 }] };
 
 test("la etiqueta es un PDF idéntico en cada intento y tolera emojis", async () => {
@@ -31,4 +31,5 @@ test("el correo de confirmación trae el botón en pestaña nueva y escapa los d
   const { html } = correoConfirmacion({ ...order, customer: { ...customer, address: "<b>1</b>" } });
   assert.ok(html.includes(`href="${enlaceEtiqueta(id)}" target="_blank"`));
   assert.ok(!html.includes("<b>1</b>"));
+  assert.ok(html.includes("RUT 12.345.678-5"));
 });
