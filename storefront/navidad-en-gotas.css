@@ -124,7 +124,7 @@ html body .np-holiday-v2 h1#hero-title{font-size:clamp(3.05rem,5.7vw,5.6rem)}
 }
 
 /* Video de Año Nuevo: va encima de la foto fija y aparece recién cuando empieza a correr. */
-.ny-video{opacity:0;pointer-events:none;transition:opacity .4s}
+.ny-video{opacity:.01;pointer-events:none;transition:opacity .4s}
 .ny-video.is-ready{opacity:1}
 .np-holiday-v2__scene{object-position:50% 64%}
 #discount.wp>.wp-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
