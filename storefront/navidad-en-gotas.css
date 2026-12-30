@@ -29,7 +29,7 @@
 
 /* La escena de Navidad en el diálogo de bienvenida, sin afectar otros diálogos. */
 html body dialog#discount.wp{
- background:#0c241b url('/img/ano-nuevo-escena.webp') center/cover no-repeat;
+ background:#0c241b url('/img/ano-nuevo-bucle-dialogo.webp') center/cover no-repeat;
  border:1px solid #c59a5c;
  color:#fff2e0;
 }
@@ -98,7 +98,6 @@ footer .np-brand-mark{background:#fffefa;border-radius:7px;padding:2px}
 
 /* Año Nuevo: mismos colores y escena, un poco más claros. */
 .np-holiday-v2{background:#123328}
-.np-holiday-v2__scene,#discount.wp>.wp-art img{filter:brightness(1.22) saturate(1.03)}
 .np-holiday-v2::before{background:linear-gradient(90deg,#174334b8 0%,#17433478 34%,#17433412 60%,transparent 100%)}
 .np-holiday-v2__intro b{color:#f9d47f}
 #discount.wp>.wp-body{background:linear-gradient(145deg,#1b4a39f8,#143a2cf4)}
@@ -123,3 +122,15 @@ html body .np-holiday-v2 h1#hero-title{font-size:clamp(3.05rem,5.7vw,5.6rem)}
  html body .np-holiday-v2 a.np-holiday-v2__cta{grid-row:4;min-width:0;margin:0 0 0 18px;padding:.6rem .9rem;white-space:nowrap;gap:.4rem}
  .np-holiday-v2 .np-holiday-v2__intro{grid-area:6/1/7/-1;max-width:none;margin:12px 18px 14px;text-align:left}
 }
+
+/* Video de Año Nuevo: va encima de la foto fija y aparece recién cuando empieza a correr. */
+.ny-video{opacity:0;pointer-events:none;transition:opacity .4s}
+.ny-video.is-ready{opacity:1}
+.np-holiday-v2__scene{object-position:50% 64%}
+#discount.wp>.wp-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#discount.wp>.wp-art img,#discount.wp>.wp-art video{object-position:82% 60%}
+@media(max-width:680px){.np-holiday-v2 .np-holiday-v2__scene{height:calc(100% - 56px);object-position:50% 60%}}
+@media(max-width:640px){#discount.wp>.wp-art img,#discount.wp>.wp-art video{object-position:100% 48%}}
+@media(prefers-reduced-motion:reduce){.ny-video{display:none}}
+/* Pantallas anchas: la escena se ancla a la derecha para que quepan los frascos completos. */
+@media(min-width:1600px){.np-holiday-v2 .np-holiday-v2__scene{left:auto;right:0;width:1580px;object-position:50% 60%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}}
