@@ -13,6 +13,7 @@ function renderCombos(box,promotions,money){
     const off=unit?Math.round((1-n/(unit*q))*100):0;
     const add=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;a.append(el)};
     if(off>0)add('em','−'+off+'%','np-pack-tag');
+    if(q==='2'){a.className='is-top';add('em','Más comprado','np-pack-top')}
     add('span',q+' unidades');add('b',money(n));add('small',money(Math.round(n/q))+' c/u');
     list.append(a);
   }

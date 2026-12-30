@@ -92,7 +92,6 @@ html[data-tema] .product li::before,html[data-tema] body[data-product] .product 
 html[data-tema] .np-packs h4{font:900 22px/1.05 var(--np-display);font-style:var(--np-display-style);text-transform:var(--np-display-case);color:var(--np-deep)}
 html[data-tema] .np-pack-urgency{background:linear-gradient(180deg,var(--np-red-hi),var(--np-red-lo));color:#fff}
 html[data-tema] .np-packs .np-pack{--c:var(--np-green);border-radius:18px}
-html[data-tema] .np-packs .np-pack.is-selected{border-color:var(--np-gold);box-shadow:0 0 0 4px rgba(242,201,76,.3)}
 html[data-tema] .np-pack-flag{background:var(--np-deep);color:var(--np-gold)}
 html[data-tema] .np-pack-flag.soft{background:#e3efdf;color:var(--np-green)}
 
@@ -176,14 +175,21 @@ html .nb-packs h2{color:#fff;margin:8px 0 4px}
 @media(min-width:900px){.nb-packs #products{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 
 /* Packs como tarjetas 2x2 */
-.nb-packs .np-pack-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.nb-packs .np-packs .np-pack{grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px;padding:18px 8px 14px;overflow:visible}
-.nb-packs .np-pack-radio,.nb-packs .np-pack-go{display:none}
-.nb-packs .np-pack-main b{justify-content:center;font:900 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
-.nb-packs .np-pack-price{text-align:center}
-.nb-packs .np-pack-price b{font:900 24px/1 "Barlow Condensed",sans-serif;color:var(--np-deep)}
+.nb-packs .np-pack-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin-top:8px}
+.nb-packs .np-packs .np-pack{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;gap:7px;padding:16px 2px 10px;overflow:visible}
+.nb-packs .np-pack-main,.nb-packs .np-pack-price{display:grid;justify-items:center;gap:4px;text-align:center}
+.nb-packs .np-pack-main b{display:block;font:900 28px/.9 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.nb-packs .np-pack-main b span{display:block;font-size:14px;line-height:1.1}
+.nb-packs .np-pack-price b{font:900 clamp(19px,5.4vw,24px)/1 "Barlow Condensed",sans-serif;color:var(--np-deep)}
+.nb-packs .np-pack-price small{font-size:11px;letter-spacing:-.02em;white-space:nowrap}
 .nb-packs .np-packs .np-pack:hover .np-pack-price{transform:none;opacity:1}
-.nb-packs .np-pack-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%)!important;margin:0;white-space:nowrap}
+.nb-packs .np-pack-tag{margin:0;white-space:nowrap}
+.nb-packs .np-pack-flag{margin:0;padding:2px 5px;line-height:1.15;letter-spacing:.02em}
+@media(max-width:379px){.nb-packs .np-pack-tag-word{display:none}.nb-packs .np-pack-price small{font-size:10px}.np-pack-top{padding-inline:4px;font-size:10.5px}}
+/* «Más comprado» en dorado; el pack que ya está en el carrito, en verde. */
+.nb-packs .np-packs .np-pack.is-top{border-color:var(--np-gold);background:#fffbe6;box-shadow:0 4px 14px rgba(242,201,76,.35)}
+html[data-tema] .np-packs .np-pack.is-selected{border-color:var(--np-green);box-shadow:0 0 0 3px rgba(35,110,70,.25)}
+.np-pack-top{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:3px 7px;border-radius:999px;background:var(--np-yellow);color:#111;font:900 12px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;white-space:nowrap}
 .nb-packs .np-pack-more{grid-column:1/-1}
 
 .nb-books{display:flex;gap:14px;align-items:center;justify-content:center;padding:26px 16px;background:var(--np-cream)}
