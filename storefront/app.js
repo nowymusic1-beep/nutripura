@@ -507,6 +507,7 @@ const CHECKOUT_FIELDS = {
   firstName: { label:'Nombre', autocomplete:'given-name', max:60 },
   lastName: { label:'Apellido', autocomplete:'family-name', max:60 },
   email: { label:'Correo electrónico', type:'email', autocomplete:'email', max:254, hint:'Aquí te llega el comprobante de pago.' },
+  rut: { label:'RUT', max:14, placeholder:'12.345.678-5', hint:'Va en tu comprobante y en la etiqueta de envío.' },
   phone: { label:'Celular', type:'tel', autocomplete:'tel-national', max:20, placeholder:'9 1234 5678', hint:'Para coordinar la entrega.' },
   region: { label:'Región', options:REGIONS, autocomplete:'address-level1' },
   comuna: { label:'Comuna', communes:true },
@@ -514,10 +515,20 @@ const CHECKOUT_FIELDS = {
   unit: { label:'Depto, casa u oficina', autocomplete:'address-line2', max:60, optional:true },
   notes: { label:'Indicaciones para el despacho', max:200, optional:true, textarea:true, placeholder:'Ej.: dejar en conserjería' }
 };
+// Mismo cálculo que normalizeRut en lib/flow-utils.js: 12.345.678-5 si el dígito verificador calza, o ''.
+function formatRut(value) {
+  const clean = value.replace(/[\s.\u2010-\u2015-]/g, '').toUpperCase();
+  if (!/^[1-9]\d{6,7}[\dK]$/.test(clean)) return '';
+  const body = clean.slice(0, -1);
+  const rest = 11 - [...body].reverse().reduce((total, digit, i) => total + Number(digit) * (2 + (i % 6)), 0) % 11;
+  if (clean.at(-1) !== (rest === 11 ? '0' : rest === 10 ? 'K' : String(rest))) return '';
+  return body.replace(/\B(?=(\d{3})+$)/g, '.') + '-' + clean.at(-1);
+}
 const fieldError = {
   email: value => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? '' : 'Ingresa un correo válido.',
   firstName: value => /^\p{L}[\p{L}\s'.-]*$/u.test(value) ? '' : 'Ingresa tu nombre.',
   lastName: value => /^\p{L}[\p{L}\s'.-]*$/u.test(value) ? '' : 'Ingresa tu apellido.',
+  rut: value => formatRut(value) ? '' : 'Ingresa un RUT válido, por ejemplo 12.345.678-5.',
   phone: value => /^9\d{8}$/.test(value.replace(/\D/g, '').replace(/^56/, '')) ? '' : 'Ingresa un celular chileno de 9 dígitos, por ejemplo 9 1234 5678.',
   region: value => REGIONS.includes(value) ? '' : 'Elige tu región.',
   comuna: (value, form) => CHILE_REGIONS.find(region => region.name === form.elements.region.value)?.communes.includes(value) ? '' : 'Elige tu comuna.',
@@ -618,7 +629,7 @@ function checkoutForm(provider = 'khipu') {
     '<p class="checkout-error" id="checkout-error" role="alert" hidden></p></form>';
   return stepsMarkup(3) + '<div class="ship-top"><span>' + ICON.lock + 'Pagas con <b>' + p.name + '</b><span class="pay-brand pay-brand-' + provider + '" aria-hidden="true">' + paymentLogo(p.logo, '') + '</span></span><span class="ship-total">Total ' + money(totals().total) + '</span></div>' +
     '<form class="checkout-form" id="flow-checkout-form" novalidate><input type="hidden" name="provider" value="' + provider + '">' +
-    '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Datos de contacto</legend>' + fieldMarkup('email') + (saved ? '<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>' : '') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
+    '<div id="np-data-stage"><fieldset class="np-card"><legend>' + ICON.user + 'Datos de contacto</legend>' + fieldMarkup('email') + (saved ? '<div class="np-account"><button type="button" class="back-cart" id="np-use-saved">Usar datos guardados en este dispositivo</button><button type="button" class="back-cart" id="np-forget-saved">Olvidar datos guardados</button></div>' : '') + '<div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('rut') + fieldMarkup('phone') + '</fieldset>' +
     '<fieldset class="np-card"><legend>' + TRUCK_ICON + 'Datos de despacho</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
     '<label class="np-remember"><input type="checkbox" name="remember"> Recordar mis datos en este dispositivo durante 30 días (opcional)</label>' +
     '<p class="checkout-note">Los libros digitales estarán disponibles al confirmar el pago.</p><button class="pill wide pay-glow" type="submit">' + LOCK_GLOW + '<span>PAGAR CON ' + p.name.toUpperCase() + ' →</span></button><button class="back-cart" type="button" id="ship-back">← Cambiar medio de pago</button></div>' +
@@ -626,7 +637,7 @@ function checkoutForm(provider = 'khipu') {
 }
 function shippingForm() {
   return '<form class="checkout-form np-after-pay" id="flow-checkout-form" data-mode="shipping" novalidate>' +
-    '<fieldset class="np-card"><legend>' + ICON.user + '¿Quién recibe?</legend><div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('phone') + '</fieldset>' +
+    '<fieldset class="np-card"><legend>' + ICON.user + '¿Quién recibe?</legend><div class="field-row">' + fieldMarkup('firstName') + fieldMarkup('lastName') + '</div>' + fieldMarkup('rut') + fieldMarkup('phone') + '</fieldset>' +
     '<fieldset class="np-card"><legend>' + TRUCK_ICON + 'Dirección de envío</legend>' + fieldMarkup('address') + '<div class="field-row">' + fieldMarkup('region') + fieldMarkup('comuna') + '</div>' + fieldMarkup('unit') + fieldMarkup('notes') + '<figure id="np-map-preview" hidden><img id="np-map-img" alt="Ubicación aproximada de la dirección seleccionada" loading="lazy"><figcaption>Ubicación aproximada. Confirma la calle y el número.</figcaption></figure><a id="np-map-link" target="_blank" rel="noopener noreferrer" hidden>Ver dirección en el mapa ↗</a></fieldset>' +
     '<label class="np-remember"><input type="checkbox" name="remember"> Recordar mis datos en este dispositivo durante 30 días (opcional)</label>' +
     '<button class="pill wide pay-glow" type="submit">' + TRUCK_ICON + '<span>GUARDAR DATOS DE ENVÍO</span></button>' +
@@ -639,7 +650,7 @@ function prefillShipping(form, orderEmail) {
   const saved = rememberedCustomer();
   const l = lead();
   if (email && saved && saved.email.toLowerCase() === email) {
-    for (const name of ['firstName','lastName','phone','region','address','unit']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
+    for (const name of ['firstName','lastName','rut','phone','region','address','unit']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
     syncCommunes(form, saved.comuna || '');
     form.elements.remember.checked = true;
   } else if (email && l?.phone && l.email.trim().toLowerCase() === email) form.elements.phone.value = l.phone;
@@ -653,7 +664,7 @@ function useSavedCustomer(form, announce) {
     if (announce) { error.textContent = 'Ingresa el correo asociado a los datos guardados en este dispositivo.'; error.hidden = false; form.elements.email.focus(); }
     return false;
   }
-  for (const name of ['firstName','lastName','phone','region','address','unit','notes']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
+  for (const name of ['firstName','lastName','rut','phone','region','address','unit','notes']) if (typeof saved[name] === 'string') form.elements[name].value = saved[name];
   syncCommunes(form, saved.comuna || '');
   form.elements.remember.checked = true;
   resetAddressState(); refreshCheckoutMap(form); error.hidden = true;
@@ -684,7 +695,7 @@ function refreshCheckoutMap(form) {
   if(preview&&img){preview.hidden=!valid;if(valid){const src='/api/address/map?lat='+encodeURIComponent(point.lat)+'&lon='+encodeURIComponent(point.lon);if(img.getAttribute('src')!==src)img.src=src;}else img.removeAttribute('src');}
   if(!link.hidden)link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([address,commune,region,'Chile'].join(', '));
 }
-onCheckoutHosts('change',event=>{const form=event.target.form;if(form?.id==='flow-checkout-form')refreshCheckoutMap(form);});
+onCheckoutHosts('change',event=>{const form=event.target.form;if(event.target.name==='rut')event.target.value=formatRut(event.target.value)||event.target.value;if(form?.id==='flow-checkout-form')refreshCheckoutMap(form);});
 onCheckoutHosts('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
   const form=button.form;if(form?.id!=='flow-checkout-form')return;
@@ -692,10 +703,10 @@ onCheckoutHosts('click',async event=>{
   if(false){
     const saved=rememberedCustomer();
     if(!saved||saved.email.toLowerCase()!==form.elements.email.value.trim().toLowerCase()){byId('checkout-error').textContent='Ingresa el correo asociado a los datos guardados en este dispositivo.';byId('checkout-error').hidden=false;form.elements.email.focus();return;}
-    for(const name of ['firstName','lastName','phone','region','address','unit','notes'])if(typeof saved[name]==='string')form.elements[name].value=saved[name];
+    for(const name of ['firstName','lastName','rut','phone','region','address','unit','notes'])if(typeof saved[name]==='string')form.elements[name].value=saved[name];
     syncCommunes(form,saved.comuna||'');form.elements.remember.checked=true;resetAddressState();refreshCheckoutMap(form);byId('checkout-error').hidden=true;return;
   }
-  if(button.id==='np-forget-saved'){forgetCustomer();form.elements.remember.checked=false;for(const name of ['firstName','lastName','phone','region','address','unit','notes'])form.elements[name].value='';syncCommunes(form,'');form.elements.email.value='';resetAddressState();refreshCheckoutMap(form);button.parentElement.remove();form.elements.email.focus();return;}
+  if(button.id==='np-forget-saved'){forgetCustomer();form.elements.remember.checked=false;for(const name of ['firstName','lastName','rut','phone','region','address','unit','notes'])form.elements[name].value='';syncCommunes(form,'');form.elements.email.value='';resetAddressState();refreshCheckoutMap(form);button.parentElement.remove();form.elements.email.focus();return;}
   if(button.id==='np-edit'){setCheckoutStage(false);byId('checkout-error').hidden=true;form.elements.email.focus();return;}
   if(button.id!=='np-continue'||button.disabled)return;
   const error=byId('checkout-error'),invalid=validateCheckout(form);
@@ -852,7 +863,7 @@ onCheckoutHosts('submit', async event => {
     return;
   }
   const value = name => form.elements[name].value.trim();
-  const customer = form.elements.address ? Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)])) : null;
+  const customer = form.elements.address ? Object.fromEntries(['firstName','lastName','rut','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)])) : null;
   if(!customer){}
   else if(form.elements.remember.checked && !isTestOrder()) save(rememberedKey, { ...customer, notes:'', email: value('email').toLowerCase(), consent:true, expiresAt:Date.now()+30*86400000 });
   else if(!form.elements.remember.checked) forgetCustomer();
@@ -1113,7 +1124,7 @@ async function submitShipping(form) {
   try {
     if (!await verifyAddress(form)) { error.textContent = 'Revisa tu dirección para continuar.'; error.hidden = false; form.elements.address.focus(); return; }
     const value = name => form.elements[name].value.trim();
-    const customer = Object.fromEntries(['firstName','lastName','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
+    const customer = Object.fromEntries(['firstName','lastName','rut','phone','region','comuna','address','unit','notes'].map(name => [name, value(name)]));
     label.textContent = 'GUARDANDO…'; error.hidden = true;
     const response = await fetch('/api/khipu/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...shipRefBody(), customer }) });
     const result = await response.json().catch(() => ({}));
