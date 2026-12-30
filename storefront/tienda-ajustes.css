@@ -137,18 +137,38 @@ html[data-tema] .component-orbits .magnesio-orbit{--orbit-bg:#102655;--orbit-glo
 #cart .cart-actions .np-pay-logos img{display:block;width:100%!important;max-width:none!important;height:100%!important;object-fit:contain}
 @media(max-width:340px){#cart .cart-actions .np-pay-logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Catálogo en móvil: foto primero; debajo nombre, precio/packs y botón Comprar ahora (pedido 13 dic 2026) */
+/* Barra fija con el producto que se está viendo */
+.duo-dock.is-product .duo-dock-images img{width:auto;height:44px}
+.duo-dock.is-product .duo-dock-copy strong{font-size:14px;line-height:1.15}
+.duo-dock.is-product .duo-dock-copy span{font-size:13px}
+.duo-dock.is-product .duo-shipping{font-size:9px}
+@media(max-width:759px){.wa-float{left:8px;width:44px;height:44px}.wa-float svg{width:24px;height:24px}}
+
+/* Catálogo en móvil: foto a la izquierda y nombre, opiniones y precio a la misma altura;
+   debajo los packs en una fila y Comprar ahora (pedido 29 dic 2026) */
 @media(max-width:759px){
-  #products .product-body{display:contents}
-  #products .product-body>*{margin-left:18px;margin-right:18px}
-  #products .product .gallery{order:0}
-  #products .product .gallery img{aspect-ratio:1.35}
-  #products .product-body .tag{order:1;margin-top:16px}
-  #products .product-body h3{order:2;margin-top:8px}
-  #products .product-body .product-rating{order:3}
-  #products .product-body .product-buy{order:4;margin-top:12px;margin-bottom:14px;padding-top:12px}
-  #products .product-body .product-pitch{order:6;margin-top:14px}
-  #products .product-body>ul{order:7}
-  #products .product-body .pay-methods{order:8;margin-bottom:18px}
-  #products .product-body .product-gift{margin:4px 0 10px}
+  .nb-packs{padding-top:18px}
+  .nb-packs .nb-tag{display:none}
+  html .nb-packs h2{font-size:clamp(22px,6.7vw,30px);margin-top:0}
+  .catalog-checks{gap:2px;margin:6px auto 12px;font-size:14px}
+  #products .product{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:14px}
+  #products .product-body,#products .product-buy{display:contents}
+  #products .product .gallery{grid-area:1/1/5/2}
+  #products .product .gallery img{height:100%;aspect-ratio:.82}
+  #products .product .gallery .bottle-image{padding:36px 8% 10px}
+  #products .product .product-badge{top:9px;left:9px;padding:4px 9px;font-size:12px}
+  #products .product .tag{grid-area:1/2;place-self:end start;margin-top:14px}
+  #products .product h3{grid-area:2/2;margin:8px 12px 6px 0;font-size:27px;line-height:1}
+  #products .product .product-rating{grid-area:3/2;margin-right:12px;line-height:1.3}
+  #products .product .product-price{grid-area:4/2;align-self:start;flex-wrap:wrap;gap:0 8px;margin:8px 12px 14px 0}
+  #products .product :is(.np-packs,.buy-now,.product-gift,.views-note,.shipping-price,.product-pitch,ul,.pay-methods){grid-column:1/-1;width:auto;margin:12px 14px 0}
+  #products .np-packs{order:1;margin-top:14px}
+  #products .product .buy-now{order:2}
+  #products .product .product-gift{order:3}
+  #products .product .views-note{order:4;margin-top:4px}
+  #products .product .shipping-price{order:5}
+  #products .product .product-pitch{order:6}
+  #products .product .product-body>ul{order:7}
+  #products .product .pay-methods{order:8;margin-bottom:16px}
+  #products .product .pay-methods ul{margin:6px 0 0}
 }

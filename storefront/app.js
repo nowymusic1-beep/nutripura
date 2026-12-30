@@ -368,9 +368,48 @@ function shippingBar() {
     : '🎉 ¡Tienes <b>envío gratis</b>!';
   return '<div class="ship-progress' + (left <= 0 ? ' done' : units === 2 ? ' mid' : ' low') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE_SHIPPING_UNITS + '" aria-valuenow="' + Math.min(units, FREE_SHIPPING_UNITS) + '"><p>' + msg + '</p><div class="ship-track"><span style="width:' + pct + '%"></span></div></div>';
 }
+// Barra fija: con un producto en pantalla muestra ese producto y su botón compra directo; si no, lleva al catálogo.
+let dockProduct = '';
+const dock = document.querySelector('.duo-dock');
+const dockDefault = dock && { images: dock.querySelector('.duo-dock-images').innerHTML, copy: dock.querySelector('.duo-dock-copy').innerHTML };
+function renderDock() {
+  if (!dock) return;
+  const product = products.find(item => item.id === dockProduct);
+  dock.classList.toggle('is-product', !!product);
+  dock.querySelector('.duo-shipping').textContent = product && cartUnits() < FREE_SHIPPING_UNITS ? 'Envío gratis desde 2' : 'Envío gratis';
+  if (!product) {
+    dock.querySelector('.duo-dock-images').innerHTML = dockDefault.images;
+    dock.querySelector('.duo-dock-copy').innerHTML = dockDefault.copy;
+    return;
+  }
+  const units = cart[product.id] || 0;
+  // Con el otro producto también en el carrito, el precio depende del pack mezclado: se ve en el carrito.
+  const price = units && cartUnits() !== units ? 0 : units > 1 ? activePromotions[product.id]?.[units] : activePromotions[product.id]?.[1] ?? webPrice(product);
+  dock.querySelector('.duo-dock-images').innerHTML = '<img src="' + asset(product.main) + '" alt="">';
+  dock.querySelector('.duo-dock-copy').innerHTML = '<strong>' + product.title + '</strong><span>' + (units > 1 ? units + ' unidades' : '1 unidad') + (price ? ' · <b>' + money(price) + '</b>' : '') + '</span>';
+}
+if (dock) {
+  dock.querySelector('.pill').addEventListener('click', event => {
+    if (!dockProduct) return;
+    event.preventDefault();
+    if (cart[dockProduct] > 0) openDialog('cart'); else addToCart(dockProduct);
+  });
+  // Cuenta como «en pantalla» la tarjeta que cruza la mitad de la ventana.
+  const dockObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) dockProduct = target.id;
+      else if (dockProduct === target.id) dockProduct = '';
+    }
+    // En pantallas anchas las dos tarjetas van lado a lado y la barra no elige una.
+    if (matchMedia('(min-width:900px)').matches) dockProduct = '';
+    renderDock();
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('#products .product').forEach(card => dockObserver.observe(card));
+}
 function syncPackSelection(){document.querySelectorAll('.np-pack[data-pack]').forEach(b=>{const on=String(cart[b.dataset.pack]||'')===b.dataset.quantity;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',on)})}
 function renderCart(focusControl) {
   syncPackSelection();
+  renderDock();
   const count = Object.values(cart).reduce((sum, value) => sum + value, 0);
   const badge = byId('cart-count');
   badge.textContent = count;
@@ -1126,7 +1165,9 @@ fetch('/api/prices',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Precios n
 
 // Muestra OFERTA desde dos unidades mientras el pack ahorre frente a comprar unidades por separado.
 document.querySelectorAll('[data-promo-until]').forEach(el=>{if(Date.now()>=Date.parse(el.dataset.promoUntil))el.hidden=true});
-function renderPackOffers(){document.querySelectorAll('[data-packs]').forEach(box=>{const id=box.dataset.packs,p=products.find(p=>p.id===id),packs=Object.entries(activePromotions[id]||{}).sort((a,b)=>Number(a[0])-Number(b[0]));box.hidden=!packs.length;if(!packs.length){box.replaceChildren();return}const best=packs.reduce((a,b)=>b[1]/b[0]<a[1]/a[0]?b:a)[0];const current=String(cart[id]||'');const VISIBLE=4;const items=packs.map(([q,n],i)=>{const reference=Number(q)===1?p.price:(activePromotions[id]?.[1]??webPrice(p));const offerPercent=Math.max(0,Math.round((1-n/(reference*q))*100));const flags=(q===best&&packs.length>1?'<em class="np-pack-flag">MEJOR PRECIO</em>':Number(q)>=2?'<em class="np-pack-flag soft">ENVÍO GRATIS</em>':'');return '<button type="button" data-pack="'+id+'" data-quantity="'+q+'" class="np-pack'+(q===current?' is-selected':'')+(q===best?' is-best':'')+(i>=VISIBLE?' is-extra':'')+'" style="--i:'+i+'" aria-pressed="'+(q===current)+'"><i class="np-pack-radio" aria-hidden="true"></i><span class="np-pack-main"><b>'+q+' '+(q==='1'?'unidad':'unidades')+(offerPercent>0?' <em class="np-pack-tag">OFERTA −'+offerPercent+'%</em>':'')+'</b><small>'+money(Math.round(n/q))+' c/u</small>'+flags+'</span><span class="np-pack-price"><b>'+money(n)+'</b>'+'</span><span class="np-pack-go" aria-hidden="true">Agregar →</span></button>'}).join('');const more=packs.length>VISIBLE?'<button type="button" class="np-pack-more" aria-expanded="false">Ver packs de '+packs[VISIBLE][0]+' a '+packs[packs.length-1][0]+' unidades <span aria-hidden="true">↓</span></button>':'';box.innerHTML='<h4>Compra más, paga menos por unidad</h4>'+'<div class="np-pack-list">'+items+'</div>'+more;box.classList.toggle('is-open',packs.slice(VISIBLE).some(([q])=>q===current));const btn=box.querySelector('.np-pack-more');if(btn){const sync=()=>{const open=box.classList.contains('is-open');btn.setAttribute('aria-expanded',open);btn.firstChild.textContent=open?'Ver menos packs ':'Ver packs de '+packs[VISIBLE][0]+' a '+packs[packs.length-1][0]+' unidades ';};sync();btn.addEventListener('click',()=>{box.classList.toggle('is-open');sync()})}});}
+// Pack que se destaca como «Más comprado» (pedido de Fader, 29 dic 2026). Igual en live-prices.js.
+const TOP_PACK='2';
+function renderPackOffers(){document.querySelectorAll('[data-packs]').forEach(box=>{const id=box.dataset.packs,p=products.find(p=>p.id===id),packs=Object.entries(activePromotions[id]||{}).sort((a,b)=>Number(a[0])-Number(b[0]));box.hidden=!packs.length;if(!packs.length){box.replaceChildren();return}const best=packs.reduce((a,b)=>b[1]/b[0]<a[1]/a[0]?b:a)[0];const current=String(cart[id]||'');const VISIBLE=4;const items=packs.map(([q,n],i)=>{const reference=Number(q)===1?p.price:(activePromotions[id]?.[1]??webPrice(p));const offerPercent=Math.max(0,Math.round((1-n/(reference*q))*100));const top=q===TOP_PACK;const flags=(q===best&&packs.length>1?'<em class="np-pack-flag">MEJOR PRECIO</em>':Number(q)>=2?'<em class="np-pack-flag soft">ENVÍO GRATIS</em>':'');return '<button type="button" data-pack="'+id+'" data-quantity="'+q+'" class="np-pack'+(q===current?' is-selected':'')+(q===best?' is-best':'')+(top?' is-top':'')+(i>=VISIBLE?' is-extra':'')+'" style="--i:'+i+'" aria-pressed="'+(q===current)+'">'+(top?'<em class="np-pack-top">Más comprado</em>':'')+'<span class="np-pack-main"><b>'+q+' <span>'+(q==='1'?'unidad':'unidades')+'</span></b>'+(offerPercent>0?'<em class="np-pack-tag"><span class="np-pack-tag-word">OFERTA </span>−'+offerPercent+'%</em>':'')+'</span><span class="np-pack-price"><b>'+money(n)+'</b><small>'+money(Math.round(n/q))+' c/u</small></span>'+flags+'</button>'}).join('');const more=packs.length>VISIBLE?'<button type="button" class="np-pack-more" aria-expanded="false">Ver packs de '+packs[VISIBLE][0]+' a '+packs[packs.length-1][0]+' unidades <span aria-hidden="true">↓</span></button>':'';box.innerHTML='<h4>Compra más, paga menos por unidad</h4>'+'<div class="np-pack-list">'+items+'</div>'+more;box.classList.toggle('is-open',packs.slice(VISIBLE).some(([q])=>q===current));const btn=box.querySelector('.np-pack-more');if(btn){const sync=()=>{const open=box.classList.contains('is-open');btn.setAttribute('aria-expanded',open);btn.firstChild.textContent=open?'Ver menos packs ':'Ver packs de '+packs[VISIBLE][0]+' a '+packs[packs.length-1][0]+' unidades ';};sync();btn.addEventListener('click',()=>{box.classList.toggle('is-open');sync()})}});}
 
 // Contador real: personas distintas que vieron el producto en las últimas 24 h (solo si son 5 o más).
 fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {

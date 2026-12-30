@@ -108,3 +108,18 @@ html body .np-holiday-v2 h1#hero-title{font-size:clamp(3.05rem,5.7vw,5.6rem)}
  .np-holiday-v2::before{background:radial-gradient(ellipse at 65% 45%,#2c5a45,transparent 75%)}
  html body .np-holiday-v2 h1#hero-title{font-size:clamp(2.4rem,11.5vw,4.25rem)}
 }
+
+/* Portada en móvil: el texto a la izquierda y los frascos a la derecha, a la misma altura. */
+@media(max-width:680px){
+ .np-holiday-v2{display:grid;grid-template-columns:55% 1fr;grid-template-rows:1fr auto auto auto 1fr auto;justify-items:start;min-height:clamp(420px,116vw,560px)}
+ .np-holiday-v2__copy{text-align:left}
+ .np-holiday-v2__copy>*{grid-column:1}
+ .np-holiday-v2__scene{position:absolute;inset:0;z-index:-2;height:100%;aspect-ratio:auto;margin:0;object-position:71% 50%;mask-image:none}
+ .np-holiday-v2::before{background:linear-gradient(90deg,#123328e6 0%,#123328b0 42%,#12332800 66%),linear-gradient(0deg,#0d2a20f2 0,#0d2a20c0 70px,#0d2a2000 130px)}
+ .np-holiday-v2__eyebrow{grid-row:1;align-self:end;margin:18px 0 8px 18px;font-size:.68rem;letter-spacing:.1em}
+ html body .np-holiday-v2 h1#hero-title{grid-row:2;margin:0 0 0 17px;font-size:clamp(1.5rem,8.3vw,3.4rem);line-height:1.02}
+ html body .np-holiday-v2 .np-holiday-v2__copy h1#hero-title em{font-size:1.08em}
+ .np-holiday-v2__benefit{grid-row:3;margin:12px 0 12px 18px;border-radius:12px;font-size:.84rem;line-height:1.25}
+ html body .np-holiday-v2 a.np-holiday-v2__cta{grid-row:4;min-width:0;margin:0 0 0 18px;padding:.6rem .9rem;white-space:nowrap;gap:.4rem}
+ .np-holiday-v2 .np-holiday-v2__intro{grid-area:6/1/7/-1;max-width:none;margin:12px 18px 14px;text-align:left}
+}
