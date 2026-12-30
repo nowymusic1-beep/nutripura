@@ -35,7 +35,7 @@ const VIEWS={
 const phoneDigits=v=>String(v??"").replace(/\D/g,"");
 function matchesOrder(o,q){
  const words=plain(q).replace(/^#/,"").split(/\s+/).filter(Boolean);if(!words.length)return true;
- const c=o.customer||{},hay=plain([o.id,o.email,fullName(o),c.rut,c.rut?.replace(/\./g,""),c.phone,c.address,c.comuna,c.region,o.provider,o.coupon,states[o.status],...orderItems(o).map(itemName)].filter(Boolean).join(" "));
+ const c=o.customer||{},hay=plain([o.id,o.email,fullName(o),c.rut,c.rut?.replace(/\./g,""),c.rut?.replace(/[.-]/g,""),c.phone,c.address,c.comuna,c.region,o.provider,o.coupon,states[o.status],...orderItems(o).map(itemName)].filter(Boolean).join(" "));
  const digits=phoneDigits(q);
  return words.every(w=>hay.includes(w))||(digits.length>=6&&/^[\d\s+()-]+$/.test(q.trim())&&phoneDigits(c.phone).includes(digits));
 }
