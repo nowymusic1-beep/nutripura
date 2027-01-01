@@ -1,0 +1,64 @@
+/* Listados con íconos (listados.js) y preguntas frecuentes. Mismo círculo verde y dorado de la portada. */
+html .np-list{list-style:none;padding:0}
+html[data-tema] .np-list>li,html .store-wellness .np-list>li,html .np-list>li{--dot:#174334;--dot-ink:#ffd97f;display:flex;align-items:center;gap:12px}
+html[data-tema] .np-list>li::before,html[data-tema] body[data-product] .np-list>li::before,html .np-list>li::before{content:none}
+.np-list>li>div{flex:1;min-width:0}
+.np-list>li>i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--dot);border:1.5px solid #dcb771;color:var(--dot-ink)}
+.np-list>li>i svg{width:20px;height:20px}
+.np-list>li:not(.is-in){opacity:0}
+.np-list>li.is-in{animation:np-list-in .5s ease-out both;animation-delay:calc(var(--i)*.12s)}
+.np-list>li.is-in>i{animation:np-list-dot calc(var(--n)*2s) ease-in-out calc(.9s + var(--i)*2s) 3}
+@keyframes np-list-in{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes np-list-dot{0%,40%,100%{transform:none;background:var(--dot);color:var(--dot-ink);box-shadow:0 0 0 0 #ffd97f00}12%,26%{transform:scale(1.15);background:#ffd97f;color:#174334;box-shadow:0 0 0 5px #e5b84d40}}
+
+/* Inicio: ¿Cómo me voy a sentir? */
+html .store-wellness .wellbeing-list.np-list>li{border:0;border-radius:16px;padding:14px;gap:14px}
+html .store-wellness .wellbeing-list>li{--dot:#a41132;--dot-ink:#fff}
+html .store-wellness .wellbeing-list>li:nth-child(n+2){--dot:#173caf}
+.wellbeing-list.np-list>li>i{width:44px;height:44px}
+.wellbeing-list.np-list>li>i svg{width:24px;height:24px}
+.wellbeing-list.np-list>li strong{display:block;margin-bottom:2px;line-height:1.25}
+
+/* Inicio: puntos sobre los precios (fondo verde) */
+html .catalog-checks.np-list{gap:9px}
+html .catalog-checks.np-list>li{--dot:#0a291e;gap:11px;font-weight:700;line-height:1.3}
+.catalog-checks.np-list>li>i{width:32px;height:32px}
+.catalog-checks.np-list>li>i svg{width:18px;height:18px}
+
+/* Tarjetas de producto y fichas */
+.product .np-list{display:grid;gap:10px}
+html .product .np-list>li{margin:0;padding:0;line-height:1.35}
+.shipping-columns>:is(span,b){position:relative;padding-left:42px!important;min-height:44px}
+.shipping-columns>:is(span,b)::before{content:"";position:absolute;left:9px;top:50%;width:25px;height:25px;margin-top:-12.5px;background:currentColor;-webkit-mask:var(--ship) center/contain no-repeat;mask:var(--ship) center/contain no-repeat}
+.shipping-columns>span{--ship:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.500' r='2.500'/%3E%3C/svg%3E")}
+.shipping-columns>b{--ship:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h12v10H2zM14 10h4l4 3.500V16h-8z'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E")}
+
+/* Advertoriales */
+html[data-tema] .checks.np-list:not(.compact)>li{--dot:#b3132b;--dot-ink:#fff;padding:12px 14px;line-height:1.4}
+html .checks.compact.np-list,html .trust-list.np-list{display:grid;gap:9px;width:fit-content;max-width:100%;margin:14px auto;text-align:left}
+html[data-tema] .np-list:is(.compact,.trust-list)>li{padding:0;font-size:15px;font-weight:600;line-height:1.35}
+.np-list:is(.compact,.trust-list)>li>i{width:32px;height:32px}
+.np-list:is(.compact,.trust-list)>li>i svg{width:18px;height:18px}
+html .trust-list.np-list{margin-inline:0}
+html[data-tema] .benefits.np-list>li{align-items:flex-start;gap:14px}
+.benefits.np-list>li>i{width:42px;height:42px}
+html .steps.np-list{display:grid;gap:14px;counter-reset:paso}
+html .steps.np-list>li{position:relative;padding:0;gap:16px;line-height:1.45;counter-increment:paso}
+.steps.np-list>li>i{position:relative;width:48px;height:48px}
+.steps.np-list>li>i svg{width:25px;height:25px}
+.steps.np-list>li>i::after{content:counter(paso);position:absolute;right:-5px;top:-5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffd23f;color:#174334;font:800 12px/1 system-ui,sans-serif}
+.steps.np-list>li:not(:last-child)::after{content:"";position:absolute;left:23px;top:calc(50% + 24px);height:calc(100% - 34px);border-left:2px dashed #dcb771}
+
+/* Preguntas frecuentes: el triángulo pasa a ser un círculo con + que gira al abrir */
+html :is(.nb-faq,.faq) summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+:is(.nb-faq,.faq) summary::-webkit-details-marker{display:none}
+html :is(.nb-faq,.faq) summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #dcb771;background:linear-gradient(#ffd97f,#ffd97f) center/12px 2px no-repeat,linear-gradient(#ffd97f,#ffd97f) center/2px 12px no-repeat,#174334;transition:transform .25s ease}
+html :is(.nb-faq,.faq) details[open] summary::after{content:"";transform:rotate(135deg)}
+@media(prefers-reduced-motion:reduce){
+ .np-list>li:not(.is-in){opacity:1}
+ .np-list>li.is-in,.np-list>li.is-in>i{animation:none}
+ html :is(.nb-faq,.faq) summary::after{transition:none}
+}
+/* Pie de los advertoriales: el texto se perdía sobre el fondo verde */
+html[data-tema] body:has(.sticky)>footer:not(.np-footer){color:#e3efdf}
+@media(min-width:700px){html .checks.compact.np-list{margin-inline:0}}
