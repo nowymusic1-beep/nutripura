@@ -18,9 +18,10 @@ const REVIEWS = [
   { stars:5, date:'jul. 2026', text:'Es bueno pero no hace milagros.' },
   { stars:5, date:'ago. 2026', text:'Buen producto lo recomiendo.' }
 ];
-// Mercado Libre no da un enlace a cada opinión: se abre la publicación, donde están todas. El enlace directo a la
-// lista (/noindex/catalog/reviews/…) se probó y no le funcionó a Fader.
-const SOURCE = '<a class="mlr-source" href="' + LINK + '" target="_blank" rel="sponsored noopener" data-track="Opinión: Ver en Mercado Libre">Ver en Mercado Libre ↗</a>';
+// Mercado Libre no da un enlace a cada opinión: se abre la lista con todas. Dejar todos los parámetros: sin device_id_variant
+// a Fader le dio error; con el enlace completo le abrió en su iPhone (1 ene 2027). No lleva referido.
+const LIST = 'https://www.mercadolibre.cl/noindex/catalog/reviews/MLC79496892?noIndex=true&amp;access=view_all&amp;modal=true&amp;controlled=true&amp;show_fae=true&amp;brandId=83793770&amp;domain_id=MLC-SUPPLEMENTS&amp;category_id=MLC435304&amp;vpp-view-type=pdp&amp;source_platform=%2Fweb%2Fmobile&amp;device_id_variant=6ac2ae7a-ebb7-434a-a201-52c8f3bb9f0d&amp;reviews_backend=content&amp;denounce_item_id=MLC2466915455';
+const SOURCE = '<a class="mlr-source" href="' + LIST + '" target="_blank" rel="nofollow noopener noreferrer" data-track="Opinión: Ver en Mercado Libre">Ver en Mercado Libre ↗</a>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stars = n => '<span class="mlr-stars" aria-label="' + n + ' de 5 estrellas">' + '★'.repeat(n) + '<span aria-hidden="true">' + '★'.repeat(5 - n) + '</span></span>';
 document.querySelectorAll('[data-ml-reviews]').forEach(root => {
