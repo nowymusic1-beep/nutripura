@@ -92,7 +92,7 @@ html.np-oscuro{color-scheme:dark;--paper:#0b2018;--black:#eef3ea;--np-cream:#0e2
 .np-oscuro :is(.nb-books,.nb-faq,.nb-benefits){background:#0e271d;color:var(--black)}
 .np-oscuro :is(.nb-reviews,.nb-books,.nb-faq,.store-wellness,.ficha-reviews,.detail-plan,.ficha-card) :is(h2,h3){color:#f3f6ee!important}
 .np-oscuro :is(.nb-reviews>p,.mlr-head p,.mlr-list small,.tr-abanico span,.nb-faq details p,.store-wellness p,.store-wellness .note,.store-wellness figcaption,.nb-sub){color:var(--o-suave)}
-.np-oscuro :is(.mlr-head strong,.mlr-all,.store-guide-link){color:#f3f6ee}
+.np-oscuro :is(.mlr-head strong,.mlr-all,.mlr-source,.store-guide-link){color:#f3f6ee}
 .np-oscuro :is(.mlr-list li,.nb-faq details,.ficha-card,.product,.nb-trust>*){background:var(--o-alto);border-color:var(--o-borde);color:var(--black)}
 .np-oscuro .mlr-list p{color:#e4ece3}
 .np-oscuro .mlr-stars span{color:#ffffff40}

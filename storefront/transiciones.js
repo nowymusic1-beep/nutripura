@@ -164,21 +164,23 @@
     list.classList.add('tr-profundo');
     depth();
 
-    let held = null, startX = 0, startLeft = 0;
+    let held = null, startX = 0, startLeft = 0, dragged = false;
     const drop = () => { held?.classList.remove('tr-levantada'); list.classList.remove('tr-arrastrando'); held = null; };
     const lift = event => { drop(); held = event.target.closest('.mlr-list > li'); held?.classList.add('tr-levantada'); };
     list.addEventListener('touchstart', lift, { passive: true });
     list.addEventListener('touchend', drop); list.addEventListener('touchcancel', drop);
     list.addEventListener('pointerdown', event => {
       if (event.pointerType !== 'mouse' || event.button) return;
-      lift(event); startX = event.clientX; startLeft = list.scrollLeft;
+      lift(event); dragged = false; startX = event.clientX; startLeft = list.scrollLeft;
     });
     addEventListener('pointermove', event => {
       if (!held || event.pointerType !== 'mouse') return;
-      if (Math.abs(event.clientX - startX) > 4) list.classList.add('tr-arrastrando');
+      if (Math.abs(event.clientX - startX) > 4) { dragged = true; list.classList.add('tr-arrastrando'); }
       list.scrollLeft = startLeft - (event.clientX - startX);
     });
     addEventListener('pointerup', event => { if (event.pointerType === 'mouse') drop(); });
+    // Soltar el arrastre encima de un enlace no debe abrirlo.
+    list.addEventListener('click', event => { if (dragged) { event.preventDefault(); event.stopPropagation(); dragged = false; } }, true);
     list.addEventListener('dragstart', event => event.preventDefault());
   });
 
