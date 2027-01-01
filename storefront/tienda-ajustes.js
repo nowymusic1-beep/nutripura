@@ -19,7 +19,6 @@
   }
 
   const prices = Array.from(document.querySelectorAll('#catalogo .product-price'));
-  const number = new Intl.NumberFormat('es-CL', {style:'currency',currency:'CLP'});
   if ('IntersectionObserver' in window && !reduced.matches) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -31,22 +30,12 @@
         const target = Number(sale.textContent.replace(/\D/g,''));
         if (!target || reduced.matches) continue;
         price.classList.add('price-counting');
-        sale.textContent = number.format(0);
-        const started = performance.now();
-        function draw(now) {
-          if (reduced.matches) {
-            if (price.classList.contains('price-counting')) sale.textContent = number.format(target);
-            price.classList.remove('price-counting');
-            return;
-          }
-          if (!price.classList.contains('price-counting')) return;
-          const progress = Math.min(1, (now - started - 370) / 720);
-          const amount = target * (1 - Math.pow(1 - Math.max(0,progress),3));
-          sale.textContent = number.format(Math.round(amount));
-          if (progress < 1) requestAnimationFrame(draw);
-          else price.classList.remove('price-counting');
-        }
-        requestAnimationFrame(draw);
+        // El precio real queda escrito desde el inicio; las cifras solo ruedan encima (transiciones.js).
+        setTimeout(() => {
+          price.classList.remove('price-counting');
+          const shown = sale.textContent;
+          if (Number(shown.replace(/\D/g,'')) === target) window.npOdometro?.(sale, '0', shown);
+        }, 390);
       }
     }, {threshold:.75});
     prices.forEach(price => observer.observe(price));

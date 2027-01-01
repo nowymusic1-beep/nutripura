@@ -444,6 +444,7 @@ function renderCart(focusControl) {
     if (animate) runDiscountAnimation(byId('cart-body'));
   }
   if (focusControl) (byId('cart-body').querySelector(focusControl) || byId('cart').querySelector('[data-close]')).focus();
+  document.dispatchEvent(new Event('np:carrito')); // transiciones.js anima la diferencia
 }
 function crossSell() {
   const inCart = products.filter(item => cart[item.id] > 0).map(item => item.id);
