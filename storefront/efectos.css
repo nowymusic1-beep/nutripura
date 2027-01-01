@@ -1,0 +1,65 @@
+/* Seis efectos de la tienda (ver efectos.js). */
+
+/* 1. Frasco que gira en la ficha */
+.ef-giro{position:relative;perspective:700px;overflow:hidden}
+.ef-giro>img,.ef-giro>.ef-brillo{transform:rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg));transition:transform .6s cubic-bezier(.2,1.3,.4,1)}
+.ef-giro.ef-vivo>:is(img,.ef-brillo){transition-duration:.09s;transition-timing-function:linear}
+.ef-brillo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,#fff0 calc(var(--luz,-40%) - 20%),#ffffffb3 var(--luz,-40%),#fff0 calc(var(--luz,-40%) + 20%));-webkit-mask:var(--frasco) center/contain no-repeat content-box;mask:var(--frasco) center/contain no-repeat content-box}
+.ef-saludo>img{animation:ef-saluda 1.7s ease-in-out}
+.ef-saludo>.ef-brillo{animation:ef-saluda 1.7s ease-in-out,ef-luz 1.7s ease-in-out}
+@property --luz{syntax:"<percentage>";inherits:true;initial-value:-40%}
+@keyframes ef-saluda{30%{transform:rotateY(-24deg)}68%{transform:rotateY(20deg)}}
+@keyframes ef-luz{from{--luz:-30%}to{--luz:135%}}
+
+/* 2. Frasco que vuela y se arrastra al carrito */
+.ef-vuela{position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;width:auto;max-height:none;background:none;overflow:visible;pointer-events:none;z-index:60;filter:drop-shadow(0 18px 14px #0006)}
+.ef-vuela img{display:block;height:100%;width:auto;max-width:none}
+#cart .ef-espera>*{opacity:0}
+.ef-tomable{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ef-tomable img{-webkit-touch-callout:none;-webkit-user-drag:none;transition:opacity .2s}
+.ef-levantado img{opacity:.2}
+.ef-arrastrando{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.ef-destino{position:fixed;z-index:55;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));width:132px;height:132px;display:grid;place-content:center;justify-items:center;gap:4px;border:3px dashed #ffffff99;border-radius:50%;background:#0b3122f2;color:#fffef5;box-shadow:0 12px 34px #0007;pointer-events:none;opacity:0;transform:translate(-50%,40px) scale(.7);transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s,background .2s,border-color .2s}
+.ef-destino svg{width:46px}.ef-destino b{font-size:13px}
+.ef-destino.visible{opacity:1;transform:translate(-50%,0)}
+.ef-destino.cerca{transform:translate(-50%,0) scale(1.17);background:#14602f;border-color:#ffd33f}
+
+/* 3. Gotas en el agua */
+.ef-agua{position:relative;height:250px;margin:4px 0 16px;border-radius:16px;overflow:hidden;background:linear-gradient(#1f6449,#0b3122);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ef-agua:focus-visible{outline:3px solid #e5b84d;outline-offset:2px}
+.ef-agua canvas{display:block;width:100%;height:100%}
+.ef-agua span{position:absolute;left:12px;bottom:10px;max-width:96px;font-size:13px;font-weight:700;line-height:1.25;color:#fffc}
+.ficha-toma p{margin:0 0 12px;font-size:15px;line-height:1.55}
+.ficha-toma .ef-agua{margin-bottom:0}
+
+/* 4. Selector que tiñe los componentes */
+.component-orbits.ef-tinte{position:relative;gap:0;overflow:hidden}
+.ef-tinte>.orbit-section{grid-area:1/1;padding-top:96px!important}
+.ef-tinte>.magnesio-orbit{z-index:1;clip-path:circle(0 at var(--ox,50%) var(--oy,46px));transition:clip-path .85s cubic-bezier(.5,0,.15,1)}
+.ef-tinte.es-magnesio>.magnesio-orbit{clip-path:circle(160% at var(--ox,50%) var(--oy,46px))}
+.ef-selector{position:absolute;z-index:2;top:24px;left:50%;transform:translateX(-50%);display:flex;padding:5px;border-radius:99px;background:#0006}
+.ef-selector button{min-height:46px;padding:0 22px;border:0;border-radius:99px;background:none;color:#fff;font:800 16px "Nunito Sans",Arial,sans-serif;cursor:pointer;transition:background .3s,color .3s}
+.ef-selector button[aria-pressed=true]{background:#fffef8;color:#171519}
+.ef-selector button:focus-visible{outline:3px solid #ffd33f;outline-offset:2px}
+
+/* 5. Botón del descuento que se llena */
+#wp-form button{position:relative;isolation:isolate;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#wp-form button::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#58c983,#9af0b6);transform:translateX(-101%);transition:transform .3s ease-out}
+#wp-form button:active::before{transform:translateX(-45%);transition-duration:.5s}
+#wp-form button.ef-lleno::before{transform:none;transition-duration:.38s}
+#wp-form button.ef-lleno{opacity:1}
+#wp-form button.ef-listo{color:transparent!important}
+#wp-form button.ef-listo::after{content:"";position:absolute;inset:0;margin:auto;width:13px;height:24px;border:solid #0b3122;border-width:0 4px 4px 0;translate:0 -3px;rotate:45deg;animation:ef-check .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ef-check{from{scale:0;opacity:0}}
+
+/* 6. Boleto para raspar */
+.ef-boleto{position:relative;display:grid;place-content:center;justify-items:center;height:150px;margin:6px auto 12px;max-width:330px;border-radius:16px;overflow:hidden;background:#fffaf0;color:#0b3122;font-size:15px;font-weight:700;box-shadow:0 10px 26px #0006}
+.ef-boleto strong{font:italic 900 62px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#b3141b}
+.ef-boleto canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
+#wp-done.ef-tapado>:not(.ef-boleto,.ef-pista){visibility:hidden}
+#wp-done .ef-pista{position:absolute;left:0;right:0;text-align:center;font-weight:700}
+#wp-done{position:relative}
+
+@media(prefers-reduced-motion:reduce){
+  .ef-tinte>.magnesio-orbit,.ef-selector button,#wp-form button::before{transition:none}
+}

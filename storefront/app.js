@@ -1203,7 +1203,8 @@ fetch('/api/track?vistas=1').then(r => r.ok ? r.json() : {}).then(v => {
     err.hidden=true;
     memoryLead={email};save(LEAD_KEY,memoryLead);refreshMetaAdvancedMatching();
     try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({lead:Object.assign({email,pagina:location.pathname,origen:'popup'},window.npIds?window.npIds():{})})}).catch(()=>{});}catch{}
-    done();
+    const finish=()=>{done();window.npPremio?.();};
+    if(window.npLlenar)window.npLlenar(form.querySelector('button'),finish);else finish(); // efectos.js
   });
   const params=new URLSearchParams(location.search);
   if(params.has('carrito')){history.replaceState(null,'',location.pathname+location.hash);openDialog('cart');return;}
