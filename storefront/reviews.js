@@ -18,13 +18,15 @@ const REVIEWS = [
   { stars:5, date:'jul. 2026', text:'Es bueno pero no hace milagros.' },
   { stars:5, date:'ago. 2026', text:'Buen producto lo recomiendo.' }
 ];
+// Mercado Libre no da un enlace a cada opinión: se abre la publicación, donde están todas.
+const SOURCE = '<a class="mlr-source" href="' + LINK + '" target="_blank" rel="sponsored noopener" data-track="Opinión: Ver en Mercado Libre">Ver en Mercado Libre ↗</a>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stars = n => '<span class="mlr-stars" aria-label="' + n + ' de 5 estrellas">' + '★'.repeat(n) + '<span aria-hidden="true">' + '★'.repeat(5 - n) + '</span></span>';
 document.querySelectorAll('[data-ml-reviews]').forEach(root => {
   root.innerHTML =
     '<div class="mlr-head"><strong>' + SUMMARY.rating + '</strong><div><span class="mlr-stars" aria-hidden="true">★★★★★</span>' +
     '<p>' + SUMMARY.count + ' opiniones · ' + SUMMARY.sold + ' vendidos</p></div></div>' +
-    '<ul class="mlr-list">' + REVIEWS.map(r => '<li' + (r.photos ? ' class="has-photos"' : '') + '>' + (r.photos ? '<div class="mlr-photos">' + r.photos.map((f, i) => '<img src="/img/opiniones/' + f + '.webp" alt="Foto ' + (i + 1) + ' subida por el comprador" loading="lazy" width="358" height="358">').join('') + '</div>' : '') + stars(r.stars) + '<p>' + esc(r.text) + '</p><small>' + (r.photos ? 'Fotos del comprador · ' : '') + 'Comprador en Mercado Libre · ' + r.date + '</small></li>').join('') + '</ul>' +
+    '<ul class="mlr-list">' + REVIEWS.map(r => '<li' + (r.photos ? ' class="has-photos"' : '') + '>' + (r.photos ? '<div class="mlr-photos">' + r.photos.map((f, i) => '<img src="/img/opiniones/' + f + '.webp" alt="Foto ' + (i + 1) + ' subida por el comprador" loading="lazy" width="358" height="358">').join('') + '</div>' : '') + stars(r.stars) + '<p>' + esc(r.text) + '</p><small>' + (r.photos ? 'Fotos del comprador · ' : '') + 'Comprador en Mercado Libre · ' + r.date + '</small>' + SOURCE + '</li>').join('') + '</ul>' +
     '<a class="mlr-all" href="' + LINK + '" target="_blank" rel="noopener">Ver todas las opiniones en Mercado Libre ↗</a>';
 });
 })();
