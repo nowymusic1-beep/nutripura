@@ -110,7 +110,7 @@
       const next = el(week < WEEKS - 1 ? 'button' : 'a', 'plan-next');
       if (week < WEEKS - 1) {
         next.type = 'button';
-        next.addEventListener('click', () => { show(week + 1); root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'}); });
+        next.addEventListener('click', () => { show(week + 1); buttons[week + 1].focus({preventScroll: true}); root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'}); });
         state.onChange(() => { next.textContent = (state.complete(week) ? '¡Listo! Ir a la semana ' : 'Ver semana ') + (week + 2) + ' →'; });
       } else {
         next.textContent = 'Comprar ahora';
