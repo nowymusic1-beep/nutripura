@@ -179,8 +179,8 @@
       list.scrollLeft = startLeft - (event.clientX - startX);
     });
     addEventListener('pointerup', event => { if (event.pointerType === 'mouse') drop(); });
-    // Soltar el arrastre encima de un enlace no debe abrirlo.
-    list.addEventListener('click', event => { if (dragged) { event.preventDefault(); event.stopPropagation(); dragged = false; } }, true);
+    // Soltar el arrastre encima de un enlace no debe abrirlo ni contarse como clic (track.js escucha en document: aquí va en window, que recibe antes).
+    addEventListener('click', event => { if (dragged && list.contains(event.target)) { event.preventDefault(); event.stopPropagation(); } dragged = false; }, true);
     list.addEventListener('dragstart', event => event.preventDefault());
   });
 
